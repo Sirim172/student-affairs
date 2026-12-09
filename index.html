@@ -6418,8 +6418,8 @@ function saHash(pin, salt) {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + (h2 >>> 0).toString(36);
 }
 /* 1.74.18 ถ้าใช้ข้อมูลกลางอยู่ แต่เครื่องนี้ไม่ใช่เครื่องหลัก = ดูรายชื่อได้อย่างเดียว เพิ่ม/ลบ/ตั้ง PIN ที่เครื่องหลักเท่านั้น */
-function saUsersLocked() { try { var c = (typeof saSyncCfg === 'function') ? saSyncCfg() : {}; return !!(c && c.url && c.token && !c.master); } catch (e) { return false; } }
-function saUsersLockMsg() { showMessageBox('ทำที่เครื่องนี้ไม่ได้', 'บัญชีผู้ใช้ตั้งได้ที่ "เครื่องหลัก" เครื่องเดียว (ติ๊กที่หน้าข้อมูลกลาง) แล้วระบบจะส่งมาให้เครื่องนี้เอง'); return true; }
+function saUsersLocked() { try { var c = (typeof saSyncCfg === 'function') ? saSyncCfg() : {}; if (typeof saSyncRole === 'function') saSyncRole(); return !!(c && c.url && c.token && !c.master); } catch (e) { return false; } }   /* 1.78.9 ผู้ดูแลระบบแก้ได้จากทุกเครื่อง */
+function saUsersLockMsg() { showMessageBox('ทำที่เครื่องนี้ไม่ได้', 'บัญชีผู้ใช้แก้ได้เฉพาะเมื่อล็อกอินด้วยบัญชีผู้ดูแลระบบ (แก้จากเครื่องไหนก็ได้ ระบบจะส่งไปเครื่องอื่นเอง)'); return true; }
 function saUsers() { appData.users = appData.users || []; return appData.users; }
 function saRole() { return SA.user ? SA.user.role : null; }
 function saCan(p) { var r = SA_ROLES[saRole()]; return !!r && (saRole() === 'admin' || (r.can || []).indexOf(p) > -1); }
@@ -8630,8 +8630,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.78.8', SA_VERSION_DATE = '9 ธ.ค. 2569';
+var SA_VERSION = '1.78.9', SA_VERSION_DATE = '9 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.78.9', '9 ธ.ค. 2569', '<b>ยกเลิกระบบ “เครื่องหลัก”</b> — ผู้ดูแลระบบแก้การตั้งค่าโรงเรียน บัญชีผู้ใช้ และตารางสอนได้จากทุกเครื่อง ระบบส่ง/รับให้เองเหมือนข้อมูลอื่น ถ้าแก้ชนกันจะถามก่อนทับ เครื่องครูรับอย่างเดียว • ไม่รับ/ไม่ส่งการตั้งค่าที่ว่างเปล่า'],
   ['1.78.8', '9 ธ.ค. 2569', '<b>ไอคอนแอปใหม่</b> (หมวกบัณฑิต+หนังสือ+เด็ก ๆ บนพื้นเขียวน้ำเงิน) ทั้งไอคอนตอนติดตั้งบนมือถือ/คอม และไอคอนแท็บเบราว์เซอร์ — เครื่องที่ติดตั้งไปแล้วต้องลบไอคอนแล้วติดตั้งใหม่ถึงจะเปลี่ยน'],
   ['1.78.7', '9 ธ.ค. 2569', '<b>กันข้อมูลโรงเรียนถูกทับด้วยค่าว่าง</b> — เครื่องที่ยังไม่มีชื่อโรงเรียน/ห้อง/ผู้อำนวยการ จะไม่ส่งการตั้งค่าและบัญชีขึ้นข้อมูลกลางแม้ติ๊กเป็นเครื่องหลัก • <b>เครื่องที่เชื่อมอยู่</b> จับคู่ซ้ำด้วยรหัสเดิมจะทับแถวเก่า เครื่องใหม่เป็นสิทธิ์ครูโดยปริยาย เลื่อน/ลดสิทธิ์ได้ในหน้าเครื่อง (ต้องวาง Code.gs 0.3.0)'],
   ['1.78.6', '9 ธ.ค. 2569', '<b>บันทึกข้อมูลโรงเรียนแล้วระบบเปลี่ยนตามทันที</b> — ชื่อโรงเรียนที่หัวแอปและหน้าหลักเปลี่ยนเลย ไม่ต้องรีโหลดหน้า'],
@@ -15546,8 +15547,8 @@ function saFlowPrint() {
   var find = function (t) { for (var i = 0; i < SA_HELP.length; i++) if (SA_HELP[i][0].indexOf(t) >= 0) return i; return -1; };
   var hub = find('ข้อมูลกลาง');
   if (hub >= 0) SA_HELP[hub][2] = SA_HELP[hub][2].concat([
-    '<b>บัญชีผู้ใช้ไปกับข้อมูลกลางแล้ว:</b> ติ๊ก “เครื่องหลัก” ที่เครื่องของผู้ดูแลเครื่องเดียว สร้างบัญชีครูที่ เกณฑ์และระบบ → ผู้ใช้และความปลอดภัย แล้วกดซิงก์ เครื่องอื่นจะได้รายชื่อครูและ PIN ไปเอง ล็อกอินได้เลย',
-    '<b>เพิ่ม/ลบ/ตั้ง PIN ทำได้ที่เครื่องหลักเท่านั้น:</b> เครื่องอื่นเห็นรายชื่อแบบอ่านอย่างเดียว ควรเลือกเครื่องหลักเครื่องเดียว',
+    '<b>บัญชีผู้ใช้ไปกับข้อมูลกลางแล้ว:</b> ล็อกอินด้วยบัญชีผู้ดูแลระบบจากเครื่องไหนก็ได้ สร้างบัญชีครูที่ เกณฑ์และระบบ → ผู้ใช้และความปลอดภัย แล้วกดซิงก์ เครื่องอื่นจะได้รายชื่อครูและ PIN ไปเอง ล็อกอินได้เลย',
+    '<b>เพิ่ม/ลบ/ตั้ง PIN ทำได้เฉพาะผู้ดูแลระบบ:</b> เครื่องของครูทั่วไปเห็นรายชื่อแบบอ่านอย่างเดียว ผู้ดูแลระบบแก้ได้จากทุกเครื่อง',
     '<b>เครื่องเสริมขึ้น “เริ่มต้นใช้งาน” 3 ขั้น:</b> เชื่อมข้อมูลกลาง → ซิงก์รับรายชื่อ → ลองเช็คชื่อ จนครบแล้วรายการจะหายไปเอง'
   ]);
   var pr = find('พิมพ์เอกสาร');
@@ -17748,11 +17749,11 @@ window.saCardBackExtraUI = function (k) {
         : step === 3 ? '<button onclick="saSyncNow()" class="' + B + 'bg-emerald-600 text-white">ซิงก์เดี๋ยวนี้ (ส่งข้อมูลขึ้นครั้งแรก)</button>' : '';
       var auto = paired ? '<label class="inline-flex items-center gap-1.5 text-sm font-bold self-center' + (step === 4 ? ' sa-sync-cur' : '') + '"><input type="checkbox" ' + (s.auto ? 'checked' : '')
         + ' onchange="saSyncSet(\'auto\',this.checked?1:0);saSyncCard(1)"><span>ซิงก์อัตโนมัติ</span></label>' : '';
-      var master = paired ? '<label class="inline-flex items-center gap-1.5 text-sm font-bold self-center"><input type="checkbox" ' + (s.master ? 'checked' : '')
-        + ' onchange="saSyncSet(\'master\',this.checked?1:0);saSyncCard(1);saSyncNow(1)"><span>เครื่องหลัก (แอดมิน)</span></label>' : '';
+      var master = '';   /* 1.78.9 ยกเลิกช่อง “เครื่องหลัก” */
+      try { if (typeof saSyncRole === 'function') saSyncRole(); } catch (e) {}
       var mhint = !paired ? '' : (s.master
-        ? '<div class="text-xs rounded-lg border border-amber-200 bg-amber-50 text-amber-900 p-2 mb-2 leading-relaxed"><b>เครื่องนี้เป็นเครื่องหลัก</b> — การตั้งค่าโรงเรียน (ชื่อโรงเรียน ห้อง ครู วันหยุด เกณฑ์ แบบบัตร ฯลฯ) ที่แก้ที่นี่จะส่งไปเครื่องอื่นเอง ให้ติ๊กเฉพาะเครื่องเดียวเท่านั้น</div>'
-        : '<div class="text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-700 p-2 mb-2 leading-relaxed">เครื่องนี้<b>รับการตั้งค่าโรงเรียนจากเครื่องหลัก</b>อัตโนมัติ — ไม่ต้องตั้งซ้ำ และถ้าแก้การตั้งค่าที่นี่ ครั้งหน้าที่ซิงก์ค่าจากเครื่องหลักจะมาทับ (ให้ไปแก้ที่เครื่องหลัก) · ถ้านี่คือคอมหลักของโรงเรียน ให้ติ๊ก “เครื่องหลัก (แอดมิน)”</div>');
+        ? '<div class="text-xs rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 p-2 mb-2 leading-relaxed">เครื่องนี้ใช้งานด้วย<b>ผู้ดูแลระบบ</b> — แก้การตั้งค่าโรงเรียน บัญชีผู้ใช้ และตารางสอนได้ ค่าที่แก้จะส่งไปเครื่องอื่นเอง ผู้ดูแลระบบจะแก้จากเครื่องไหนก็ได้ (ถ้าแก้พร้อมกัน ระบบจะถามก่อนทับ)</div>'
+        : '<div class="text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-700 p-2 mb-2 leading-relaxed">เครื่องนี้<b>รับการตั้งค่าโรงเรียนและบัญชีผู้ใช้จากผู้ดูแลระบบ</b>อัตโนมัติ — ถ้าต้องแก้ ให้ล็อกอินด้วยบัญชีผู้ดูแลระบบ</div>');
       var box = document.createElement('div');
       box.id = 'sa-sync-card';
       box.className = 'bg-white rounded-xl border border-slate-200 p-4 mt-4';
@@ -17919,7 +17920,23 @@ window.saSyncPairGo = function () {
   /* 1.73.0 การตั้งค่าโรงเรียนซิงก์ด้วย: เครื่องหลัก (แอดมิน) เป็นคนตั้ง/แก้ เครื่องอื่นรับอย่างเดียว
      ค่าที่เป็นของเครื่องนั้น ๆ ไม่ส่งข้ามเครื่อง (ตัวตนซิงก์ โหมดทดลอง มุมมองที่เลือกไว้ ลำดับเมนู) */
   var USR_KEY = 'usr:main', CFG_KEY = 'cfg:main', CFG_LOCAL = { sync: 1, demoMode: 1, attView: 1, attSort: 1, navOrder: 1 };
-  function isMaster() { return !!S().master; }
+  /* 1.78.9 ยกเลิกระบบ “เครื่องหลัก”: เครื่องที่มีผู้ดูแลระบบล็อกอินใช้งาน (หรือยังไม่มีระบบล็อกอิน) แก้ค่าโรงเรียน/บัญชี/ตารางสอนได้เอง
+     ค่าเหล่านี้ส่งขึ้นและรับลงเหมือนข้อมูลอื่น ถ้าแก้ชนกันระบบถามก่อนทับ (เครื่องครูรับอย่างเดียว) */
+  function syncRole() {
+    try {
+      var s0 = S();
+      if (typeof SA !== 'undefined' && SA.user && SA.user.role === 'admin') s0.adminHere = 1;
+      else if (typeof SA !== 'undefined' && SA.user && SA.user.role !== 'admin' && s0.adminHere === undefined) s0.adminHere = 0;
+      if (s0.adminHere === undefined && s0.master) s0.adminHere = 1;   /* เครื่องที่เคยเป็นเครื่องหลักมาก่อน */
+      var authOn = (typeof saAuthOn === 'function') && saAuthOn();
+      s0.master = (!authOn || s0.adminHere) ? 1 : 0;
+      s0.dup = null;
+    } catch (e) {}
+    return !!S().master;
+  }
+  window.saSyncRole = syncRole;
+  function isMaster() { return syncRole(); }
+  function dReal(d) { d = d || {}; var n = String(d.schoolName || '').trim(); return (n && !/^\(ยังไม่/.test(n)) || (d.classrooms && d.classrooms.length > 0) || !!String(d.director || '').trim(); }
   /* มีข้อมูลโรงเรียนจริงหรือยัง (ชื่อโรงเรียนที่ตั้งเอง หรือมีห้อง/ผู้อำนวยการ) */
   function cfgReal() {
     var c = (appData && appData.config) || {}, n = String(c.schoolName || '').trim();
@@ -17953,7 +17970,7 @@ window.saSyncPairGo = function () {
     if (isMaster() && cfgReal()) out[CFG_KEY] = { kind: 'config', room: '', data: cfgOut() };   /* 1.78.7 เครื่องที่ยังไม่มีข้อมูลโรงเรียนไม่ส่งค่าว่างขึ้นไปทับ */
     /* 1.74.18 บัญชีผู้ใช้ไปกับข้อมูลกลาง: เครื่องหลักเป็นคนตั้ง เครื่องอื่นรับอย่างเดียว */
     if (isMaster() && cfgReal() && appData.users && appData.users.length) out[USR_KEY] = { kind: 'users', room: '', data: { users: JSON.parse(JSON.stringify(appData.users)), authOn: !!(appData.meta && appData.meta.authOn) } };
-    if (isMaster() && cfgReal() && S().mstAt && !S().dup) out['mst:main'] = { kind: 'master', room: '', data: { dev: S().deviceId, at: S().mstAt } };   /* 1.75.10 ป้ายบอกว่าใครเป็นเครื่องหลัก ตั้งทีหลังชนะ */
+    if (false) out['mst:main'] = { kind: 'master', room: '', data: { dev: S().deviceId, at: S().mstAt } };   /* 1.75.10 ป้ายบอกว่าใครเป็นเครื่องหลัก ตั้งทีหลังชนะ */
     var sbm = appData.subjByUser || {}; Object.keys(sbm).forEach(function (uid) { if ((sbm[uid] || []).length || S().hash['sbj:' + uid]) out['sbj:' + uid] = { kind: 'subj', room: '', data: { presets: sbm[uid] || [] } }; });   /* 1.75.11 วิชาของครูแต่ละคน */
     (appData.users || []).forEach(function (u) { if (u.pinAt) out['pin:' + u.id] = { kind: 'pin', room: '', data: { salt: u.salt, hash: u.hash, at: u.pinAt, mc: !!u.mustChange } }; });   /* 1.75.9 ครูเปลี่ยน PIN เองแล้วส่งกลับตู้ */
     /* 1.76.0 คำขอแก้ไข + ใบขอแก้ + ปฏิทิน (เครื่องหลักเป็นคนส่ง) */
@@ -17983,7 +18000,7 @@ window.saSyncPairGo = function () {
     var cut = yCut();   /* 1.75.12 ข้อมูลก่อนเปิดปีใหม่ ไม่รับกลับเข้ามา */
     if (cut) { if (key.indexOf('att:') === 0 && String(key.split(':')[1]) < cut) return; if (key.indexOf('beh:') === 0 && d && d.date && d.date < cut) return; }
     if (key === CFG_KEY) {
-      if (isMaster() || it.deleted || !d || typeof d !== 'object') return;   /* เครื่องหลักไม่ถูกทับ */
+      if (it.deleted || !d || typeof d !== 'object' || !dReal(d)) return;   /* ไม่รับค่าโรงเรียนที่ว่าง */
       var old = appData.config || {}, nw = {}, k;
       for (k in d) nw[k] = d[k];
       for (k in CFG_LOCAL) if (old[k] !== undefined) nw[k] = old[k];         /* เก็บค่าเฉพาะเครื่องไว้ */
@@ -17992,12 +18009,10 @@ window.saSyncPairGo = function () {
     }
     if (key === 'mst:main') {
       var ms = S();
-      if (!d || !d.dev || d.dev === ms.deviceId) { ms.dup = null; return; }
-      if (isMaster() && (d.at || 0) > (ms.mstAt || 0)) ms.dup = { dev: d.dev, at: d.at }; else ms.dup = null;
-      return;
+      ms.dup = null; return;   /* 1.78.9 เลิกใช้ป้ายเครื่องหลัก */
     }
     if (key === USR_KEY) {
-      if (isMaster() || it.deleted || !d || !d.users || !d.users.length) return;   /* เครื่องหลักไม่ถูกทับ / ไม่รับรายชื่อว่าง กันล็อกตัวเอง */
+      if (it.deleted || !d || !d.users || !d.users.length) return;   /* ไม่รับรายชื่อว่าง กันล็อกตัวเอง */
       if (!(appData.users && appData.users.length)) window.__saUsrNew = true;
       var mine = {}; (appData.users || []).forEach(function (u) { mine[u.id] = u; });
       appData.users = JSON.parse(JSON.stringify(d.users));
@@ -18048,7 +18063,7 @@ window.saSyncPairGo = function () {
       var A2 = appData.conductActs = appData.conductActs || [], ix2 = -1; A2.forEach(function (x, q) { if (x && x.id === d.id) ix2 = q; });
       if (ix2 < 0) A2.push(d); else A2[ix2] = d; return;
     }
-    if (key === 'sch:main') { if (isMaster() || it.deleted || !d || !Array.isArray(d.items)) return; appData.schedule = JSON.parse(JSON.stringify(d.items)); return; }
+    if (key === 'sch:main') { if (it.deleted || !d || !Array.isArray(d.items)) return; appData.schedule = JSON.parse(JSON.stringify(d.items)); return; }
     if (key.indexOf('beh:') === 0) {
       appData.behavior = appData.behavior || [];
       var bid = key.slice(4), found = -1, j;
@@ -18089,11 +18104,11 @@ window.saSyncPairGo = function () {
         /* ตรวจก่อนทับ: ถ้าในเครื่องมีการแก้ที่ยังไม่ได้ส่ง และข้อมูลกลางก็มีของใหม่กว่า = ชนกัน ต้องถามครู */
         var snapNow = snapshot(), conflicts = [];
         items.forEach(function (it) {
-          if ((it.key === CFG_KEY || it.key === USR_KEY) && isMaster()) { s.rev[it.key] = it.rev; return; }
           var localNow = snapNow[it.key];
           var srvHash = hash({ kind: it.kind, room: it.room, data: it.data });
           if (!localNow && !it.deleted && s.hash[it.key] && s.hash[it.key] === srvHash) { s.rev[it.key] = it.rev; return; }   /* 1.76.4 ของที่เครื่องนี้ส่งขึ้นไปเอง แล้วลบในเครื่องแล้ว ห้ามดึงกลับมา (ไม่งั้นป้ายลบไม่ถูกส่ง) */
-          if (localNow && s.hash[it.key] && hash(localNow) !== s.hash[it.key] && hash(localNow) !== srvHash) {
+          var first = (it.key === CFG_KEY || it.key === USR_KEY || it.key === 'sch:main') && localNow && !s.hash[it.key] && hash(localNow) !== srvHash;   /* เครื่องนี้มีค่าของตัวเองแล้วแต่ยังไม่เคยซิงก์ค่านี้ ห้ามทับเงียบ ๆ */
+          if (first || (localNow && s.hash[it.key] && hash(localNow) !== s.hash[it.key] && hash(localNow) !== srvHash)) {
             conflicts.push({ it: it, local: localNow, srvHash: srvHash });
             return;   /* ยังไม่ทับ รอครูเลือก */
           }
@@ -18107,7 +18122,7 @@ window.saSyncPairGo = function () {
         pruneOld();
         try { saveData(); } catch (e) {}
         if (typeof saRefreshAll === 'function') { try { saRefreshAll(); } catch (e) {} }
-        var cfgIn = !isMaster() && items.some(function (x) { return x.key === CFG_KEY; });
+        var cfgIn = items.some(function (x) { return x.key === CFG_KEY; });
         done && done(null, { got: items.length - conflicts.length, conflicts: conflicts.length, cfg: cfgIn });
       });
     });
@@ -18933,7 +18948,7 @@ window.saSyncRefetch = function () {
   window.saUnmaster = function () { _set('master', 0); cfg().dup = null; try { saveData(); } catch (e) {} if (typeof saSyncCard === 'function') saSyncCard(1); };
   function warn() {
     var box = document.getElementById('sa-sync-card'); if (!box) return; var c = cfg(), ex = document.getElementById('sa-dup-warn');
-    if (!(c.master && c.dup)) { if (ex) ex.remove(); return; }
+    if (true) { if (ex) ex.remove(); return; }
     if (ex) return;
     box.insertAdjacentHTML('afterbegin', '<div id="sa-dup-warn" class="mb-3 rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900 leading-relaxed"><b>⚠ มีเครื่องหลักอีกเครื่องที่ตั้งทีหลังเครื่องนี้</b> (รหัส ' + esc(String(c.dup.dev).slice(-6)) + ') เครื่องนี้จะหยุดส่งตั้งค่าและบัญชีให้ ถ้าเครื่องนั้นคือเครื่องหลักที่ตั้งใจ ให้ปิดความเป็นเครื่องหลักของเครื่องนี้<div class="mt-2"><button onclick="saUnmaster()" class="px-3 py-1.5 bg-rose-600 text-white rounded-lg font-bold">ปิดความเป็นเครื่องหลักเครื่องนี้</button></div></div>');
   }
@@ -19434,7 +19449,7 @@ window.saSyncRefetch = function () {
       L.forEach(function (x, i) {
         var lock = !!(x.mo && !isM && !x.ok), c = x.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : (i === cur ? 'bg-sky-50 border-sky-400 text-slate-800' : 'bg-slate-50 border-slate-200 text-slate-600');
         h += '<div class="text-left p-3 rounded-lg border ' + c + '"><div class="flex items-center gap-2 text-xs font-bold mb-1"><i class="fa-solid ' + (x.ok ? 'fa-circle-check text-emerald-500' : x.i + ' text-slate-400') + '"></i>ขั้นที่ ' + (i + 1) + (i === cur ? ' • ทำต่อตรงนี้' : '') + '</div><div class="text-sm">' + x.t + '</div>'
-          + (lock ? '<div class="text-[11px] mt-1 text-amber-700 font-bold">ขั้นนี้ทำได้เฉพาะที่เครื่องหลัก (เครื่องนี้ไม่ใช่เครื่องหลัก)</div>' : '') + (x.n ? '<div class="text-[11px] mt-1 ' + (x.ok ? 'text-emerald-700' : 'text-slate-500') + '">' + x.n + '</div>' : '')
+          + (lock ? '<div class="text-[11px] mt-1 text-amber-700 font-bold">ขั้นนี้ทำได้เฉพาะผู้ดูแลระบบ (ล็อกอินด้วยบัญชีผู้ดูแลระบบ)</div>' : '') + (x.n ? '<div class="text-[11px] mt-1 ' + (x.ok ? 'text-emerald-700' : 'text-slate-500') + '">' + x.n + '</div>' : '')
           + '<div class="flex gap-2 mt-2">' + (x.man ? '<button type="button" onclick="saRollTick(\'' + x.man + '\')" class="px-2 py-1 rounded border border-slate-300 bg-white text-[11px] font-bold">' + (x.ok ? 'ยกเลิกติ๊ก' : 'ติ๊กว่าทำแล้ว') + '</button>' : '') + (!x.ok && !lock ? '<button type="button" onclick="saRollGo(\'' + x.a + '\')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px] font-bold">ไปที่หน้านี้</button>' : '') + '</div></div>';
       });
       h += '</div></div>';
