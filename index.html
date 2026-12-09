@@ -8630,8 +8630,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.78.5', SA_VERSION_DATE = '9 ธ.ค. 2569';
+var SA_VERSION = '1.78.6', SA_VERSION_DATE = '9 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.78.6', '9 ธ.ค. 2569', '<b>บันทึกข้อมูลโรงเรียนแล้วระบบเปลี่ยนตามทันที</b> — ชื่อโรงเรียนที่หัวแอปและหน้าหลักเปลี่ยนเลย ไม่ต้องรีโหลดหน้า'],
   ['1.78.5', '9 ธ.ค. 2569', '<b>เลือกห้องจากรายการ</b> (ติ๊กได้หลายห้อง) แทนการพิมพ์เอง ทั้งตอนแก้ห้องของผู้ใช้และตอนเพิ่มผู้ใช้ • <b>ลบนักเรียนแบบเลือก</b> (แท็บระบบ → จัดการข้อมูล) สำหรับข้อมูลตัวอย่างเก่าที่ค้าง • ข้อความชัดเจนเมื่อข้อมูลกลางยังเป็นรุ่นเก่า'],
   ['1.78.4', '9 ธ.ค. 2569', '<b>เปลี่ยนบทบาทผู้ใช้ได้ในตาราง</b> (เลือกจากรายการ) • กันไม่ให้ผู้ดูแลระบบคนสุดท้ายถูกเปลี่ยน • บันทึกประวัติการเปลี่ยน • ห้องที่ดูแลแก้เองด้วยปุ่มดินสอ'],
   ['1.78.3', '9 ธ.ค. 2569', '<b>ขั้น “ตั้งผู้ดูแลและเพิ่มครูประจำชั้น”</b> นับว่าเสร็จเมื่อมีผู้ดูแลและครูประจำชั้นอย่างน้อย 1 คน ไม่ต้องครบทุกห้อง — ห้องที่เหลือแสดงเป็นข้อความเตือน ทยอยเพิ่มภายหลังได้'],
@@ -19784,6 +19785,23 @@ window.saSyncRefetch = function () {
     var first = c.children[1] || c.firstChild; c.insertBefore(d, first && first.nextSibling ? first.nextSibling : null);
   }
   var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { try { addFormBtn(); addPurgeBtn(); } catch (x) {} }, 300); }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* 1.78.6 บันทึกข้อมูลโรงเรียนแล้วให้ทั้งระบบเปลี่ยนตามทันที (ชื่อโรงเรียนที่หัวแอป หน้าหลัก ครู/ห้อง ตัวเลือกห้อง) ไม่ต้องรีโหลด */
+(function () {
+  var _s = saveGeneralConfig;
+  saveGeneralConfig = function () {
+    var r = _s.apply(this, arguments);
+    setTimeout(function () {
+      ['renderMainDashboard', 'renderStudentTable', 'renderConfigClassroomsTable', 'populateDynamicMonthSelectors', 'saRoomScopeFix', 'saRenderUsers'].forEach(function (f) { try { if (typeof window[f] === 'function') window[f](); else if (typeof eval('typeof ' + f) === 'string' && eval('typeof ' + f) === 'function') eval(f + '()'); } catch (e) {} });
+      try { var h = document.getElementById('header-school-label'); if (h) h.innerText = appData.config.schoolName || '(ยังไม่ตั้งชื่อโรงเรียน)'; } catch (e) {}
+      try { saSyncPushSoon && saSyncPushSoon(); } catch (e) {}
+    }, 50);
+    return r;
+  };
+  /* ชื่อโรงเรียนในเมนูข้าง (ถ้ามี) */
+  var _sv = (typeof switchView === 'function') ? switchView : null;
+  if (_sv) switchView = function (v) { var r = _sv.apply(this, arguments); try { var h = document.getElementById('header-school-label'); if (h && appData && appData.config) h.innerText = appData.config.schoolName || '(ยังไม่ตั้งชื่อโรงเรียน)'; } catch (e) {} return r; };
 })();
 
 </script>
