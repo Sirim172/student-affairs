@@ -8630,8 +8630,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.78.6', SA_VERSION_DATE = '9 ธ.ค. 2569';
+var SA_VERSION = '1.78.7', SA_VERSION_DATE = '9 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.78.7', '9 ธ.ค. 2569', '<b>กันข้อมูลโรงเรียนถูกทับด้วยค่าว่าง</b> — เครื่องที่ยังไม่มีชื่อโรงเรียน/ห้อง/ผู้อำนวยการ จะไม่ส่งการตั้งค่าและบัญชีขึ้นข้อมูลกลางแม้ติ๊กเป็นเครื่องหลัก • <b>เครื่องที่เชื่อมอยู่</b> จับคู่ซ้ำด้วยรหัสเดิมจะทับแถวเก่า เครื่องใหม่เป็นสิทธิ์ครูโดยปริยาย เลื่อน/ลดสิทธิ์ได้ในหน้าเครื่อง (ต้องวาง Code.gs 0.3.0)'],
   ['1.78.6', '9 ธ.ค. 2569', '<b>บันทึกข้อมูลโรงเรียนแล้วระบบเปลี่ยนตามทันที</b> — ชื่อโรงเรียนที่หัวแอปและหน้าหลักเปลี่ยนเลย ไม่ต้องรีโหลดหน้า'],
   ['1.78.5', '9 ธ.ค. 2569', '<b>เลือกห้องจากรายการ</b> (ติ๊กได้หลายห้อง) แทนการพิมพ์เอง ทั้งตอนแก้ห้องของผู้ใช้และตอนเพิ่มผู้ใช้ • <b>ลบนักเรียนแบบเลือก</b> (แท็บระบบ → จัดการข้อมูล) สำหรับข้อมูลตัวอย่างเก่าที่ค้าง • ข้อความชัดเจนเมื่อข้อมูลกลางยังเป็นรุ่นเก่า'],
   ['1.78.4', '9 ธ.ค. 2569', '<b>เปลี่ยนบทบาทผู้ใช้ได้ในตาราง</b> (เลือกจากรายการ) • กันไม่ให้ผู้ดูแลระบบคนสุดท้ายถูกเปลี่ยน • บันทึกประวัติการเปลี่ยน • ห้องที่ดูแลแก้เองด้วยปุ่มดินสอ'],
@@ -17620,7 +17621,10 @@ window.saCardBackExtraUI = function (k) {
     return c.sync;
   }
   window.saSyncCfg = S;
-  window.saSyncSet = function (k, v) { S()[k] = v; try { saveData(); } catch (e) {} };
+  window.saSyncSet = function (k, v) {
+    S()[k] = v; try { saveData(); } catch (e) {}
+    if (k === 'master' && v && typeof saSyncCfgReal === 'function' && !saSyncCfgReal()) { try { showMessageBox('ยังไม่มีข้อมูลโรงเรียนในเครื่องนี้', 'เครื่องนี้ยังไม่มีชื่อโรงเรียน/ห้อง/ครู ระบบจึง<b>ยังไม่ส่งการตั้งค่าขึ้นข้อมูลกลาง</b> เพื่อไม่ให้ค่าว่างไปทับของจริง ให้นำเข้าไฟล์สำรองหรือกรอกข้อมูลโรงเรียนก่อน แล้วค่อยซิงก์'); } catch (e) {} }
+  };
 
   window.saSyncCall = function (payload, done) {
     var s = S(), url = s.url || '';
@@ -17670,7 +17674,7 @@ window.saCardBackExtraUI = function (k) {
     var code = codeArg || (document.getElementById('sa-sync-code') || {}).value || '';
     if (!code.trim()) return msg('ใส่รหัสจับคู่ก่อน', 'text-amber-700');
     msg('กำลังจับคู่เครื่อง...', 'text-slate-500');
-    saSyncCall({ action: 'pair', pairCode: code.trim(), deviceName: (S().name || 'เครื่องไม่ระบุชื่อ'), role: S().role || 'admin' }, function (err, r) {
+    saSyncCall({ action: 'pair', pairCode: code.trim(), deviceName: (S().name || 'เครื่องไม่ระบุชื่อ'), role: S().role || 'teacher' }, function (err, r) {
       if (err) return msg('✕ ' + esc(err.message), 'text-rose-700 font-bold');
       if (!r.ok) return msg('✕ จับคู่ไม่สำเร็จ: ' + esc(r.code === 'BAD_PAIR_CODE' ? 'รหัสจับคู่ไม่ถูกต้อง' : r.code), 'text-rose-700 font-bold');
       saSyncSet('token', r.deviceToken); saSyncSet('pendingCode', '');
@@ -17915,6 +17919,12 @@ window.saSyncPairGo = function () {
      ค่าที่เป็นของเครื่องนั้น ๆ ไม่ส่งข้ามเครื่อง (ตัวตนซิงก์ โหมดทดลอง มุมมองที่เลือกไว้ ลำดับเมนู) */
   var USR_KEY = 'usr:main', CFG_KEY = 'cfg:main', CFG_LOCAL = { sync: 1, demoMode: 1, attView: 1, attSort: 1, navOrder: 1 };
   function isMaster() { return !!S().master; }
+  /* มีข้อมูลโรงเรียนจริงหรือยัง (ชื่อโรงเรียนที่ตั้งเอง หรือมีห้อง/ผู้อำนวยการ) */
+  function cfgReal() {
+    var c = (appData && appData.config) || {}, n = String(c.schoolName || '').trim();
+    return (n && !/^\(ยังไม่/.test(n)) || (c.classrooms && c.classrooms.length > 0) || !!String(c.director || '').trim();
+  }
+  window.saSyncCfgReal = cfgReal;
   function cfgOut() {
     var c = (appData && appData.config) || {}, o = {}, k;
     for (k in c) if (!CFG_LOCAL[k]) o[k] = c[k];
@@ -17939,17 +17949,17 @@ window.saSyncPairGo = function () {
         out['att:' + date + ':' + rm] = { kind: 'att', room: rm === '-' ? '' : rm, data: byRoom[rm] };
       });
     });
-    if (isMaster()) out[CFG_KEY] = { kind: 'config', room: '', data: cfgOut() };
+    if (isMaster() && cfgReal()) out[CFG_KEY] = { kind: 'config', room: '', data: cfgOut() };   /* 1.78.7 เครื่องที่ยังไม่มีข้อมูลโรงเรียนไม่ส่งค่าว่างขึ้นไปทับ */
     /* 1.74.18 บัญชีผู้ใช้ไปกับข้อมูลกลาง: เครื่องหลักเป็นคนตั้ง เครื่องอื่นรับอย่างเดียว */
-    if (isMaster() && appData.users && appData.users.length) out[USR_KEY] = { kind: 'users', room: '', data: { users: JSON.parse(JSON.stringify(appData.users)), authOn: !!(appData.meta && appData.meta.authOn) } };
-    if (isMaster() && S().mstAt && !S().dup) out['mst:main'] = { kind: 'master', room: '', data: { dev: S().deviceId, at: S().mstAt } };   /* 1.75.10 ป้ายบอกว่าใครเป็นเครื่องหลัก ตั้งทีหลังชนะ */
+    if (isMaster() && cfgReal() && appData.users && appData.users.length) out[USR_KEY] = { kind: 'users', room: '', data: { users: JSON.parse(JSON.stringify(appData.users)), authOn: !!(appData.meta && appData.meta.authOn) } };
+    if (isMaster() && cfgReal() && S().mstAt && !S().dup) out['mst:main'] = { kind: 'master', room: '', data: { dev: S().deviceId, at: S().mstAt } };   /* 1.75.10 ป้ายบอกว่าใครเป็นเครื่องหลัก ตั้งทีหลังชนะ */
     var sbm = appData.subjByUser || {}; Object.keys(sbm).forEach(function (uid) { if ((sbm[uid] || []).length || S().hash['sbj:' + uid]) out['sbj:' + uid] = { kind: 'subj', room: '', data: { presets: sbm[uid] || [] } }; });   /* 1.75.11 วิชาของครูแต่ละคน */
     (appData.users || []).forEach(function (u) { if (u.pinAt) out['pin:' + u.id] = { kind: 'pin', room: '', data: { salt: u.salt, hash: u.hash, at: u.pinAt, mc: !!u.mustChange } }; });   /* 1.75.9 ครูเปลี่ยน PIN เองแล้วส่งกลับตู้ */
     /* 1.76.0 คำขอแก้ไข + ใบขอแก้ + ปฏิทิน (เครื่องหลักเป็นคนส่ง) */
     (appData.requests || []).forEach(function (r) { if (!r || !r.id) return; var st0 = (appData.students || []).filter(function (x) { return x.id === r.studentId; })[0]; out['req:' + r.id] = { kind: 'request', room: roomOf(st0), data: r }; });
     (appData.scoreFix || []).forEach(function (r) { if (!r || !r.id) return; var st1 = (appData.students || []).filter(function (x) { return x.id === r.studentId; })[0]; out['fix:' + r.id] = { kind: 'scorefix', room: roomOf(st1), data: r }; });
     (appData.conductActs || []).forEach(function (r) { if (!r || !r.id) return; var sid0 = r.sid || r.studentId, st2 = (appData.students || []).filter(function (x) { return x.id === sid0; })[0]; out['act:' + r.id] = { kind: 'conductact', room: roomOf(st2), data: r }; });   /* 1.76.4 ประวัติดำเนินการ ให้ครูประจำชั้นเห็น */
-    if (isMaster()) out['sch:main'] = { kind: 'schedule', room: '', data: { items: JSON.parse(JSON.stringify(appData.schedule || [])) } };
+    if (isMaster() && cfgReal()) out['sch:main'] = { kind: 'schedule', room: '', data: { items: JSON.parse(JSON.stringify(appData.schedule || [])) } };
     /* รายการพฤติกรรมเก่าที่ยังไม่เคยส่ง ให้มีรหัสประจำตัว (กันคีย์เลื่อนเมื่อมีการลบ) */
     (appData.behavior || []).forEach(function (b, i) { if (b && typeof b === 'object' && !b.id && !st().hash['beh:' + b.studentId + ':' + (b.date || '') + ':' + i]) b.id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); });
     (appData.behavior || []).forEach(function (b, i) {
@@ -19684,6 +19694,7 @@ window.saSyncRefetch = function () {
   window.saDevRename = function (id) { var d = dev(id); if (!d) return; var n = prompt('ชื่อเครื่อง (เช่น แท็บเล็ตครูสมชาย)', d.name || ''); if (n == null) return; call({ action: 'deviceUpdate', targetId: id, name: n.trim() }); };
   window.saDevRooms = function (id) { var d = dev(id); if (!d) return; var cur = d.allowedRooms ? d.allowedRooms.join(', ') : ''; var n = prompt('ห้องที่เครื่องนี้เห็น คั่นด้วยจุลภาค เช่น ป.6/1, ป.5/1\n(เว้นว่าง = ทุกห้อง)', cur); if (n == null) return; var arr = n.split(/[,،]/).map(function (x) { return x.trim(); }).filter(Boolean); call({ action: 'deviceUpdate', targetId: id, allowedRooms: arr.length ? arr : null }); };
   window.saDevStatus = function (id, st) { var d = dev(id); if (!d) return; if (st === 'revoked' && !confirm('ระงับเครื่อง “' + (d.name || id) + '” ?\nเครื่องนั้นจะซิงก์ไม่ได้ทันที (กลับมาเปิดใช้ได้ภายหลัง)')) return; call({ action: 'deviceUpdate', targetId: id, status: st }); };
+  window.saDevRole = function (id, r) { var d = dev(id); if (!d) return; if (!confirm('ตั้งเครื่อง “' + (d.name || id) + '” เป็น' + (r === 'admin' ? 'แอดมิน (จัดการเครื่องอื่นได้)' : 'ครู (ใช้งานตามห้องที่กำหนด)') + ' ?')) return; call({ action: 'deviceUpdate', targetId: id, role: r }); };
   window.saDevDelete = function (id) { var d = dev(id); if (!d) return; if (!confirm('ลบเครื่อง “' + (d.name || id) + '” ออกจากรายการ?\nถ้าจะใช้เครื่องนั้นอีกต้องจับคู่ใหม่')) return; call({ action: 'deviceDelete', targetId: id }); };
   function render() {
     var o = document.getElementById('sa-dev-body'); if (!o) return;
@@ -19698,6 +19709,7 @@ window.saSyncRefetch = function () {
           + '<div class="flex flex-wrap items-center gap-x-2"><b class="text-sm text-slate-800">' + e(d.name || '(ไม่มีชื่อ)') + '</b>' + (me ? '<span class="px-1.5 rounded bg-sky-100 text-sky-800">เครื่องนี้</span>' : '') + (off ? '<span class="px-1.5 rounded bg-rose-100 text-rose-800">ระงับ</span>' : '') + '<span class="px-1.5 rounded bg-slate-100">' + e(d.role) + '</span></div>'
           + '<div class="mt-0.5">ห้อง: <b>' + (d.allowedRooms && d.allowedRooms.length ? e(d.allowedRooms.join(', ')) : 'ทุกห้อง') + '</b> · ซิงก์ล่าสุด ' + ago(d.lastSeen) + '</div>'
           + '<div class="mt-1.5 flex flex-wrap gap-1.5"><button class="' + b + 'border-slate-300" onclick="saDevRename(\'' + e(d.deviceId) + '\')">แก้ชื่อ</button><button class="' + b + 'border-slate-300" onclick="saDevRooms(\'' + e(d.deviceId) + '\')">แก้ห้อง</button>'
+          + '<button class="' + b + 'border-slate-300" onclick="saDevRole(\'' + e(d.deviceId) + '\',\'' + (d.role === 'admin' ? 'teacher' : 'admin') + '\')">' + (d.role === 'admin' ? 'ตั้งเป็นครู' : 'ตั้งเป็นแอดมิน') + '</button>'
           + (me ? '' : (off ? '<button class="' + b + 'border-emerald-400 text-emerald-700" onclick="saDevStatus(\'' + e(d.deviceId) + '\',\'active\')">เปิดใช้อีกครั้ง</button>' : '<button class="' + b + 'border-amber-400 text-amber-700" onclick="saDevStatus(\'' + e(d.deviceId) + '\',\'revoked\')">ระงับ</button>') + '<button class="' + b + 'border-rose-300 text-rose-700" onclick="saDevDelete(\'' + e(d.deviceId) + '\')">ลบ</button>')
           + '</div></div>';
       }).join('') + '</div>'
