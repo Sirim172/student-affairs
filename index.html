@@ -6523,7 +6523,7 @@ function saRenderUsers() {
   var IN = 'px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs', LK = saUsersLocked();
   host.innerHTML = '<h3 class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-users-gear text-sky-600 mr-2"></i>ผู้ใช้งานและสิทธิ์</h3><p class="text-xs text-slate-500 mb-3">เพิ่มครูแต่ละคนพร้อมบทบาท ครูกิจการอนุมัติทั้งการแก้คะแนนและใบออกนอก/กลับบ้าน</p>' + (LK ? '<div class="text-xs bg-sky-50 border border-sky-200 text-sky-800 rounded-lg p-2 mb-3"><i class="fa-solid fa-link mr-1"></i>รายชื่อนี้ส่งมาจากเครื่องหลัก ดูได้อย่างเดียว ถ้าจะเพิ่ม/ลบ/ตั้ง PIN ให้ไปทำที่เครื่องหลัก</div>' : '') +
     '<div class="overflow-x-auto border border-slate-200 rounded-lg mb-3"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-2 text-left">ชื่อ</th><th class="p-2 text-left">บทบาท</th><th class="p-2 text-left">ห้องที่ดูแล</th><th class="p-2 text-left">จัดการ</th></tr></thead><tbody>' +
-    saUsers().map(function (u) { return '<tr class="border-t"><td class="p-2 font-semibold">' + esc(u.name) + '</td><td class="p-2">' + SA_ROLES[u.role].label + '</td><td class="p-2">' + (u.role === 'homeroom' ? (u.rooms && u.rooms.length ? esc(u.rooms.join(', ')) : 'ทุกห้อง') + ' <button class="text-sky-700" onclick="saSetRooms(\'' + u.id + '\')"><i class="fa-solid fa-pen"></i></button>' : '-') + '</td><td class="p-2">' + (LK ? '-' : '<button class="text-sky-700 mr-3" onclick="saResetPin(\'' + u.id + '\')"><i class="fa-solid fa-key"></i> ตั้ง PIN ใหม่</button><button class="text-rose-600" onclick="saDelUser(\'' + u.id + '\')"><i class="fa-solid fa-trash"></i> ลบ</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    saUsers().map(function (u) { return '<tr class="border-t"><td class="p-2 font-semibold">' + esc(u.name) + '</td><td class="p-2">' + (LK ? SA_ROLES[u.role].label : '<select class="sa-role-sel px-1.5 py-1 border border-slate-300 rounded-lg bg-white text-xs" onchange="saSetRole(\'' + u.id + '\',this)">' + Object.keys(SA_ROLES).map(function (r) { return '<option value="' + r + '"' + (r === u.role ? ' selected' : '') + '>' + SA_ROLES[r].label + '</option>'; }).join('') + '</select>') + '</td><td class="p-2">' + (u.role === 'homeroom' ? (u.rooms && u.rooms.length ? esc(u.rooms.join(', ')) : 'ทุกห้อง') + ' <button class="text-sky-700" onclick="saSetRooms(\'' + u.id + '\')"><i class="fa-solid fa-pen"></i></button>' : '-') + '</td><td class="p-2">' + (LK ? '-' : '<button class="text-sky-700 mr-3" onclick="saResetPin(\'' + u.id + '\')"><i class="fa-solid fa-key"></i> ตั้ง PIN ใหม่</button><button class="text-rose-600" onclick="saDelUser(\'' + u.id + '\')"><i class="fa-solid fa-trash"></i> ลบ</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
     (LK ? '' : '<div class="mb-3"><button onclick="saToggleAuth(false)" class="px-3 py-1.5 bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 rounded-lg text-xs font-bold"><i class="fa-solid fa-unlock mr-1"></i>ปิดระบบล็อกอิน</button></div><div class="flex flex-wrap items-end gap-2"><div><label class="block text-[11px] text-slate-500">ชื่อ-สกุล</label><input id="sa-nu-name" class="' + IN + '"></div>' +
     '<div><label class="block text-[11px] text-slate-500">บทบาท</label><select id="sa-nu-role" class="' + IN + '">' + Object.keys(SA_ROLES).map(function (r) { return '<option value="' + r + '">' + SA_ROLES[r].label + '</option>'; }).join('') + '</select></div>' +
     '<div><label class="block text-[11px] text-slate-500">PIN ชั่วคราว (ตัวเลข 4 หลักขึ้นไป · ครูตั้งใหม่เองตอนเข้าครั้งแรก)</label><input id="sa-nu-pin" type="password" inputmode="numeric" class="' + IN + '"></div>' +
@@ -6534,6 +6534,14 @@ function saAddUser() { if (saUsersLocked()) return saUsersLockMsg();
   var n = document.getElementById('sa-nu-name').value.trim(), r = document.getElementById('sa-nu-role').value, p = document.getElementById('sa-nu-pin').value;
   if (!n || !/^\d{4,}$/.test(p)) return showMessageBox('แจ้งเตือน', 'กรอกชื่อ และ PIN ตัวเลข 4 หลักขึ้นไป');
   var rooms = (document.getElementById('sa-nu-rooms').value || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); var salt = saNewSalt(); saUsers().push({ id: 'u' + Date.now(), name: n, role: r, rooms: rooms, salt: salt, hash: saHash(p, salt), mustChange: true, pinAt: Date.now() }); saAudit('เพิ่มผู้ใช้', n + ' / ' + r); saRenderUsers();
+}
+function saSetRole(id, el) { if (saUsersLocked()) { saRenderUsers(); return saUsersLockMsg(); }
+  var us = saUsers(), u = us.filter(function (x) { return x.id === id; })[0]; if (!u || !SA_ROLES[el.value]) return;
+  if (el.value === u.role) return;
+  if (u.role === 'admin' && us.filter(function (x) { return x.role === 'admin'; }).length < 2) { saRenderUsers(); return showMessageBox('เปลี่ยนไม่ได้', 'ต้องมีผู้ดูแลระบบอย่างน้อย 1 คน'); }
+  var old = u.role; u.role = el.value; try { saveData(); } catch (e) {}
+  saAudit('เปลี่ยนบทบาทผู้ใช้', u.name + ': ' + old + ' → ' + u.role); saRenderUsers();
+  if (SA.user && SA.user.id === id) { try { SA.user.role = u.role; } catch (e) {} }
 }
 function saSetRooms(id) { if (saUsersLocked()) return saUsersLockMsg(); var u = saUsers().filter(function (x) { return x.id === id; })[0]; if (!u) return; saAsk('ห้องที่รับผิดชอบ คั่นด้วย , (เว้นว่าง = ทุกห้อง)', function (v) { u.rooms = String(v).split(',').map(function (x) { return x.trim(); }).filter(Boolean); saAudit('แก้ห้องที่ดูแล', u.name + ': ' + u.rooms.join(',')); saRenderUsers(); }, { input: true, optional: true, def: (u.rooms || []).join(',') }); }
 function saResetPin(id) { if (saUsersLocked()) return saUsersLockMsg();
@@ -8622,8 +8630,11 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.78.2', SA_VERSION_DATE = '9 ธ.ค. 2569';
+var SA_VERSION = '1.78.5', SA_VERSION_DATE = '9 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.78.5', '9 ธ.ค. 2569', '<b>เลือกห้องจากรายการ</b> (ติ๊กได้หลายห้อง) แทนการพิมพ์เอง ทั้งตอนแก้ห้องของผู้ใช้และตอนเพิ่มผู้ใช้ • <b>ลบนักเรียนแบบเลือก</b> (แท็บระบบ → จัดการข้อมูล) สำหรับข้อมูลตัวอย่างเก่าที่ค้าง • ข้อความชัดเจนเมื่อข้อมูลกลางยังเป็นรุ่นเก่า'],
+  ['1.78.4', '9 ธ.ค. 2569', '<b>เปลี่ยนบทบาทผู้ใช้ได้ในตาราง</b> (เลือกจากรายการ) • กันไม่ให้ผู้ดูแลระบบคนสุดท้ายถูกเปลี่ยน • บันทึกประวัติการเปลี่ยน • ห้องที่ดูแลแก้เองด้วยปุ่มดินสอ'],
+  ['1.78.3', '9 ธ.ค. 2569', '<b>ขั้น “ตั้งผู้ดูแลและเพิ่มครูประจำชั้น”</b> นับว่าเสร็จเมื่อมีผู้ดูแลและครูประจำชั้นอย่างน้อย 1 คน ไม่ต้องครบทุกห้อง — ห้องที่เหลือแสดงเป็นข้อความเตือน ทยอยเพิ่มภายหลังได้'],
   ['1.78.2', '9 ธ.ค. 2569', '<b>ไฟล์เริ่มต้นว่างเปล่า</b> — ไม่มีนักเรียน/ครู/ตารางสอนตัวอย่างค้างอยู่ จะมีตัวอย่างเฉพาะเมื่อเปิด “โหมดทดลอง” • <b>ครูประจำชั้นเห็นเฉพาะห้องตัวเอง</b> ทุกหน้า • ข้อความล็อก “ต้องเสนอ ผอ.” บอกสาเหตุและวิธีปลดล็อกจริง • เลือกครูจากข้อมูลโรงเรียนตอนเพิ่มผู้ใช้ + ปุ่มสร้างบัญชีครูประจำชั้นทุกห้อง • แอดมิน/ครูกิจการกำหนดห้องตัวเองได้ • เปลี่ยนชื่อ “ตู้กลาง” เป็น “ข้อมูลกลาง” และซ่อนเมื่อใช้เครื่องเดียว • เส้นลายเซ็นสั้นลงไม่ล้นหน้า • ปุ่มพิมพ์ตรงจากหน้านักเรียน/เวลาเรียน/พฤติกรรม • แก้หน้าต่างข้อความส่งครูที่ถูกตัด'],
   ['1.78.1', '9 ธ.ค. 2569', '<b>จัดหน้าตั้งค่าใหม่</b> — เกณฑ์แจ้งเตือนขาดเรียนบ่อยและอัตราตัดคะแนนจากใบเช็คชื่อย้ายไปแท็บ “การมาเรียน” • สำรองข้อมูล/โฟลเดอร์/โหมดทดลอง/ล้างข้อมูลรวมเป็นกล่อง “จัดการข้อมูล” ที่แท็บ “ระบบ” ปุ่มล้างอยู่ล่างสุดสีแดง • แท็บเกณฑ์คะแนนเหลือแต่เกณฑ์ประเมิน'],
   ['1.78.0', '9 ธ.ค. 2569', '<b>ติดตั้งเป็นแอปและใช้ออฟไลน์ได้</b> — วางบนเว็บแล้วกดติดตั้งได้ทั้ง Mac/Windows/iPad เปิดได้แม้ไม่มีเน็ต ตอนเน็ตหายมีแถบ “ออฟไลน์” บอก (โหมดหลายเครื่องบอกจำนวนรายการรอส่ง) และมีแถบแจ้งเมื่อมีเวอร์ชันใหม่'],
@@ -19369,7 +19380,7 @@ window.saSyncRefetch = function () {
     var L = [
       { ok: !!s.url, t: 'เอา Google Script มา', a: 'sync', i: 'fa-code', n: s.url ? 'ใส่ลิงก์ข้อมูลกลางแล้ว' : 'กด “ตัวช่วยติดตั้งทีละขั้น” หรือ “ดู/คัดลอกโค้ดข้อมูลกลาง” ในการ์ดด้านล่าง' },
       { ok: sn === 4, t: 'เชื่อมข้อมูลกลาง', a: 'sync', i: 'fa-link', n: sn === 4 ? 'เชื่อมแล้ว ซิงก์อัตโนมัติทำงาน' : 'ทำไป ' + sn + '/4 • ต่อไป: ' + nm[sub.indexOf(false)] + ' (ทำตามลำดับในการ์ดด้านล่าง)' },
-      { ok: adm > 0 && hrs > 0 && rooms.length > 0 && !miss.length, t: 'ตั้งผู้ดูแลและเพิ่มครูประจำชั้น', mo: 1, a: 'users', i: 'fa-chalkboard-user', n: !adm ? 'ยังไม่มีบัญชีผู้ดูแล/ครูกิจการ' : !rooms.length ? '' : miss.length ? 'ยังไม่มีครู ' + miss.length + ' ห้อง: ' + miss.slice(0, 4).join(', ') + (miss.length > 4 ? ' …' : '') : 'ครบ ' + rooms.length + ' ห้อง' },
+      { ok: adm > 0 && hrs > 0, t: 'ตั้งผู้ดูแลและเพิ่มครูประจำชั้น', mo: 1, a: 'users', i: 'fa-chalkboard-user', n: !adm ? 'ยังไม่มีบัญชีผู้ดูแล/ครูกิจการ' : !rooms.length ? '' : miss.length ? (hrs ? 'เพิ่มครูแล้ว ' + hrs + ' คน • เหลืออีก ' : 'ยังไม่มีครู ') + miss.length + ' ห้อง (ทยอยเพิ่มได้): ' + miss.slice(0, 4).join(', ') + (miss.length > 4 ? ' …' : '') : 'ครบ ' + rooms.length + ' ห้อง' },
       { ok: !!R.sent, t: 'ส่งให้ครู', a: 'users', i: 'fa-paper-plane', man: 'sent', n: 'ไฟล์โปรแกรม + ลิงก์ข้อมูลกลาง + รหัสจับคู่ + ไอดี/PIN แล้วครูจับคู่เครื่องตัวเอง' },
       { ok: !!R.all, t: 'ครูดึงข้อมูลและล็อกอิน', a: 'users', i: 'fa-users', man: 'all', n: 'ทดสอบกับครู 1 คนก่อนว่าเห็นแค่ห้องตัวเอง แล้วค่อยให้ทุกคน' }
     ];
@@ -19666,7 +19677,7 @@ window.saSyncRefetch = function () {
   function S() { return (typeof saSyncCfg === 'function') ? saSyncCfg() : {}; }
   function e(x) { return esc(String(x == null ? '' : x)); }
   function ago(t) { if (!t) return 'ยังไม่เคยซิงก์'; var m = Math.round((Date.now() - t) / 60000); if (m < 2) return 'เมื่อสักครู่'; if (m < 60) return m + ' นาทีที่แล้ว'; var h = Math.round(m / 60); if (h < 24) return h + ' ชม.ที่แล้ว'; return Math.round(h / 24) + ' วันที่แล้ว'; }
-  function call(p, done) { saSyncCall(p, function (err, r) { if (err) { ERR = err.message; LIST = null; } else if (!r.ok) { ERR = r.code === 'FORBIDDEN' ? 'เครื่องนี้ไม่ใช่แอดมิน' : r.code === 'SELF' ? 'ทำกับเครื่องตัวเองไม่ได้' : r.code === 'NOT_FOUND' ? 'ไม่พบเครื่องนี้แล้ว' : (r.code || 'ผิดพลาด'); } else if (!r.list) { ERR = 'ข้อมูลกลางยังเป็นรุ่นเก่า (ต้องวางโค้ดใหม่ 0.2.0 แล้วเผยแพร่ใหม่)'; LIST = null; } else { ERR = ''; LIST = r.list; ME = r.me || ME; } render(); if (done) done(); }); }
+  function call(p, done) { saSyncCall(p, function (err, r) { if (err) { ERR = err.message; LIST = null; } else if (!r.ok) { ERR = r.code === 'FORBIDDEN' ? 'เครื่องนี้ไม่ใช่แอดมิน' : r.code === 'SELF' ? 'ทำกับเครื่องตัวเองไม่ได้' : r.code === 'UNKNOWN_ACTION' ? 'ข้อมูลกลางยังเป็นรุ่นเก่า — วางโค้ด Code.gs ใหม่ใน Apps Script แล้วเผยแพร่เป็นเวอร์ชันใหม่ (Deploy → Manage deployments → Edit → New version)' : r.code === 'NOT_FOUND' ? 'ไม่พบเครื่องนี้แล้ว' : (r.code || 'ผิดพลาด'); } else if (!r.list) { ERR = 'ข้อมูลกลางยังเป็นรุ่นเก่า (ต้องวางโค้ดใหม่ 0.2.0 แล้วเผยแพร่ใหม่)'; LIST = null; } else { ERR = ''; LIST = r.list; ME = r.me || ME; } render(); if (done) done(); }); }
   window.saDevLoad = function () { ERR = ''; call({ action: 'devices' }); var o = document.getElementById('sa-dev-body'); if (o) o.innerHTML = '<div class="text-xs text-slate-500 py-2">กำลังโหลด…</div>'; };
   function dev(id) { return (LIST || []).filter(function (d) { return d.deviceId === id; })[0]; }
   window.saDevRename = function (id) { var d = dev(id); if (!d) return; var n = prompt('ชื่อเครื่อง (เช่น แท็บเล็ตครูสมชาย)', d.name || ''); if (n == null) return; call({ action: 'deviceUpdate', targetId: id, name: n.trim() }); };
@@ -19702,6 +19713,77 @@ window.saSyncRefetch = function () {
     card.appendChild(box); render();
   }
   var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { try { add(); } catch (x) {} }, 300); }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* 1.78.5 เลือกห้องจากรายการ (แทนพิมพ์เอง) + เครื่องมือเลือกลบนักเรียนทีละหลายคน */
+(function () {
+  function roomList(extra) {
+    var o = {}, a = [];
+    var add = function (r) { r = String(r || '').trim(); if (r && !o[r]) { o[r] = 1; a.push(r); } };
+    ((appData.config && appData.config.classrooms) || []).forEach(function (c) { add(c.grade + '/' + c.room); });
+    (appData.students || []).forEach(function (s) { add(s.classroom); });
+    (extra || []).forEach(add);
+    return a.sort(function (x, y) { return x.localeCompare(y, 'th', { numeric: true }); });
+  }
+  function e(x) { return esc(String(x == null ? '' : x)); }
+  var CB = null;
+  window.saRoomPick = function (cur, title, cb) {
+    CB = cb; cur = cur || []; var rs = roomList(cur);
+    saMod('<div class="font-bold text-slate-800 mb-1">' + e(title || 'เลือกห้องที่ดูแล') + '</div><div class="text-[11px] text-slate-500 mb-2">ไม่ติ๊กเลย = ทุกห้อง</div>'
+      + (rs.length ? '<div class="grid grid-cols-3 gap-1.5 mb-2" id="sa-rp-grid">' + rs.map(function (r) { return '<label class="flex items-center gap-1.5 px-2 py-1.5 border border-slate-200 rounded-lg text-sm cursor-pointer hover:bg-sky-50"><input type="checkbox" value="' + e(r) + '"' + (cur.indexOf(r) >= 0 ? ' checked' : '') + '>' + e(r) + '</label>'; }).join('') + '</div>' : '<div class="text-xs text-amber-700 bg-amber-50 rounded-lg p-2 mb-2">ยังไม่มีห้องในข้อมูลโรงเรียน พิมพ์ชื่อห้องเองด้านล่างได้</div><div id="sa-rp-grid"></div>')
+      + '<input id="sa-rp-x" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs" placeholder="ห้องอื่นที่ไม่มีในรายการ (คั่นด้วย , ถ้ามีหลายห้อง)">'
+      + '<div class="flex gap-2 justify-between mt-3"><button type="button" class="px-3 py-1.5 text-xs text-slate-600 border border-slate-300 rounded-lg" onclick="document.querySelectorAll(\'#sa-rp-grid input\').forEach(function(c){c.checked=false})">ล้างที่เลือก</button><div class="flex gap-2"><button type="button" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg" onclick="saModClose()">ยกเลิก</button><button type="button" class="px-4 py-1.5 text-sm bg-sky-600 text-white rounded-lg font-bold" onclick="saRoomPickOk()">ตกลง</button></div></div>');
+  };
+  window.saRoomPickOk = function () {
+    var v = [].map.call(document.querySelectorAll('#sa-rp-grid input:checked'), function (c) { return c.value; });
+    String((document.getElementById('sa-rp-x') || {}).value || '').split(',').forEach(function (x) { x = x.trim(); if (x && v.indexOf(x) < 0) v.push(x); });
+    saModClose(); if (CB) CB(v);
+  };
+  window.saSetRooms = function (id) {
+    if (saUsersLocked()) return saUsersLockMsg();
+    var u = saUsers().filter(function (x) { return x.id === id; })[0]; if (!u) return;
+    saRoomPick(u.rooms || [], 'ห้องที่ ' + u.name + ' ดูแล', function (v) { u.rooms = v; saAudit('แก้ห้องที่ดูแล', u.name + ': ' + v.join(',')); try { saveData(); } catch (x) {} saRenderUsers(); });
+  };
+  /* ฟอร์มเพิ่มผู้ใช้: ปุ่มเลือกห้อง */
+  function addFormBtn() {
+    var inp = document.getElementById('sa-nu-rooms'); if (!inp || inp.getAttribute('data-rp')) return; inp.setAttribute('data-rp', '1');
+    inp.readOnly = true; inp.style.cursor = 'pointer'; inp.placeholder = 'กดเพื่อเลือกห้อง (ว่าง = ทุกห้อง)';
+    inp.onclick = function () { saRoomPick(inp.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean), 'เลือกห้องที่รับผิดชอบ', function (v) { inp.value = v.join(','); }); };
+  }
+  /* ---- เลือกลบนักเรียน ---- */
+  window.saStuPurge = function () {
+    var st = appData.students || []; if (!st.length) return showMessageBox('ไม่มีนักเรียน', 'ยังไม่มีนักเรียนในระบบ');
+    var by = {}; st.forEach(function (s) { (by[s.classroom || '(ไม่ระบุห้อง)'] = by[s.classroom || '(ไม่ระบุห้อง)'] || []).push(s); });
+    var rooms = Object.keys(by).sort(function (x, y) { return x.localeCompare(y, 'th', { numeric: true }); });
+    saMod('<div class="font-bold text-slate-800 mb-1">เลือกนักเรียนที่จะลบ</div><div class="text-[11px] text-rose-700 mb-2">ลบแล้วเอาคืนไม่ได้ (รวมเช็คชื่อ/พฤติกรรม/เอกสารของคนนั้น) — กดสำรองข้อมูลไว้ก่อนได้</div><div style="max-height:52vh;overflow:auto" class="border border-slate-200 rounded-lg">'
+      + rooms.map(function (r) { return '<div class="sticky top-0 bg-slate-100 px-2 py-1 text-xs font-bold flex items-center gap-2"><label class="flex items-center gap-1.5"><input type="checkbox" onchange="[].forEach.call(this.closest(\'div\').nextElementSibling.querySelectorAll(\'input\'),function(c){c.checked=this.checked}.bind(this));saStuPurgeCnt()"> ห้อง ' + e(r) + ' (' + by[r].length + ')</label></div><div>' + by[r].map(function (s) { return '<label class="flex items-center gap-2 px-3 py-1 text-xs border-t border-slate-100"><input type="checkbox" class="sa-pg" value="' + e(s.id) + '" onchange="saStuPurgeCnt()">' + e(s.name) + '</label>'; }).join('') + '</div>'; }).join('')
+      + '</div><div class="flex items-center justify-between mt-3"><span id="sa-pg-cnt" class="text-xs text-slate-600">เลือก 0 คน</span><div class="flex gap-2"><button class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg" onclick="saModClose()">ยกเลิก</button><button class="px-4 py-1.5 text-sm bg-rose-600 text-white rounded-lg font-bold" onclick="saStuPurgeGo()">ลบที่เลือก</button></div></div>');
+  };
+  window.saStuPurgeCnt = function () { var n = document.querySelectorAll('.sa-pg:checked').length, o = document.getElementById('sa-pg-cnt'); if (o) o.textContent = 'เลือก ' + n + ' คน'; };
+  window.saStuPurgeGo = function () {
+    var ids = {}, n = 0; [].forEach.call(document.querySelectorAll('.sa-pg:checked'), function (c) { ids[c.value] = 1; n++; });
+    if (!n) return showMessageBox('แจ้งเตือน', 'ยังไม่ได้เลือกนักเรียน');
+    saConfirm('ลบนักเรียน ' + n + ' คน', 'ลบรายชื่อพร้อมการเช็คชื่อ พฤติกรรม และเอกสารของนักเรียนที่เลือก เอาคืนไม่ได้', 'ลบเลย', function () {
+      var keep = function (r) { return !(r && (ids[r.studentId] || ids[r.sid])); };
+      appData.students = (appData.students || []).filter(function (s) { return !ids[s.id]; });
+      appData.enrollments = (appData.enrollments || []).filter(function (x) { return !ids[x.studentId]; });
+      appData.behavior = (appData.behavior || []).filter(keep);
+      ['conductActs', 'conductReduce', 'conductMemos', 'docLog', 'notifyLog', 'absActs', 'mkup'].forEach(function (k) { if (Array.isArray(appData[k])) appData[k] = appData[k].filter(keep); });
+      Object.keys(appData.attendance || {}).forEach(function (k) { var d = appData.attendance[k]; Object.keys(d).forEach(function (i) { if (ids[i]) delete d[i]; }); if (!Object.keys(d).length) delete appData.attendance[k]; });
+      Object.keys(ids).forEach(function (i) { if (appData.stuProf) delete appData.stuProf[i]; if (appData.stuLog) delete appData.stuLog[i]; });
+      try { enrBump(); recalculateStudentScores(); } catch (x) {}
+      try { saAudit('ลบนักเรียนที่เลือก', n + ' คน'); } catch (x) {}
+      saveData(); saModClose(); try { renderMainDashboard(); renderStudentTable(); } catch (x) {}
+      showMessageBox('ลบแล้ว', 'ลบนักเรียน ' + n + ' คนเรียบร้อย');
+    });
+  };
+  function addPurgeBtn() {
+    var c = document.getElementById('sa-data-card'); if (!c || document.getElementById('sa-purge-row')) return;
+    var d = document.createElement('div'); d.id = 'sa-purge-row'; d.className = 'rounded-xl border border-slate-200 p-3 mb-3 bg-white';
+    d.innerHTML = '<div class="font-bold text-sm text-slate-800">ลบนักเรียนทีละคน/ทั้งห้อง</div><div class="text-xs text-slate-500 mb-2">ติ๊กเลือกรายชื่อที่ไม่ต้องการ เช่น ข้อมูลตัวอย่างเก่าที่ค้างอยู่ — ไม่แตะครูและการตั้งค่าโรงเรียน</div><button onclick="saStuPurge()" class="px-3 py-1.5 border border-rose-300 text-rose-700 rounded-lg text-xs font-bold"><i class="fa-solid fa-user-minus mr-1"></i>เลือกนักเรียนที่จะลบ</button>';
+    var first = c.children[1] || c.firstChild; c.insertBefore(d, first && first.nextSibling ? first.nextSibling : null);
+  }
+  var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { try { addFormBtn(); addPurgeBtn(); } catch (x) {} }, 300); }).observe(document.body, { childList: true, subtree: true });
 })();
 
 </script>
