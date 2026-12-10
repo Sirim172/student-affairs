@@ -8630,8 +8630,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.85.5', SA_VERSION_DATE = '10 ธ.ค. 2569';
+var SA_VERSION = '1.85.6', SA_VERSION_DATE = '10 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.85.6', '10 ธ.ค. 2569', '<b>หน้ารายชื่อนักเรียน แยกการ์ดชัดเจน</b> การ์ดหัวข้อ (ชื่อหน้า + ปุ่มเพิ่ม/นำเข้า/ส่งออก/พิมพ์) แยกจากการ์ดรายชื่อ จัดปุ่มเป็นแถวเรียบร้อย'],
   ['1.85.5', '10 ธ.ค. 2569', '<b>ข้อมูลชนกัน บอกว่าอีกฝั่งมาจากเครื่องไหน</b> แสดงชื่อเครื่องและเวลาที่ส่งขึ้นข้อมูลกลาง พร้อมชื่อเครื่องนี้'],
   ['1.85.4', '10 ธ.ค. 2569', '<b>หน้าต่างข้อมูลชนกัน บอกว่าชนที่ค่าไหน</b> แสดงชื่อค่าที่ต่างกัน พร้อมค่าของเครื่องนี้และของข้อมูลกลาง เพื่อหาต้นเหตุที่ขึ้นทุกครั้ง'],
   ['1.85.3', '10 ธ.ค. 2569', '<b>แก้หน้าออกแบบบัตร</b> เลือกสีเอง/สีลาย ลากไล่สีได้ต่อเนื่อง หน้าต่างสีไม่หายทันทีแล้ว'],
@@ -20726,6 +20727,37 @@ window.saSyncRefetch = function () {
   window.addEventListener('offline', paint);
   window.addEventListener('online', function () { paint(); try { if (cfg().url && cfg().token && typeof SA !== 'undefined' && SA.user) window.saSyncNow(1); } catch (e) {} });
   setInterval(paint, 20000); setTimeout(paint, 1500); setTimeout(paint, 4000);
+})();
+
+/* ===== 1.85.6 หน้ารายชื่อนักเรียน: แยกการ์ดหัวข้อออกจากเนื้อหาให้ชัด (เดิมทุกอย่างอยู่ในการ์ดใบเดียว ปุ่มกระจัดกระจาย) ===== */
+(function () {
+  var st = document.createElement('style'); st.id = 'sa-stu-css';
+  st.textContent =
+    'html body #view-students{display:block}html body #view-students.hidden{display:none!important}' +
+    'html body #view-students.sa-stsplit>div:first-child{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex!important;flex-direction:column!important;gap:14px!important}' +
+    'html body #view-students.sa-stsplit .sa-sthead{background:#fff;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 2px 10px rgba(27,54,93,.08);padding:18px!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:12px!important;align-items:center!important;border-bottom-width:1px!important}' +
+    'html body #view-students.sa-stsplit .sa-sthead>div:nth-child(1){grid-column:1;grid-row:1}' +
+    'html body #view-students.sa-stsplit .sa-sthead>.sa-bg{grid-column:1/-1;margin:0!important}' +
+    'html body #view-students.sa-stsplit .sa-sthead>.sa-bg .sa-bg-in{flex-wrap:wrap}' +
+    'html body #view-students.sa-stsplit .sa-sthead>button.sa-qp{grid-column:2;grid-row:1;justify-self:end;align-self:center}' +
+    'html body #view-students.sa-stsplit .sa-sthead>div:empty,html body #view-students.sa-stsplit .sa-sthead>div:not(.sa-bg):not(:first-child){grid-column:1/-1}' +
+    'html body #view-students.sa-stsplit .sa-stbody{background:#fff;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 2px 10px rgba(27,54,93,.08);padding:16px;display:flex;flex-direction:column;gap:10px}' +
+    '@media (max-width:760px){html body #view-students.sa-stsplit .sa-sthead{grid-template-columns:minmax(0,1fr)}html body #view-students.sa-stsplit .sa-sthead>button.sa-qp{grid-column:1;grid-row:auto;justify-self:start}}';
+  document.head.appendChild(st);
+  function split() {
+    var v = document.getElementById('view-students'); if (!v || v.classList.contains('sa-stsplit')) return;
+    var o = v.children[0]; if (!o || o.children.length < 3 || o.children[0].tagName !== 'DIV') return;
+    var kids = [].slice.call(o.children), head = kids[0];
+    if (!head.querySelector('.sa-ph')) return;
+    head.classList.add('sa-sthead');
+    var body = document.createElement('div'); body.className = 'sa-stbody';
+    kids.slice(1).forEach(function (k) { body.appendChild(k); });
+    o.appendChild(body); v.classList.add('sa-stsplit');
+  }
+  window.saStuSplit = split;
+  var _sv2 = window.switchView || switchView;
+  window.switchView = switchView = function (v) { var r = _sv2.apply(this, arguments); if (v === 'students') { split(); setTimeout(split, 300); } return r; };
+  setTimeout(split, 1500);
 })();
 
 </script>
