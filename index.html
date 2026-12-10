@@ -8630,8 +8630,11 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.85.2', SA_VERSION_DATE = '10 ธ.ค. 2569';
+var SA_VERSION = '1.85.5', SA_VERSION_DATE = '10 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.85.5', '10 ธ.ค. 2569', '<b>ข้อมูลชนกัน บอกว่าอีกฝั่งมาจากเครื่องไหน</b> แสดงชื่อเครื่องและเวลาที่ส่งขึ้นข้อมูลกลาง พร้อมชื่อเครื่องนี้'],
+  ['1.85.4', '10 ธ.ค. 2569', '<b>หน้าต่างข้อมูลชนกัน บอกว่าชนที่ค่าไหน</b> แสดงชื่อค่าที่ต่างกัน พร้อมค่าของเครื่องนี้และของข้อมูลกลาง เพื่อหาต้นเหตุที่ขึ้นทุกครั้ง'],
+  ['1.85.3', '10 ธ.ค. 2569', '<b>แก้หน้าออกแบบบัตร</b> เลือกสีเอง/สีลาย ลากไล่สีได้ต่อเนื่อง หน้าต่างสีไม่หายทันทีแล้ว'],
   ['1.85.2', '10 ธ.ค. 2569', '<b>แถบแจ้งออฟไลน์บนจอคอม</b> ขึ้นแถบแดงบนสุดของหน้าจอ'],
   ['1.85.1', '10 ธ.ค. 2569', '<b>ป้ายสถานะที่แถบบน</b> บอกชื่อสถานะชัด ๆ: ออนไลน์ (พร้อมเวลาซิงก์ล่าสุด) / ออนไลน์ · ซิงก์ไม่สำเร็จ / ออฟไลน์ (มีแถบแดงแจ้ง) • กลับมาออนไลน์แล้วซิงก์ให้เอง'],
   ['1.85.0', '10 ธ.ค. 2569', '<b>เสนอ ผอ. ออนไลน์ครบวงจร</b> เลือกเสนอเพื่อทราบ / พิจารณาอนุมัติ / ขอแนวทาง • ส่งตรง ผอ. หรือผ่านรอง ผอ. (บทบาทใหม่ รองผู้อำนวยการ) • แนบรูปได้ 3 รูป • ลายเซ็นครูกิจการ รอง ผอ. ผอ. เก็บในเครื่องตัวเอง แนบท้ายเอกสารและพิมพ์ได้ • เลขแจ้งเตือนบนปุ่มเมนู/แท็บ/ไอคอนแอป + ดึงข้อมูลอัตโนมัติทุก 2 นาที • ปุ่มแจ้งทาง LINE • สรุปการมาเรียนรายเดือน/ภาคเรียน/ทั้งปี ในหน้า ผอ.'],
@@ -17143,6 +17146,12 @@ function saPrintMgSync() {
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'color') saCardRedrawPrev(); else saCardDraw();
   };
+  /* 1.85.3 เลือกสีเอง: อัปเดตเฉพาะตัวอย่าง ไม่วาดแผงตัวเลือกใหม่ (เดิมวาดใหม่ทั้งแผง ทำให้หน้าต่างสีปิดทันที ลากไล่สีไม่ได้) */
+  var LV = 0;
+  window.saCardLive = function (k, v) {
+    saCardCfg()[k] = v; clearTimeout(LV); LV = setTimeout(function () { try { saveData(); } catch (e) {} }, 400);
+    try { saCardRedrawPrev(); } catch (e) { saCardDraw(); }
+  };
   window.saCardSP = function (id, f, v) {
     if (!appData.stuProf) appData.stuProf = {};
     if (!appData.stuProf[id]) appData.stuProf[id] = {};
@@ -17257,7 +17266,7 @@ function saPrintMgSync() {
               }).join(''))
         + sec(3, 'สีประจำโรงเรียน', '', '<div class="flex flex-wrap items-center gap-1.5 mb-2">'
             + PRESET.map(function (pp) { return '<button onclick="saCardSet(\'color\',\'' + pp[1] + '\')" title="' + pp[0] + '" class="w-7 h-7 rounded-lg border-2 ' + (k.color.toUpperCase() === pp[1] ? 'border-slate-800' : 'border-white shadow') + '" style="background:' + pp[1] + '"></button>'; }).join('')
-            + '<input type="color" value="' + E(k.color) + '" onchange="saCardSet(\'color\',this.value)" class="w-10 h-7 border rounded"><span class="text-[11px] text-slate-500">เลือกสีเอง</span></div>'
+            + '<input type="color" value="' + E(k.color) + '" oninput="saCardLive(\'color\',this.value)" onchange="saCardLive(\'color\',this.value)" class="w-10 h-7 border rounded"><span class="text-[11px] text-slate-500">เลือกสีเอง</span></div>'
             + '<label class="inline-flex items-center gap-1.5 text-xs"><input type="checkbox" ' + (k.byStage ? 'checked' : '') + ' onchange="saCardSet(\'byStage\',this.checked?1:0)"><span>ไล่เฉดตามช่วงชั้น (ป.1-3 อ่อน · ป.4-6 กลาง · ม.1-3 เข้ม)</span></label>')
         + sec(4, 'พื้นบัตรและลวดลาย', 'ติ๊กว่าจะใส่ด้านไหน',
             '<div class="flex items-center gap-3 flex-wrap mb-1.5 text-xs"><span class="text-slate-600 w-16 text-[11px]">ไล่โทนพื้น</span>'
@@ -17296,7 +17305,7 @@ function saPrintMgSync() {
                 + [['auto', 'เทาเข้ม'], [k.color, 'สีโรงเรียน'], ['#b08d2e', 'ทอง'], ['#94a3b8', 'เทาอ่อน']].map(function (cc) {
                     return chip((k.patC || 'auto') === cc[0], 'saCardSet(\'patC\',\'' + cc[0] + '\')', cc[1], 'bg-slate-800');
                   }).join('')
-                + '<input type="color" value="' + E(k.patC && k.patC !== 'auto' ? k.patC : '#334155') + '" onchange="saCardSet(\'patC\',this.value)" class="w-10 h-7 border rounded"></div>') : ''))
+                + '<input type="color" value="' + E(k.patC && k.patC !== 'auto' ? k.patC : '#334155') + '" oninput="saCardLive(\'patC\',this.value)" onchange="saCardLive(\'patC\',this.value)" class="w-10 h-7 border rounded"></div>') : ''))
         + sec(5, 'ด้านหลังบัตร', '',
             '<div class="flex flex-wrap gap-1.5">'
             + (window.SA_BACKS || []).map(function (pp) { return chip(k.back === pp[0], 'saCardSet(\'back\',' + pp[0] + ')', pp[0] + '. ' + E(pp[1]), 'bg-emerald-600'); }).join('')
@@ -18198,6 +18207,20 @@ window.saSyncPairGo = function () {
     if (key.indexOf('att:') === 0) { var p = key.split(':'); return 'เช็คชื่อ ' + p[1] + ' ห้อง ' + (p[2] || '-'); }
     return 'พฤติกรรม ' + key.slice(4);
   }
+  /* 1.85.4 แสดงว่าชนกันที่ค่าไหน (ชื่อฟิลด์ + ค่าของเครื่องนี้/ข้อมูลกลาง) */
+  function cflDiff(c) {
+    try {
+      var a = (c.local && c.local.data) || {}, b = c.it.data || {}, ks = {}, out = [], k, e = (typeof esc === 'function') ? esc : function (x) { return x; };
+      var me = String((S().name) || 'เครื่องไม่ระบุชื่อ'), by = c.it.by ? String(c.it.by) : '', when = '';
+      if (c.it.at) { var dt = new Date(+c.it.at), td = new Date(), hm = ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2); when = (dt.toDateString() === td.toDateString() ? 'วันนี้ ' : dt.getDate() + '/' + (dt.getMonth() + 1) + ' ') + hm; }
+      var who = by ? ('ข้อมูลกลางแก้ล่าสุดโดย: <b>' + e(by) + '</b>' + (by === me ? ' <span style="color:#b45309">(ชื่อตรงกับเครื่องนี้ — อาจเป็นตัวเอง หรือเครื่องอื่นที่ใช้ชื่อเดียวกัน)</span>' : '') + (when ? ' เมื่อ ' + when : '')) : 'ข้อมูลกลางไม่ได้จดว่าใครแก้ (ส่งขึ้นก่อนอัปเดต Code.gs)';
+      out.push('<div style="font-size:11px;color:#334155;padding-left:10px">' + who + ' • เครื่องนี้ชื่อ: <b>' + e(me) + '</b></div>');
+      for (k in a) ks[k] = 1; for (k in b) ks[k] = 1;
+      var sh = function (v) { var t = v === undefined ? '(ไม่มี)' : JSON.stringify(v); return t.length > 48 ? t.slice(0, 48) + '…' : t; };
+      Object.keys(ks).forEach(function (k) { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) out.push('<div style="font-size:11px;color:#64748b;padding-left:10px">• <b>' + e(k) + '</b> เครื่องนี้: ' + e(sh(a[k])) + ' | กลาง: ' + e(sh(b[k])) + '</div>'); });
+      return out.length > 1 ? out.slice(0, 9).join('') + (out.length > 9 ? '<div style="font-size:11px;color:#94a3b8;padding-left:10px">…อีก ' + (out.length - 9) + ' ค่า</div>' : '') : '';
+    } catch (x) { return ''; }
+  }
   window.saSyncConflictAsk = function (cs) {
     var old = document.getElementById('sa-cfl'); if (old) old.remove();
     var d = document.createElement('div');
@@ -18208,7 +18231,7 @@ window.saSyncPairGo = function () {
       + '<div class="text-xs text-slate-600 mb-3 leading-relaxed">รายการพวกนี้ถูกแก้ทั้งในเครื่องนี้และจากอีกเครื่อง ระบบยังไม่ทับให้ เลือกว่าจะเก็บของใคร '
       + '(เลือกแล้วอีกฝั่งจะถูกเขียนทับ ของเดิมสำรองไว้ก่อนซิงก์แล้ว)</div>'
       + '<div class="text-xs text-slate-700 mb-3" style="max-height:220px;overflow:auto">'
-      + cs.slice(0, 40).map(function (c) { return '<div class="py-1 border-b">' + ((typeof esc === 'function') ? esc(nameOf(c.it.key, c.it.data)) : nameOf(c.it.key, c.it.data)) + '</div>'; }).join('')
+      + cs.slice(0, 40).map(function (c) { return '<div class="py-1 border-b">' + ((typeof esc === 'function') ? esc(nameOf(c.it.key, c.it.data)) : nameOf(c.it.key, c.it.data)) + cflDiff(c) + '</div>'; }).join('')
       + (cs.length > 40 ? '<div class="py-1 text-slate-400">และอีก ' + (cs.length - 40) + ' รายการ</div>' : '') + '</div>'
       + '<div class="flex gap-2 flex-wrap"><button onclick="saSyncConflictPick(\'server\')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">เอาของข้อมูลกลาง (ของเครื่องอื่น)</button>'
       + '<button onclick="saSyncConflictPick(\'local\')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">เก็บของเครื่องนี้</button>'
