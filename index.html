@@ -8630,8 +8630,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.79.0', SA_VERSION_DATE = '9 ธ.ค. 2569';
+var SA_VERSION = '1.79.1', SA_VERSION_DATE = '10 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.79.1', '10 ธ.ค. 2569', '<b>มือถือ</b> — ดูเลขเวอร์ชันและประวัติอัปเดตได้ท้ายเมนู'],
   ['1.79.0', '10 ธ.ค. 2569', '<b>ใช้บนมือถือครบขึ้น</b> — หัวแอปย่อ มีปุ่ม “← กลับ” ทุกหน้า (และท่าย้อนกลับของมือถือใช้ได้) • แถบปุ่มลัดล่างจอ หน้าหลัก/เช็คชื่อ/หักคะแนน/ความดี • หน้าเลือกห้องเช็คชื่อกระชับ • ปุ่ม “สถิติ” หน้าหลักมือถือ • เมนูไม่ล้นขอบ • <b>บัตรนักเรียน</b> (จอกว้าง): ตัวเลือกอยู่ซ้าย ตัวอย่างบัตรค้างอยู่ขวา ไม่ต้องเลื่อนขึ้นลง'],
   ['1.78.13', '10 ธ.ค. 2569', '<b>เช็คชื่อบนมือถือ</b> — ปุ่มสถานะเล็กลงเล็กน้อย ชื่อนักเรียนใหญ่ขึ้นอ่านง่าย'],
   ['1.78.12', '10 ธ.ค. 2569', '<b>จำค่า “ใช้หลายเครื่อง / มีครูคนอื่นใช้ด้วย”</b> — ติ๊กครั้งเดียวแล้วส่งไปทุกเครื่องผ่านการตั้งค่าที่ซิงก์ ไม่ต้องติ๊กใหม่ทุกเครื่อง • เครื่องที่จับคู่ข้อมูลกลางแล้วถือเป็นโหมดหลายเครื่องอัตโนมัติ'],
@@ -20013,6 +20014,17 @@ window.saSyncRefetch = function () {
       '<div class="font-bold text-sm mt-3 mb-1">ของ/เงินที่เก็บได้ (ยังไม่คืน)</div><div style="font-size:14px">' + fd.length + ' รายการ' + (mny ? ' • เงิน ' + mny + ' บาท' : '') + '</div>' +
       '<button type="button" onclick="saModClose()" class="mt-4 w-full py-3 rounded-xl bg-slate-200 font-bold">ปิด</button>');
   };
+  function ensureVer() {
+    var n = document.getElementById('sa-nav'); if (!n) return setTimeout(ensureVer, 800);
+    if (document.getElementById('sa-ver-m')) return;
+    var b = document.createElement('button'); b.id = 'sa-ver-m'; b.type = 'button';
+    b.style.cssText = 'display:none;width:100%;text-align:center;font-size:13px;color:#93c5fd;padding:10px 0;background:none;border:0;opacity:.9';
+    b.textContent = 'เวอร์ชัน ' + SA_VERSION + ' • ดูประวัติอัปเดต';
+    b.onclick = function () { try { saVerOpen(); } catch (e) {} };
+    n.appendChild(b);
+    var st = document.createElement('style'); st.textContent = '@media(max-width:640px){#sa-ver-m{display:block!important}}'; document.head.appendChild(st);
+  }
+  setTimeout(ensureVer, 1800);
   setTimeout(ensureHome, 1600);
 })();
 </script>
