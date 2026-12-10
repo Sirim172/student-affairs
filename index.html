@@ -8630,8 +8630,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.85.0', SA_VERSION_DATE = '10 ธ.ค. 2569';
+var SA_VERSION = '1.85.2', SA_VERSION_DATE = '10 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.85.2', '10 ธ.ค. 2569', '<b>แถบแจ้งออฟไลน์บนจอคอม</b> ขึ้นแถบแดงบนสุดของหน้าจอ'],
+  ['1.85.1', '10 ธ.ค. 2569', '<b>ป้ายสถานะที่แถบบน</b> บอกชื่อสถานะชัด ๆ: ออนไลน์ (พร้อมเวลาซิงก์ล่าสุด) / ออนไลน์ · ซิงก์ไม่สำเร็จ / ออฟไลน์ (มีแถบแดงแจ้ง) • กลับมาออนไลน์แล้วซิงก์ให้เอง'],
   ['1.85.0', '10 ธ.ค. 2569', '<b>เสนอ ผอ. ออนไลน์ครบวงจร</b> เลือกเสนอเพื่อทราบ / พิจารณาอนุมัติ / ขอแนวทาง • ส่งตรง ผอ. หรือผ่านรอง ผอ. (บทบาทใหม่ รองผู้อำนวยการ) • แนบรูปได้ 3 รูป • ลายเซ็นครูกิจการ รอง ผอ. ผอ. เก็บในเครื่องตัวเอง แนบท้ายเอกสารและพิมพ์ได้ • เลขแจ้งเตือนบนปุ่มเมนู/แท็บ/ไอคอนแอป + ดึงข้อมูลอัตโนมัติทุก 2 นาที • ปุ่มแจ้งทาง LINE • สรุปการมาเรียนรายเดือน/ภาคเรียน/ทั้งปี ในหน้า ผอ.'],
   ['1.84.0', '10 ธ.ค. 2569', '<b>หน้า ผอ. บนมือถือ มีปุ่มล่าง 3 แท็บ</b> ภาพรวม / เอกสาร / ห้องเรียน + ออก • เพิ่มข้อมูล: แนวโน้มมาเรียนย้อนหลัง พฤติกรรมเดือนนี้ รายชื่อขาด/ลา/ป่วยวันนี้ ขาดสะสมของนักเรียนที่ต้องจับตา • จอคอมยังเป็นหน้าเดียว'],
   ['1.83.2', '10 ธ.ค. 2569', '<b>แก้หน้า ผอ. บนมือถือ</b> — เนื้อหากว้างเกินจอ ตารางรายห้องล้นขอบ จัดให้พอดีหน้าจอ'],
@@ -20671,6 +20673,36 @@ window.saSyncRefetch = function () {
   };
   var _rf = window.saRefreshAll; if (typeof _rf === 'function') window.saRefreshAll = saRefreshAll = function () { var r = _rf.apply(this, arguments); try { if (document.getElementById('view-director') && !document.getElementById('sdr-view')) render(); else updBadge(); } catch (e) {} return r; };
   setTimeout(function () { ensureView(); try { saApplyRole(); } catch (e) {} }, 1200);
+})();
+
+/* ===== 1.85.1 ป้ายสถานะ ออนไลน์/ออฟไลน์ ที่แถบบน ===== */
+(function () {
+  var ERR = false, WAS = null;
+  function cfg() { try { return saSyncCfg() || {}; } catch (e) { return {}; } }
+  function hm(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  var _sn = window.saSyncNow;
+  if (typeof _sn === 'function') window.saSyncNow = function (q, cb) {
+    var a = [].slice.call(arguments); a[1] = function (e) { ERR = !!e; paint(); if (cb) return cb.apply(this, arguments); }; if (a.length < 2) a.length = 2; return _sn.apply(this, a);
+  };
+  function paint() {
+    var lb = document.getElementById('header-school-label'); if (!lb) return;
+    var el = document.getElementById('sa-net');
+    if (!el) { el = document.createElement('div'); el.id = 'sa-net'; el.style.cssText = 'margin-top:3px;display:inline-flex;align-items:center;gap:5px;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:800;line-height:18px'; lb.parentNode.appendChild(el); }
+    var on = navigator.onLine !== false, c = cfg(), paired = !!(c.url && c.token), col, bg, txt;
+    if (!on) { col = '#fff'; bg = '#dc2626'; txt = 'ออฟไลน์'; }
+    else if (!paired) { col = '#e0f2fe'; bg = 'rgba(255,255,255,.15)'; txt = 'ออนไลน์ · ใช้ในเครื่องนี้'; }
+    else if (ERR) { col = '#422006'; bg = '#fbbf24'; txt = 'ออนไลน์ · ซิงก์ไม่สำเร็จ'; }
+    else { col = '#064e3b'; bg = '#6ee7b7'; txt = 'ออนไลน์' + (c.lastSync ? ' · ซิงก์ ' + hm(c.lastSync) : ' · ยังไม่ซิงก์'); }
+    el.style.color = col; el.style.background = bg;
+    el.innerHTML = '<span style="width:8px;height:8px;border-radius:99px;background:' + (!on ? '#fecaca' : ERR && paired ? '#92400e' : paired ? '#059669' : '#7dd3fc') + '"></span>' + txt;
+    var st = document.getElementById('sa-offbar'), hd = document.querySelector('header');
+    if (!on && !st && hd) { st = document.createElement('div'); st.id = 'sa-offbar'; st.className = 'no-print'; st.style.cssText = 'background:#dc2626;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:4px 10px'; st.textContent = 'ออฟไลน์ — ใช้งานได้ตามปกติ ข้อมูลจะซิงก์เมื่อมีอินเทอร์เน็ต'; (window.innerWidth > 900 ? document.body : hd).appendChild(st); if (!document.getElementById('sa-offbar-css')) { var cs = document.createElement('style'); cs.id = 'sa-offbar-css'; cs.textContent = '@media (min-width:901px){#sa-offbar{position:fixed;top:0;left:0;right:0;z-index:100002;padding:3px 10px!important;display:block}}'; document.head.appendChild(cs); } }
+    if (on && st) st.remove();
+  }
+  window.saNetPaint = paint;
+  window.addEventListener('offline', paint);
+  window.addEventListener('online', function () { paint(); try { if (cfg().url && cfg().token && typeof SA !== 'undefined' && SA.user) window.saSyncNow(1); } catch (e) {} });
+  setInterval(paint, 20000); setTimeout(paint, 1500); setTimeout(paint, 4000);
 })();
 
 </script>
