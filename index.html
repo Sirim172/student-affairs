@@ -8630,8 +8630,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.84.0', SA_VERSION_DATE = '10 ธ.ค. 2569';
+var SA_VERSION = '1.85.0', SA_VERSION_DATE = '10 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.85.0', '10 ธ.ค. 2569', '<b>เสนอ ผอ. ออนไลน์ครบวงจร</b> เลือกเสนอเพื่อทราบ / พิจารณาอนุมัติ / ขอแนวทาง • ส่งตรง ผอ. หรือผ่านรอง ผอ. (บทบาทใหม่ รองผู้อำนวยการ) • แนบรูปได้ 3 รูป • ลายเซ็นครูกิจการ รอง ผอ. ผอ. เก็บในเครื่องตัวเอง แนบท้ายเอกสารและพิมพ์ได้ • เลขแจ้งเตือนบนปุ่มเมนู/แท็บ/ไอคอนแอป + ดึงข้อมูลอัตโนมัติทุก 2 นาที • ปุ่มแจ้งทาง LINE • สรุปการมาเรียนรายเดือน/ภาคเรียน/ทั้งปี ในหน้า ผอ.'],
   ['1.84.0', '10 ธ.ค. 2569', '<b>หน้า ผอ. บนมือถือ มีปุ่มล่าง 3 แท็บ</b> ภาพรวม / เอกสาร / ห้องเรียน + ออก • เพิ่มข้อมูล: แนวโน้มมาเรียนย้อนหลัง พฤติกรรมเดือนนี้ รายชื่อขาด/ลา/ป่วยวันนี้ ขาดสะสมของนักเรียนที่ต้องจับตา • จอคอมยังเป็นหน้าเดียว'],
   ['1.83.2', '10 ธ.ค. 2569', '<b>แก้หน้า ผอ. บนมือถือ</b> — เนื้อหากว้างเกินจอ ตารางรายห้องล้นขอบ จัดให้พอดีหน้าจอ'],
   ['1.83.1', '10 ธ.ค. 2569', '<b>แก้ปุ่ม "เมนู" ด้านล่างบนมือถือกดแล้วไม่ขึ้น</b> (เมนูเปิดแล้วปิดทันที)'],
@@ -20253,31 +20254,81 @@ window.saSyncRefetch = function () {
   window.saMobMenu = function () { var t = document.getElementById('sa-mtog'); if (t) t.click(); };
 })();
 
-/* ===== 1.83.0 ผู้อำนวยการ: ครูกิจการส่งเอกสารเสนอออนไลน์ + หน้า ผอ. (อ่านอย่างเดียว) + สถิติสรุป =====
+/* ===== 1.85.0 เสนอ ผอ./รอง ผอ. ออนไลน์: ประเภทเสนอ (ทราบ/อนุมัติ/ขอแนวทาง) • ผ่านรอง ผอ. • แนบรูป • ลายเซ็น • เลขแจ้งเตือน • สรุปรายเดือน =====
    - เอกสารที่เสนอ = appData.proposals ซิงก์เป็นรายการ prp:<id> (ใช้ข้อมูลกลางตัวเดิม ไม่ต้องแก้ Code.gs)
-   - สถิติสรุป = appData.dstat ซิงก์เป็นรายการ dst:main (ตัวเลขรวม + รายชื่อเฝ้าระวัง ไม่ส่งฐานข้อมูลนักเรียน)
-   - บทบาท director เห็นหน้าเดียว (#view-director) */
+   - สถิติสรุป = appData.dstat ซิงก์เป็นรายการ dst:main (ตัวเลขรวม + รายชื่อเฝ้าระวัง/ขาดวันนี้ ไม่ส่งฐานข้อมูลนักเรียน)
+   - ลายเซ็นเก็บเฉพาะในเครื่องของเจ้าของ (localStorage) และฝังลงในเอกสารเสนอตอนลงนามเท่านั้น */
 (function () {
   if (typeof SA_ROLES === 'undefined') return;
   SA_ROLES.director = { label: 'ผู้อำนวยการ', views: ['director'], can: [] };
+  SA_ROLES.deputy = { label: 'รองผู้อำนวยการ', views: ['director'], can: [] };
   ['admin', 'affairs'].forEach(function (r) { if (SA_ROLES[r].views.indexOf('director') < 0) SA_ROLES[r].views.push('director'); });
   try { if (SA_NAV[1].items.every(function (i) { return i[0] !== 'director'; })) SA_NAV[1].items.push(['director', 'เสนอ ผอ.']); } catch (e) {}
 
-  var ST = {
-    pending: ['รอ ผอ. พิจารณา', 'bg-amber-100 text-amber-800'],
-    ack: ['รับทราบแล้ว', 'bg-sky-100 text-sky-800'],
-    approved: ['อนุมัติแล้ว', 'bg-emerald-100 text-emerald-800'],
-    returned: ['ส่งกลับแก้ไข', 'bg-rose-100 text-rose-800']
-  };
+  var KIND = { know: 'เพื่อทราบ', approve: 'เพื่อพิจารณาอนุมัติ', advice: 'ขอแนวทาง' };
   var MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  var MONF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
   function props() { appData.proposals = appData.proposals || []; return appData.proposals; }
   function role() { return (typeof SA !== 'undefined' && SA.user) ? SA.user.role : ''; }
   function isDir() { return role() === 'director'; }
+  function isExec() { var r = role(); return r === 'director' || r === 'deputy'; }
   function who() { return (typeof SA !== 'undefined' && SA.user && SA.user.name) ? SA.user.name : 'ครูกิจการนักเรียน'; }
   function fdt(t) { if (!t) return '-'; var d = new Date(t); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + String(d.getFullYear() + 543).slice(2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-  function chip(st) { var s = ST[st] || ST.pending; return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + s[1] + '">' + s[0] + '</span>'; }
   function byId(id) { return props().filter(function (p) { return p && p.id === id; })[0]; }
   function sync() { try { if (typeof saSyncNow === 'function') saSyncNow(1); } catch (e) {} }
+  function actionable(p) { return p.status === 'pending' && (isDir() || (role() === 'deputy' && p.wait === 'dep')); }
+  function stLabel(p) {
+    if (p.status === 'pending') return p.wait === 'dep' ? ['รอ รองผอ.', 'bg-amber-100 text-amber-800'] : ['รอ ผอ.', 'bg-amber-100 text-amber-800'];
+    if (p.status === 'ack') return ['รับทราบแล้ว', 'bg-sky-100 text-sky-800'];
+    if (p.status === 'approved') return [p.kind === 'advice' ? 'สั่งการแล้ว' : 'อนุมัติแล้ว', 'bg-emerald-100 text-emerald-800'];
+    return ['ส่งกลับแก้ไข', 'bg-rose-100 text-rose-800'];
+  }
+  function chip(p) { var s = stLabel(p); return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ' + s[1] + '">' + s[0] + '</span>'; }
+
+  /* ---------- ลายเซ็น (เก็บเฉพาะเครื่องนี้) ---------- */
+  function sigKey() { return 'sa_sig_' + ((typeof SA !== 'undefined' && SA.user && (SA.user.id || SA.user.name)) || 'x'); }
+  function getSig() { try { return localStorage.getItem(sigKey()) || ''; } catch (e) { return ''; } }
+  function setSig(v) { try { if (v) localStorage.setItem(sigKey(), v); else localStorage.removeItem(sigKey()); } catch (e) {} }
+  function shrink(file, max, q, png, cb) {
+    var r = new FileReader(); r.onload = function () {
+      var im = new Image(); im.onload = function () {
+        var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+        var x = c.getContext('2d'); if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } x.drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL(png ? 'image/png' : 'image/jpeg', q));
+      }; im.src = r.result;
+    }; r.readAsDataURL(file);
+  }
+  function modal(id, html, z) {
+    var o = document.getElementById(id); if (o) o.remove();
+    o = document.createElement('div'); o.id = id; o.style.cssText = 'position:fixed;inset:0;z-index:' + (z || 99999) + ';background:rgba(15,23,42,.55);display:flex;justify-content:center;padding:14px;overflow:auto;-webkit-overflow-scrolling:touch';
+    o.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:470px;width:100%;margin:auto;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)">' + html + '</div>';
+    document.body.appendChild(o); o.addEventListener('mousedown', function (e) { if (e.target === o) o.__bd = 1; }); return o;
+  }
+  function sigBox(pf) {
+    var s = getSig();
+    return '<div class="mt-3 p-2 rounded-lg border border-slate-200 bg-slate-50"><div class="flex items-center gap-2"><label class="flex items-center gap-1.5 text-sm font-bold text-slate-700"><input type="checkbox" id="' + pf + '-sg" ' + (s ? 'checked' : '') + '> แนบลายเซ็น</label><button type="button" onclick="saDrSigEdit(\'' + pf + '\')" class="ml-auto text-xs font-bold text-sky-700">เซ็นใหม่ / เปลี่ยน</button></div>' +
+      '<div id="' + pf + '-sp" style="height:54px;margin-top:6px;background:#fff;border:1px dashed #cbd5e1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#94a3b8">' + (s ? '<img src="' + s + '" style="max-height:48px;max-width:100%">' : 'ยังไม่มีลายเซ็น — กด "เซ็นใหม่ / เปลี่ยน"') + '</div><div class="text-[10px] text-slate-400 mt-1">ลายเซ็นเก็บไว้ในเครื่องนี้เท่านั้น และแนบกับเอกสารที่คุณลงนามเท่านั้น</div></div>';
+  }
+  window.saDrSigEdit = function (pf) {
+    var o = modal('sdr-pad', '<div class="font-bold text-slate-800">ลายเซ็นของคุณ</div><div class="text-xs text-slate-500 mb-2">เซ็นด้วยนิ้วในกรอบ หรืออัปโหลดรูปลายเซ็น</div><canvas id="sdr-cv" width="360" height="150" style="width:100%;background:#fff;border:1px solid #94a3b8;border-radius:10px;touch-action:none"></canvas>' +
+      '<div class="flex flex-wrap gap-2 mt-3"><button type="button" id="sdr-cl" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold text-slate-600">ล้าง</button><label class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold text-slate-600 cursor-pointer">อัปโหลดรูป<input type="file" id="sdr-up" accept="image/*" style="display:none"></label><button type="button" id="sdr-rm" class="px-3 py-2 rounded-lg border border-rose-200 text-sm font-bold text-rose-600">ลบลายเซ็นที่เก็บไว้</button>' +
+      '<span class="flex-1"></span><button type="button" id="sdr-no" class="px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold text-slate-600">ยกเลิก</button><button type="button" id="sdr-ok" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold">บันทึก</button></div><div id="sdr-pe" class="text-xs text-rose-600 font-bold mt-1"></div>', 100001);
+    var cv = document.getElementById('sdr-cv'), cx = cv.getContext('2d'), dr = false, any = false, up = '';
+    cx.lineWidth = 3; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#0b2a6f';
+    var pos = function (e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.addEventListener('pointerdown', function (e) { dr = true; any = true; up = ''; var p = pos(e); cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(p[0] + .1, p[1] + .1); cx.stroke(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+    cv.addEventListener('pointermove', function (e) { if (!dr) return; var p = pos(e); cx.lineTo(p[0], p[1]); cx.stroke(); e.preventDefault(); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { dr = false; }); });
+    document.getElementById('sdr-cl').onclick = function () { cx.clearRect(0, 0, cv.width, cv.height); any = false; up = ''; };
+    document.getElementById('sdr-up').onchange = function () { var f = this.files[0]; if (!f) return; shrink(f, 420, 1, true, function (d) { up = d; any = false; var im = new Image(); im.onload = function () { cx.clearRect(0, 0, cv.width, cv.height); var k = Math.min(cv.width / im.width, cv.height / im.height); cx.drawImage(im, (cv.width - im.width * k) / 2, (cv.height - im.height * k) / 2, im.width * k, im.height * k); }; im.src = d; }); };
+    document.getElementById('sdr-no').onclick = function () { o.remove(); };
+    document.getElementById('sdr-rm').onclick = function () { setSig(''); o.remove(); var sp = document.getElementById(pf + '-sp'); if (sp) sp.innerHTML = 'ยังไม่มีลายเซ็น — กด "เซ็นใหม่ / เปลี่ยน"'; var sg = document.getElementById(pf + '-sg'); if (sg) sg.checked = false; };
+    document.getElementById('sdr-ok').onclick = function () {
+      if (!any && !up) { document.getElementById('sdr-pe').textContent = 'ยังไม่ได้เซ็น'; return; }
+      var d = up || cv.toDataURL('image/png'); setSig(d); o.remove();
+      var sp = document.getElementById(pf + '-sp'); if (sp) sp.innerHTML = '<img src="' + d + '" style="max-height:48px;max-width:100%">'; var sg = document.getElementById(pf + '-sg'); if (sg) sg.checked = true;
+    };
+  };
+  function sigVal(pf) { var sg = document.getElementById(pf + '-sg'); if (!sg || !sg.checked) return ''; return getSig(); }
 
   /* ---------- สถิติ (ส่งขึ้นจากเครื่องครูกิจการ/แอดมิน) ---------- */
   function calc() {
@@ -20286,6 +20337,7 @@ window.saSyncRefetch = function () {
     var rooms = (c.classrooms || []).map(function (x) { return x.grade + '/' + x.room; });
     stu.forEach(function (s) { if (s.classroom && rooms.indexOf(s.classroom) < 0) rooms.push(s.classroom); });
     var stOf = function (a) { return a ? (typeof a === 'object' ? a.status : a) : ''; };
+    var roomOf = {}, nameOf = {}; stu.forEach(function (x) { roomOf[x.id] = x.classroom; nameOf[x.id] = x.name; });
     var R = rooms.map(function (r) {
       var ids = stu.filter(function (s) { return s.classroom === r; }).map(function (s) { return s.id; }), o = { r: r, n: ids.length, c: 0, l: 0, a: 0, k: 0, mp: 0, mt: 0 };
       ids.forEach(function (id) { var s0 = stOf(day[id]); if (s0) { o.k = 1; if (s0 === 'มา') o.c++; else if (s0 === 'สาย') o.l++; else o.a++; } });
@@ -20293,18 +20345,22 @@ window.saSyncRefetch = function () {
       return o;
     });
     var watch = stu.filter(function (s) { return +s.score < 80; }).sort(function (a, b) { return a.score - b.score; });
-    var nameOf = {}, roomOf = {}; stu.forEach(function (x) { nameOf[x.id] = x.name; roomOf[x.id] = x.classroom; });
-    var ab = {}, tr = [], AT = [];
+    var ab = {}, tr = [], AT = [], D = {};
     Object.keys(att).sort().forEach(function (dk) {
-      var o = att[dk] || {}, ids = Object.keys(o), n = 0, pr = 0;
-      ids.forEach(function (id) { var s1 = stOf(o[id]); if (!s1) return; n++; if (s1 === 'มา' || s1 === 'สาย') pr++; else if (s1 === 'ขาด' || s1 === 'หนี') ab[id] = (ab[id] || 0) + 1; });
+      var o = att[dk] || {}, n = 0, pr = 0, per = {};
+      Object.keys(o).forEach(function (id) {
+        var s1 = stOf(o[id]), r = roomOf[id]; if (!s1 || !r) return; n++; var q = per[r] = per[r] || [0, 0]; q[1]++;
+        if (s1 === 'มา' || s1 === 'สาย') { pr++; q[0]++; } else if (s1 === 'ขาด' || s1 === 'หนี') ab[id] = (ab[id] || 0) + 1;
+      });
       if (n > 10) tr.push({ d: dk, p: Math.round(pr * 1000 / n) / 10 });
+      if (n > 0) D[dk] = per;
     });
     Object.keys(day).forEach(function (id) { var s1 = stOf(day[id]); if (s1 && s1 !== 'มา' && s1 !== 'สาย' && nameOf[id]) AT.push({ n: nameOf[id], r: roomOf[id], s: s1 }); });
     var bd = 0, bg = 0, br = {}; (appData.behavior || []).forEach(function (x) { if (!x || String(x.date).indexOf(ym) !== 0) return; if (+x.score < 0) { bd++; var rr = roomOf[x.studentId]; if (rr) br[rr] = (br[rr] || 0) + 1; } else if (+x.score > 0) bg++; });
     var topR = Object.keys(br).sort(function (p1, p2) { return br[p2] - br[p1]; }).slice(0, 3).map(function (r) { return { r: r, c: br[r] }; });
+    var TM = {}; if (c.term1Start && c.term1End) TM.t1 = [c.term1Start, c.term1End]; if (c.term2Start && c.term2End) TM.t2 = [c.term2Start, c.term2End];
     return { d: td, tot: stu.length, R: R, w: watch.length, W: watch.slice(0, 12).map(function (s) { return { id: s.id, n: s.name, r: s.classroom, s: s.score, a: ab[s.id] || 0 }; }),
-      T: tr.slice(-7), AT: AT.slice(0, 40), nA: AT.length, B: { d: bd, g: bg, top: topR } };
+      T: tr.slice(-7), AT: AT.slice(0, 40), nA: AT.length, B: { d: bd, g: bg, top: topR }, D: D, TM: TM };
   }
   window.saDrStatsOut = function () {
     var r = role(); if (r && r !== 'admin' && r !== 'affairs') return null;
@@ -20313,54 +20369,94 @@ window.saSyncRefetch = function () {
   };
 
   /* ---------- ส่งเอกสารจากหน้า "พิมพ์เอกสาร" ---------- */
-  function dlg(title, sub, ph, okTxt, cb, needTxt) {
-    var o = document.getElementById('sdr-dlg'); if (o) o.remove();
-    o = document.createElement('div'); o.id = 'sdr-dlg'; o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';
-    o.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:440px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)"><div class="font-bold text-slate-800 text-base">' + esc(title) + '</div><div class="text-xs text-slate-500 mt-1">' + esc(sub) + '</div>' +
-      '<textarea id="sdr-dlg-t" rows="3" class="w-full mt-3 px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="' + esc(ph) + '"></textarea><div id="sdr-dlg-e" class="text-xs text-rose-600 font-bold mt-1"></div>' +
-      '<div class="flex gap-2 justify-end mt-3"><button type="button" id="sdr-dlg-x" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-bold text-slate-600">ยกเลิก</button><button type="button" id="sdr-dlg-o" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold">' + esc(okTxt) + '</button></div></div>';
-    document.body.appendChild(o);
-    o.addEventListener('click', function (e) { if (e.target === o) o.remove(); });
-    document.getElementById('sdr-dlg-x').onclick = function () { o.remove(); };
-    document.getElementById('sdr-dlg-o').onclick = function () {
-      var t = document.getElementById('sdr-dlg-t').value.trim();
-      if (needTxt && !t) { document.getElementById('sdr-dlg-e').textContent = 'กรุณาเขียนเหตุผลสั้น ๆ'; return; }
-      o.remove(); cb(t);
-    };
-    setTimeout(function () { try { document.getElementById('sdr-dlg-t').focus(); } catch (e) {} }, 50);
-  }
+  var SD = null;
+  function imgThumbs() { return (SD.imgs || []).map(function (d, i) { return '<span style="position:relative;display:inline-block"><img src="' + d + '" style="height:54px;border-radius:8px;border:1px solid #cbd5e1"><button type="button" onclick="saDrImgDel(' + i + ')" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:99px;background:#ef4444;color:#fff;font-size:12px;line-height:18px;border:0">✕</button></span>'; }).join(' '); }
+  window.saDrImgDel = function (i) { SD.imgs.splice(i, 1); document.getElementById('sd-th').innerHTML = imgThumbs(); };
+  window.saDrKind = function () {
+    var k = (document.querySelector('input[name=sd-k]:checked') || {}).value; var b = document.getElementById('sd-opts'); if (b) b.style.display = k === 'advice' ? '' : 'none';
+  };
   window.saDrSend = function () {
     var d = DK.cur; if (!d || !d.build) return;
     if (d.stu && !DK.stu) return showMessageBox('แจ้งเตือน', 'กรุณาเลือกนักเรียนก่อนส่ง');
-    dlg('ส่งเอกสารให้ ผอ.', 'ระบบจะบันทึกเอกสารนี้ลงประวัติ แล้วส่งให้ ผอ. เปิดดูและพิจารณาออนไลน์', 'หมายเหตุถึง ผอ. (ไม่บังคับ)', 'ส่งให้ ผอ.', function (note) {
+    SD = { imgs: [] };
+    var rd = function (n, v, t, on) { return '<label class="flex items-center gap-1.5 text-sm font-semibold text-slate-700"><input type="radio" name="' + n + '" value="' + v + '" ' + (on ? 'checked' : '') + ' onchange="saDrKind()"> ' + t + '</label>'; };
+    var o = modal('sdr-dlg', '<div class="font-bold text-slate-800 text-base">เสนอเอกสารออนไลน์</div><div class="text-xs text-slate-500 mb-2">ระบบบันทึกเอกสารลงประวัติ แล้วส่งให้ผู้บริหารเปิดดูและพิจารณา</div>' +
+      '<div class="text-xs font-bold text-slate-500">เสนอเพื่อ</div><div class="flex flex-wrap gap-x-4 gap-y-1">' + rd('sd-k', 'know', 'ทราบ', 0) + rd('sd-k', 'approve', 'พิจารณาอนุมัติ', 1) + rd('sd-k', 'advice', 'ขอแนวทาง', 0) + '</div>' +
+      '<div id="sd-opts" style="display:none" class="mt-2"><div class="text-xs font-bold text-slate-500">แนวทางที่เสนอให้เลือก (1-3 ข้อ)</div>' + [1, 2, 3].map(function (n) { return '<input id="sd-o' + n + '" class="w-full mt-1 px-3 py-1.5 border border-slate-300 rounded-lg text-sm" placeholder="แนวทางที่ ' + n + '">'; }).join('') + '</div>' +
+      '<div class="text-xs font-bold text-slate-500 mt-3">ส่งถึง</div><div class="flex flex-wrap gap-x-4 gap-y-1"><label class="flex items-center gap-1.5 text-sm font-semibold text-slate-700"><input type="radio" name="sd-r" value="dir" checked> ผู้อำนวยการ (ตรง)</label><label class="flex items-center gap-1.5 text-sm font-semibold text-slate-700"><input type="radio" name="sd-r" value="dep"> ผ่านรองผู้อำนวยการก่อน</label></div>' +
+      '<textarea id="sd-n" rows="2" class="w-full mt-3 px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="หมายเหตุ/สรุปเรื่องสั้น ๆ (ไม่บังคับ)"></textarea>' +
+      '<div class="mt-2"><label class="inline-block px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-600 cursor-pointer">+ แนบรูป (ไม่เกิน 3)<input type="file" id="sd-f" accept="image/*" multiple style="display:none"></label> <span id="sd-th"></span></div>' +
+      sigBox('sd') + '<div id="sd-e" class="text-xs text-rose-600 font-bold mt-1"></div><div class="flex gap-2 justify-end mt-3"><button type="button" id="sd-x" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-bold text-slate-600">ยกเลิก</button><button type="button" id="sd-ok" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold">ส่งเสนอ</button></div>');
+    document.getElementById('sd-f').onchange = function () {
+      var fs = [].slice.call(this.files), left = 3 - SD.imgs.length; this.value = '';
+      fs.slice(0, Math.max(0, left)).forEach(function (f) { shrink(f, 900, .6, false, function (u) { SD.imgs.push(u); document.getElementById('sd-th').innerHTML = imgThumbs(); }); });
+      if (fs.length > left) document.getElementById('sd-e').textContent = 'แนบได้ไม่เกิน 3 รูป';
+    };
+    document.getElementById('sd-x').onclick = function () { o.remove(); };
+    document.getElementById('sd-ok').onclick = function () {
+      var kind = (document.querySelector('input[name=sd-k]:checked') || {}).value || 'approve', route = (document.querySelector('input[name=sd-r]:checked') || {}).value || 'dir';
+      var opts = kind === 'advice' ? [1, 2, 3].map(function (n) { return document.getElementById('sd-o' + n).value.trim(); }).filter(Boolean) : [];
+      if (kind === 'advice' && !opts.length) { document.getElementById('sd-e').textContent = 'ใส่แนวทางที่เสนออย่างน้อย 1 ข้อ'; return; }
+      var sg = sigVal('sd'); if (document.getElementById('sd-sg').checked && !sg) { document.getElementById('sd-e').textContent = 'ยังไม่มีลายเซ็น — กด เซ็นใหม่ หรือเอาติ๊กออก'; return; }
+      var note = document.getElementById('sd-n').value.trim(); o.remove();
       try { if (!d.nosave) saDkSave(true); } catch (e) {}
-      var html = DK.editHtml || dkHtml(false);
-      var stu = DK.stu ? (appData.students || []).filter(function (x) { return x.id === DK.stu; })[0] : null;
-      var id = 'p-' + (DK.editId || ('n' + Date.now().toString(36)));
-      var p = byId(id) || { id: id, hist: [] }, nm = who();
+      var html = DK.editHtml || dkHtml(false), stu = DK.stu ? (appData.students || []).filter(function (x) { return x.id === DK.stu; })[0] : null;
+      var id = 'p-' + (DK.editId || ('n' + Date.now().toString(36))), p = byId(id) || { id: id, hist: [] }, nm = who();
       p.title = (DK.v && (DK.v._ttl || DK.v.subj)) || d.title || 'เอกสาร'; p.code = d.code || ''; p.no = (DK.v && DK.v._no) || '';
       p.room = stu ? stu.classroom : ''; p.stu = stu ? stu.name : ''; p.html = html; p.note = note; p.from = nm; p.sentAt = Date.now();
+      p.kind = kind; p.opts = opts; p.route = route; p.wait = route === 'dep' ? 'dep' : 'dir'; p.imgs = SD.imgs.slice(); p.sigFrom = sg; p.dep = null; p.dir = null;
       p.status = 'pending'; p.dnote = ''; p.dby = ''; p.dat = 0; p.upd = Date.now();
-      p.hist = (p.hist || []).concat([{ t: Date.now(), w: nm, a: 'ส่งให้ ผอ.', n: note }]);
+      p.hist = (p.hist || []).concat([{ t: Date.now(), w: nm, a: 'เสนอ' + KIND[kind] + (route === 'dep' ? ' (ผ่านรอง ผอ.)' : ''), n: note }]);
       var L = props(), ix = L.indexOf(byId(id)); if (ix >= 0) L[ix] = p; else L.unshift(p);
-      try { saAudit('ส่งเอกสารให้ ผอ.', p.title); } catch (e) {} saveData(); sync(); render();
-      showMessageBox('ส่งให้ ผอ. แล้ว', 'ติดตามสถานะได้ที่เมนู "เสนอ ผอ." (ถ้าเครื่องยังไม่ได้ต่อข้อมูลกลาง ระบบจะส่งเมื่อออนไลน์)');
-    });
+      markSeen(p); try { saAudit('เสนอ ' + (route === 'dep' ? 'รอง ผอ.' : 'ผอ.'), p.title); } catch (e) {} saveData(); sync(); render(); updBadge();
+      var txt = 'มีเอกสารรอพิจารณา: ' + p.title + ' (เสนอ' + KIND[kind] + ')', url = location.href.split('#')[0];
+      var o2 = modal('sdr-done', '<div class="font-bold text-emerald-700 text-base">ส่งเสนอแล้ว</div><div class="text-sm text-slate-600 mt-1">ผู้บริหารจะเห็นเลขแจ้งเตือนเมื่อเปิดแอป ถ้าต้องการให้รู้เร็ว กดแจ้งทาง LINE ได้เลย</div><div class="flex gap-2 mt-3"><button type="button" id="sdd-l" class="flex-1 px-4 py-2 rounded-lg text-white text-sm font-bold" style="background:#06c755">แจ้งทาง LINE</button><button type="button" id="sdd-x" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-bold text-slate-600">ปิด</button></div>');
+      document.getElementById('sdd-x').onclick = function () { o2.remove(); };
+      document.getElementById('sdd-l').onclick = function () { try { if (navigator.share) { navigator.share({ title: 'เอกสารรอพิจารณา', text: txt, url: url }).catch(function () {}); return; } } catch (e) {} window.open('https://line.me/R/msg/text/?' + encodeURIComponent(txt + ' ' + url), '_blank'); };
+    };
   };
   function ensureBtn() {
     var box = document.getElementById('dk-btns'); if (!box || document.getElementById('dk-send')) return;
     var ok = (typeof saCan === 'function') ? (saCan('approveScore') || role() === 'admin' || !role()) : true; if (!ok) return;
     var b = document.createElement('button'); b.type = 'button'; b.id = 'dk-send'; b.onclick = window.saDrSend;
-    b.className = 'px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-sm'; b.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i>ส่งให้ ผอ.';
+    b.className = 'px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-sm'; b.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i>เสนอ ผอ.';
     box.insertBefore(b, document.getElementById('dk-save') ? document.getElementById('dk-save').nextSibling : null);
   }
   setInterval(ensureBtn, 1500);
 
-  /* ---------- หน้า ผอ. / รายการที่เสนอ ---------- */
+  /* ---------- เลขแจ้งเตือน ---------- */
+  function seenKey() { return 'sa_seen_' + ((typeof SA !== 'undefined' && SA.user && (SA.user.id || SA.user.name)) || 'x'); }
+  function seenMap() { try { return JSON.parse(localStorage.getItem(seenKey()) || '{}'); } catch (e) { return {}; } }
+  function markSeen(p) { try { var m = seenMap(); m[p.id] = p.upd || 0; localStorage.setItem(seenKey(), JSON.stringify(m)); } catch (e) {} }
+  function unseen(p) { return p.from === who() && p.status !== 'pending' && (seenMap()[p.id] || 0) < (p.upd || 0); }
+  function badgeN() { var L = props().filter(function (p) { return p && p.id; }); return isExec() ? L.filter(actionable).length : L.filter(unseen).length; }
+  var LASTN = null, BASE_T = null;
+  function toast(t) {
+    var o = document.getElementById('sdr-toast'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'sdr-toast'; o.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100000;background:#1b365d;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90%';
+    o.textContent = t; document.body.appendChild(o); setTimeout(function () { try { o.remove(); } catch (e) {} }, 4500);
+  }
+  function updBadge() {
+    var n = badgeN();
+    [].forEach.call(document.querySelectorAll('.sdr-bd'), function (b) { b.textContent = n; b.style.display = n ? '' : 'none'; });
+    [].forEach.call(document.querySelectorAll('#sa-mq-bar button'), function (b) { if (/เมนู/.test(b.textContent)) { if (n) b.setAttribute('data-n', n); else b.removeAttribute('data-n'); } });
+    try { if (BASE_T === null) BASE_T = document.title.replace(/^\(\d+\)\s*/, ''); document.title = (n ? '(' + n + ') ' : '') + BASE_T; } catch (e) {}
+    try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
+    if (LASTN !== null && n > LASTN && typeof SA !== 'undefined' && SA.user) toast(isExec() ? 'มีเอกสารรอพิจารณา ' + (n - LASTN) + ' ฉบับ' : 'มีเอกสารที่ ผอ./รอง ผอ. ตอบกลับ');
+    LASTN = n;
+    var bar = document.getElementById('sdr-bar'); if (bar) { var tb = bar.querySelector('b'); if (!n && tb) tb.remove(); }
+  }
+  function pull() { try { var c = (typeof saSyncCfg === 'function') ? saSyncCfg() : null; if (!c || !c.url || !c.token || typeof SA === 'undefined' || !SA.user) return; if (isExec() || props().some(function (p) { return p && p.status === 'pending' && p.from === who(); })) sync(); } catch (e) {} }
+  setInterval(function () { try { updBadge(); } catch (e) {} }, 15000);
+  setInterval(pull, 120000);
+  try { document.addEventListener('visibilitychange', function () { if (!document.hidden) { pull(); setTimeout(updBadge, 1500); } }); } catch (e) {}
+  (function () { var st = document.createElement('style'); st.textContent = '#sa-mq-bar button[data-n]{position:relative}#sa-mq-bar button[data-n]:after{content:attr(data-n);position:absolute;top:2px;right:12px;background:#ef4444;color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:0 6px;line-height:16px}'; document.head.appendChild(st); })();
+
+  /* ---------- หน้า ผอ. / รองผอ. / รายการที่เสนอ ---------- */
   function ensureView() {
     var v = document.getElementById('view-director'); if (v) return v;
     var m = document.getElementById('view-main'); if (!m) return null;
-    if (!document.getElementById('sdr-css')) { var cs = document.createElement('style'); cs.id = 'sdr-css'; cs.textContent = '#sdr-bar{display:none}@media (max-width:900px){body.sa-dir{padding-bottom:88px!important}body.sa-dir #sdr-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d5dfec}#sdr-bar button{position:relative;flex:1;border-radius:14px;background:#eef3fa;border:0;padding:6px 0 4px;font-size:11.5px;font-weight:800;color:#334155}#sdr-bar button.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff}#sdr-bar em{display:block;font-style:normal;font-size:19px;line-height:1.2}#sdr-bar b{position:absolute;top:-4px;right:12px;background:#ef4444;color:#fff;border-radius:99px;font-size:10px;padding:0 6px}}'; document.head.appendChild(cs); }
+    if (!document.getElementById('sdr-css')) { var cs = document.createElement('style'); cs.id = 'sdr-css'; cs.textContent = '#sdr-bar{display:none}.sdr-ch{white-space:nowrap;padding:5px 11px;border-radius:99px;border:1px solid #b6c6da;background:#fff;font-size:12px;font-weight:800;color:#1b365d}.sdr-ch.on{background:#fbbf24;border-color:#f59e0b;color:#422006}.sdr-chs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:6px}@media (max-width:900px){body.sa-dir{padding-bottom:88px!important}body.sa-dir #sdr-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d5dfec}#sdr-bar button{position:relative;flex:1;border-radius:14px;background:#eef3fa;border:0;padding:6px 0 4px;font-size:11.5px;font-weight:800;color:#334155}#sdr-bar button.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff}#sdr-bar em{display:block;font-style:normal;font-size:19px;line-height:1.2}#sdr-bar b{position:absolute;top:-4px;right:12px;background:#ef4444;color:#fff;border-radius:99px;font-size:10px;padding:0 6px}}'; document.head.appendChild(cs); }
     v = document.createElement('div'); v.id = 'view-director'; v.className = 'hidden space-y-4 sa-view'; m.parentNode.insertBefore(v, m.nextSibling);
     var nb = document.createElement('button'); nb.id = 'btn-view-director'; nb.type = 'button'; nb.onclick = function () { switchView('director'); };
     nb.className = 'px-3 py-1.5 bg-[#1b365d] text-slate-200 border border-white/20 rounded text-xs font-semibold hover:bg-white/10 transition'; nb.setAttribute('data-g', 'งานประจำวัน');
@@ -20372,22 +20468,23 @@ window.saSyncRefetch = function () {
   function pendN() { return props().filter(function (p) { return p && p.status === 'pending'; }).length; }
   function card(inner, extra) { return '<div class="bg-white rounded-xl border border-slate-300 shadow-sm p-4 ' + (extra || '') + '">' + inner + '</div>'; }
   function statCard(lbl, val, sub, col) { return '<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3" style="box-shadow:inset 0 4px 0 ' + col + ',0 2px 8px rgba(27,54,93,.08)"><div class="text-[11px] font-bold text-slate-500">' + lbl + '</div><div class="text-2xl font-extrabold text-slate-800 leading-tight">' + val + '</div><div class="text-[11px] text-slate-500">' + sub + '</div></div>'; }
-  function head(dir) {
-    var n = pendN();
-    return '<div class="bg-white p-5 rounded-xl border border-slate-300 shadow-sm sa-maincard"><div class="flex items-start gap-3 flex-wrap"><div class="flex-1 min-w-0" style="flex-basis:250px"><div class="sa-crumb">' + (dir ? 'ผู้บริหาร' : 'งานประจำวัน') + '</div>' +
-      '<h2 class="sa-ph"><span class="sa-ph-ic"><i class="fa-solid fa-file-signature"></i></span><span>' + (dir ? 'สวัสดี ' + esc(who()) : 'เสนอ ผอ.') + '</span></h2>' +
-      '<p class="sa-ph-sub">' + (dir ? 'เอกสารที่ครูกิจการนักเรียนเสนอ และสถิติภาพรวมของโรงเรียน (ดูอย่างเดียว)' : 'เอกสารที่ส่งให้ ผอ. พิจารณาออนไลน์ และสถานะที่ ผอ. ตอบกลับ') + '</p></div>' +
-      '<div class="flex items-center gap-2">' + (n ? '<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-sm font-bold">รอพิจารณา ' + n + ' ฉบับ</span>' : '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-sm font-bold">ไม่มีเรื่องค้าง</span>') +
-      (dir ? '<button type="button" onclick="saLogout()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-600 bg-white">ออกจากระบบ</button>' : '') + '</div></div></div>';
+  function head(exec) {
+    var n = badgeN();
+    return '<div class="bg-white p-5 rounded-xl border border-slate-300 shadow-sm sa-maincard"><div class="flex items-start gap-3 flex-wrap"><div class="flex-1 min-w-0" style="flex-basis:250px"><div class="sa-crumb">' + (exec ? 'ผู้บริหาร' : 'งานประจำวัน') + '</div>' +
+      '<h2 class="sa-ph"><span class="sa-ph-ic"><i class="fa-solid fa-file-signature"></i></span><span>' + (exec ? 'สวัสดี ' + esc(who()) : 'เสนอ ผอ.') + '</span></h2>' +
+      '<p class="sa-ph-sub">' + (exec ? 'เอกสารที่ครูกิจการนักเรียนเสนอ และสถิติภาพรวมของโรงเรียน' : 'เอกสารที่เสนอ ผอ./รอง ผอ. ออนไลน์ และสถานะที่ตอบกลับ') + '</p></div>' +
+      '<div class="flex items-center gap-2">' + (n ? '<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-sm font-bold">' + (exec ? 'รอพิจารณา ' : 'ตอบกลับใหม่ ') + n + ' ฉบับ</span>' : '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-sm font-bold">ไม่มีเรื่องค้าง</span>') +
+      (exec ? '<button type="button" onclick="saDrSigEdit(\'hd\')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-600 bg-white">ลายเซ็นของฉัน</button><button type="button" onclick="saLogout()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-600 bg-white">ออกจากระบบ</button>' : '<button type="button" onclick="saDrSigEdit(\'hd\')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-600 bg-white">ลายเซ็นของฉัน</button>') + '</div></div></div>';
   }
-  function listRows(L, dir) {
-    if (!L.length) return '<div class="p-6 text-center text-slate-400 text-sm">' + (dir ? 'ยังไม่มีเอกสารเสนอ' : 'ยังไม่ได้ส่งเอกสารให้ ผอ. — ที่หน้า "พิมพ์เอกสาร" เลือกเอกสาร แล้วกด "ส่งให้ ผอ."') + '</div>';
+  function listRows(L, exec) {
+    if (!L.length) return '<div class="p-6 text-center text-slate-400 text-sm">' + (exec ? 'ยังไม่มีเอกสารเสนอ' : 'ยังไม่ได้เสนอเอกสาร — ที่หน้า "พิมพ์เอกสาร" เลือกเอกสาร แล้วกด "เสนอ ผอ."') + '</div>';
     return L.map(function (p) {
       return '<div class="flex items-center gap-2 py-2 border-t first:border-t-0 border-slate-100 cursor-pointer hover:bg-slate-50 px-1 rounded" onclick="saDrOpen(\'' + escJs(p.id) + '\')"><div class="flex-1 min-w-0"><div class="font-bold text-slate-800 text-sm truncate">' + esc(p.title) + (p.no ? ' <span class="text-slate-400 font-normal">เลขที่ ' + esc(p.no) + '</span>' : '') + '</div>' +
-        '<div class="text-[11px] text-slate-500 truncate">' + (p.stu ? esc(p.stu) + ' (' + esc(p.room) + ') • ' : '') + 'ส่งโดย ' + esc(p.from || '-') + ' • ' + fdt(p.sentAt) + (p.dnote ? ' • ผอ.: ' + esc(p.dnote) : '') + '</div></div>' + chip(p.status) + '<i class="fa-solid fa-eye text-slate-400"></i></div>';
+        '<div class="text-[11px] text-slate-500 truncate">' + (KIND[p.kind] ? esc(KIND[p.kind]) + ' • ' : '') + (p.stu ? esc(p.stu) + ' (' + esc(p.room) + ') • ' : '') + 'โดย ' + esc(p.from || '-') + ' • ' + fdt(p.sentAt) + (p.dnote ? ' • ผอ.: ' + esc(p.dnote) : '') + '</div></div>' +
+        (!exec && unseen(p) ? '<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">ใหม่</span>' : '') + chip(p) + '<i class="fa-solid fa-eye text-slate-400"></i></div>';
     }).join('');
   }
-  var TAB = 'ov';
+  var TAB = 'ov', MS = { per: 'month', ym: null, mode: 0 };
   function mob() { return window.matchMedia && window.matchMedia('(max-width:900px)').matches; }
   function secOv(s) {
     var html = '';
@@ -20402,7 +20499,7 @@ window.saSyncRefetch = function () {
       (stale ? '<div class="text-[11px] text-amber-700 font-bold mt-1">ข้อมูลล่าสุดของวันที่ ' + esc(s.d) + ' — รอเครื่องครูกิจการอัปเดต</div>' : (miss.length ? '<div class="mt-1.5 flex flex-wrap gap-1">' + miss.slice(0, 8).map(function (o) { return '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">ยังไม่เช็ค ' + esc(o.r) + '</span>'; }).join('') + '</div>' : '<div class="text-[11px] text-emerald-700 font-bold mt-1">เช็คชื่อครบทุกห้องแล้ว</div>')));
     var T = s.T || [];
     if (T.length > 1) {
-      var mn = Math.min.apply(null, T.map(function (x) { return x.p; })), bars = T.map(function (x, k) { var h = Math.max(14, Math.round((x.p - Math.min(mn, 80) + 5) * 100 / (100 - Math.min(mn, 80) + 5))); return '<div style="flex:1;text-align:center"><div style="height:46px;display:flex;align-items:flex-end"><div style="width:100%;height:' + h + '%;border-radius:5px 5px 0 0;background:' + (k === T.length - 1 ? '#2563eb' : '#93c5fd') + '"></div></div><div class="text-[10px] text-slate-500 mt-0.5">' + esc(String(x.d).slice(8, 10) + '/' + String(x.d).slice(5, 7)) + '</div><div class="text-[10px] font-bold text-slate-700">' + x.p + '</div></div>'; }).join('');
+      var mn = Math.min.apply(null, T.map(function (x) { return x.p; })), base = Math.min(mn, 80), bars = T.map(function (x, k) { var h = Math.max(14, Math.round((x.p - base + 5) * 100 / (100 - base + 5))); return '<div style="flex:1;text-align:center"><div style="height:46px;display:flex;align-items:flex-end"><div style="width:100%;height:' + h + '%;border-radius:5px 5px 0 0;background:' + (k === T.length - 1 ? '#2563eb' : '#93c5fd') + '"></div></div><div class="text-[10px] text-slate-500 mt-0.5">' + esc(String(x.d).slice(8, 10) + '/' + String(x.d).slice(5, 7)) + '</div><div class="text-[10px] font-bold text-slate-700">' + x.p + '</div></div>'; }).join('');
       html += card('<div class="font-bold text-slate-800 mb-1">มาเรียน ' + T.length + ' วันที่เช็คล่าสุด (%)</div><div style="display:flex;gap:5px">' + bars + '</div>');
     }
     var B = s.B || { d: 0, g: 0, top: [] };
@@ -20411,67 +20508,119 @@ window.saSyncRefetch = function () {
     return html;
   }
   function secDoc(L) {
-    var pen = L.filter(function (p) { return p.status === 'pending'; }), done = L.filter(function (p) { return p.status !== 'pending'; });
-    return card('<div class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-file-signature text-indigo-600 mr-1"></i>เอกสารรอพิจารณา (' + pen.length + ')</div>' + listRows(pen, true)) + card('<div class="font-bold text-slate-800 mb-1">ที่พิจารณาแล้ว (' + done.length + ')</div>' + listRows(done.slice(0, 30), true));
+    var pen = L.filter(actionable), rest = L.filter(function (p) { return !actionable(p); });
+    return card('<div class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-file-signature text-indigo-600 mr-1"></i>เอกสารรอพิจารณา (' + pen.length + ')</div>' + listRows(pen, true)) + card('<div class="font-bold text-slate-800 mb-1">รายการอื่น / พิจารณาแล้ว (' + rest.length + ')</div>' + listRows(rest.slice(0, 40), true));
+  }
+  /* สรุปการมาเรียนรายเดือน/ภาคเรียน/ทั้งปี */
+  function monthsOf(s) { var o = {}; Object.keys(s.D || {}).forEach(function (d) { o[d.slice(0, 7)] = 1; }); return Object.keys(o).sort(); }
+  function aggr(s, a, b) {
+    var rooms = {}, all = { mp: 0, mt: 0 }, days = {};
+    Object.keys(s.D || {}).forEach(function (d) {
+      if (d < a || d > b) return; var o = s.D[d]; days[d] = 1;
+      Object.keys(o).forEach(function (r) { var x = rooms[r] = rooms[r] || { mp: 0, mt: 0, days: 0 }; x.mp += o[r][0]; x.mt += o[r][1]; x.days++; all.mp += o[r][0]; all.mt += o[r][1]; });
+    });
+    all.days = Object.keys(days).length; return { rooms: rooms, all: all };
+  }
+  function range(s) {
+    var tm = s.TM || {}; if (MS.per === 't1' && tm.t1) return tm.t1; if (MS.per === 't2' && tm.t2) return tm.t2; if (MS.per === 'year') return ['0000-00-00', '9999-99-99'];
+    var ym = MS.ym; return [ym + '-01', ym + '-31'];
+  }
+  function ymLabel(ym) { return MONF[+ym.slice(5, 7) - 1] + ' ' + (+ym.slice(0, 4) + 543); }
+  window.saDrMs = function (k, v) {
+    var s = appData.dstat; if (k === 'per') MS.per = v; else if (k === 'mode') MS.mode = v;
+    else if (k === 'ym' && s) { var ms = monthsOf(s), i = ms.indexOf(MS.ym) + v; if (i >= 0 && i < ms.length) MS.ym = ms[i]; }
+    render();
+  };
+  function secMonth(s) {
+    var ms = monthsOf(s); if (!ms.length) return card('<div class="font-bold text-slate-800 mb-1">สรุปการมาเรียน</div><div class="p-4 text-center text-slate-400 text-sm">ยังไม่มีข้อมูลการเช็คชื่อรายวัน — รอเครื่องครูกิจการซิงก์</div>');
+    if (!MS.ym || ms.indexOf(MS.ym) < 0) { var cur = String(s.d).slice(0, 7); MS.ym = ms.indexOf(cur) >= 0 ? cur : ms[ms.length - 1]; }
+    var tm = s.TM || {}, pers = [['t1', 'ภาคเรียนที่ 1'], ['t2', 'ภาคเรียนที่ 2'], ['year', 'ทั้งปี'], ['month', 'รายเดือน']].filter(function (x) { return (x[0] !== 't1' || tm.t1) && (x[0] !== 't2' || tm.t2); });
+    if (!pers.some(function (x) { return x[0] === MS.per; })) MS.per = 'month';
+    var chips = function (arr, cur, fn) { return '<div class="sdr-chs">' + arr.map(function (x) { return '<button type="button" class="sdr-ch ' + (cur === x[0] ? 'on' : '') + '" onclick="' + fn + '(' + (typeof x[0] === 'number' ? x[0] : "'" + x[0] + "'") + ')">' + x[1] + '</button>'; }).join('') + '</div>'; };
+    var rg = range(s), ag = aggr(s, rg[0], rg[1]), i = ms.indexOf(MS.ym);
+    var nav = MS.per === 'month' ? '<div class="flex items-center justify-between rounded-xl px-2 py-1.5 mb-2" style="background:#f1f5fb"><button type="button" onclick="saDrMs(\'ym\',-1)" ' + (i <= 0 ? 'disabled style="opacity:.3"' : '') + ' class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold">◀</button><b class="text-sm">' + ymLabel(MS.ym) + '</b><button type="button" onclick="saDrMs(\'ym\',1)" ' + (i >= ms.length - 1 ? 'disabled style="opacity:.3"' : '') + ' class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold">▶</button></div>'
+      : '<div class="text-center text-sm font-bold rounded-xl px-2 py-1.5 mb-2" style="background:#f1f5fb">' + (MS.per === 'year' ? 'ทั้งปีการศึกษา (ทุกวันที่เช็คชื่อ)' : (rg[0] + ' ถึง ' + rg[1])) + '</div>';
+    var ser = ms.map(function (m) { var a = aggr(s, m + '-01', m + '-31').all; return { m: m, p: a.mt ? a.mp * 100 / a.mt : 0 }; }), lo = Math.min.apply(null, ser.map(function (x) { return x.p; })), base = Math.min(Math.floor(lo / 5) * 5, 85);
+    var mini = '<div style="display:flex;gap:3px;align-items:flex-end;height:46px">' + ser.map(function (x) { return '<div title="' + ymLabel(x.m) + ' ' + x.p.toFixed(1) + '%" style="flex:1;height:' + Math.max(10, Math.round((x.p - base) * 100 / (100 - base))) + '%;border-radius:3px 3px 0 0;background:' + (x.m === MS.ym && MS.per === 'month' ? '#2563eb' : '#bfdbfe') + '"></div>'; }).join('') + '</div><div style="display:flex;gap:3px;font-size:9px;color:#64748b">' + ser.map(function (x) { return '<span style="flex:1;text-align:center">' + MON[+x.m.slice(5, 7) - 1] + '</span>'; }).join('') + '</div>';
+    var unit = ['มาเรียน %', 'เฉลี่ย/วัน (คน)', 'รวมคน-วัน'][MS.mode];
+    var fmt = function (x) { if (!x || !x.mt) return '-'; return MS.mode === 0 ? Math.round(x.mp * 1000 / x.mt) / 10 + '%' : MS.mode === 1 ? (x.mp / x.days).toFixed(1) : x.mp.toLocaleString(); };
+    var rows = (s.R || []).filter(function (o) { return o.n; }).map(function (o) { var x = ag.rooms[o.r]; return { r: o.r, n: o.n, x: x, p: x && x.mt ? x.mp / x.mt : 2 }; }).sort(function (a, b) { return a.p - b.p; });
+    var tr = '<tr style="background:#eff6ff" class="font-bold"><td class="p-1">ทั้งโรงเรียน</td><td class="p-1 text-center">' + s.tot + '</td><td class="p-1 text-center">' + fmt(ag.all.mt ? { mp: ag.all.mp, mt: ag.all.mt, days: ag.all.days } : null) + '</td></tr>' +
+      rows.map(function (o) { var v = fmt(o.x), red = MS.mode === 0 && o.x && o.x.mt && o.p < .9; return '<tr class="border-t"><td class="p-1 font-semibold">' + esc(o.r) + '</td><td class="p-1 text-center">' + o.n + '</td><td class="p-1 text-center ' + (red ? 'text-rose-600 font-bold' : '') + '">' + v + '</td></tr>'; }).join('');
+    return card('<div class="font-bold text-slate-800 mb-1">สรุปการมาเรียน</div>' + chips(pers, MS.per, 'saDrMs(\'per\',') .replace(/saDrMs\('per',\('/g, "saDrMs('per',('") + nav + chips([[0, 'ร้อยละ (%)'], [1, 'เฉลี่ย/วัน (คน)'], [2, 'รวมคน-วัน']], MS.mode, "saDrMs('mode',") + '<div class="mt-1 mb-2">' + mini + '</div>' +
+      '<table class="w-full text-xs sm:text-sm" style="min-width:0!important;width:100%!important;table-layout:fixed"><thead><tr class="text-[11px] text-slate-500"><th class="p-1 text-left">ห้อง</th><th class="p-1">คน</th><th class="p-1">' + unit + '</th></tr></thead><tbody>' + tr + '</tbody></table><div class="text-[11px] text-slate-400 mt-1">เรียงจากห้องที่มาเรียนน้อยที่สุดขึ้นก่อน • มาเรียน = มา + สาย</div>');
   }
   function secRm(s) {
     if (!s) return card('<div class="text-sm text-slate-500">ยังไม่มีสถิติ</div>');
-    var rows = '', wl = '', al = '';
+    var wl = '', al = '';
     var AC = { 'ขาด': 'bg-rose-100 text-rose-800', 'หนี': 'bg-rose-100 text-rose-800', 'ป่วย': 'bg-sky-100 text-sky-800', 'ลากิจ': 'bg-amber-100 text-amber-800', 'ลา': 'bg-amber-100 text-amber-800' };
-    (s.R || []).slice().sort(function (a, b) { return (a.mt ? a.mp / a.mt : 2) - (b.mt ? b.mp / b.mt : 2); }).forEach(function (o) {
-      if (!o.n) return; var pc = o.mt ? Math.round(o.mp * 100 / o.mt) : null;
-      rows += '<tr class="border-t"><td class="p-1 font-semibold">' + esc(o.r) + '</td><td class="p-1 text-center">' + o.n + '</td><td class="p-1 text-center">' + (o.k ? (o.c + o.l) + '/' + o.n : '<span class="text-slate-400 text-[11px]">ยังไม่เช็ค</span>') + '</td><td class="p-1 text-center font-bold ' + (pc !== null && pc < 90 ? 'text-rose-600' : 'text-emerald-700') + '">' + (pc === null ? '-' : pc + '%') + '</td></tr>';
-    });
     (s.AT || []).forEach(function (x) { al += '<div class="flex items-center gap-2 py-1.5 border-t first:border-t-0 border-slate-100 text-sm"><div class="flex-1 min-w-0"><div class="font-semibold text-slate-800 truncate">' + esc(x.n) + '</div><div class="text-[11px] text-slate-500">' + esc(x.r) + '</div></div><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (AC[x.s] || 'bg-slate-100 text-slate-700') + '">' + esc(x.s) + '</span></div>'; });
     (s.W || []).forEach(function (w) { wl += '<div class="flex justify-between items-center py-1.5 border-t first:border-t-0 border-slate-100 text-sm"><div class="min-w-0"><div class="font-semibold text-slate-800 truncate">' + esc(w.n) + '</div><div class="text-[11px] text-slate-500">ห้อง ' + esc(w.r) + (w.a ? ' • ขาดสะสม ' + w.a + ' วัน' : '') + '</div></div><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[11px] font-bold">' + esc(w.s) + ' คะแนน</span></div>'; });
     var nA = s.nA || (s.AT || []).length;
-    return card('<div class="font-bold text-slate-800 mb-1">การมาเรียนรายห้อง (เดือนนี้)</div><table class="w-full text-xs sm:text-sm" style="min-width:0!important;width:100%!important;table-layout:fixed"><thead><tr class="text-[11px] text-slate-500"><th class="p-1 text-left">ห้อง</th><th class="p-1">คน</th><th class="p-1">มาวันนี้</th><th class="p-1">เดือนนี้</th></tr></thead><tbody>' + rows + '</tbody></table><div class="text-[11px] text-slate-400 mt-1">เรียงจากห้องที่มาเรียนน้อยที่สุดขึ้นก่อน</div>') +
-      '<div class="sdr-g">' + card('<div class="font-bold text-slate-800 mb-1">ขาด/ลา/ป่วยวันนี้ (' + nA + ')</div>' + (al || '<div class="p-4 text-center text-slate-400 text-sm">ไม่มี หรือยังไม่ได้เช็คชื่อ</div>') + (nA > (s.AT || []).length ? '<div class="text-[11px] text-slate-400 mt-1">แสดง ' + s.AT.length + ' คนแรก</div>' : '')) +
+    return secMonth(s) + '<div class="sdr-g">' + card('<div class="font-bold text-slate-800 mb-1">ขาด/ลา/ป่วยวันนี้ (' + nA + ')</div>' + (al || '<div class="p-4 text-center text-slate-400 text-sm">ไม่มี หรือยังไม่ได้เช็คชื่อ</div>') + (nA > (s.AT || []).length ? '<div class="text-[11px] text-slate-400 mt-1">แสดง ' + s.AT.length + ' คนแรก</div>' : '')) +
       card('<div class="font-bold text-slate-800 mb-1">นักเรียนที่ต้องจับตา (' + (s.w || 0) + ')</div>' + (wl || '<div class="p-4 text-center text-slate-400 text-sm">ไม่มี</div>') + ((s.w || 0) > (s.W || []).length ? '<div class="text-[11px] text-slate-400 mt-1">แสดง ' + s.W.length + ' คนที่คะแนนต่ำสุด</div>' : '')) + '</div>';
   }
   function bar() {
-    var n = pendN(), t = [['ov', '🏠', 'ภาพรวม'], ['doc', '📄', 'เอกสาร'], ['rm', '🏫', 'ห้องเรียน']];
+    var n = badgeN(), t = [['ov', '🏠', 'ภาพรวม'], ['doc', '📄', 'เอกสาร'], ['rm', '🏫', 'ห้องเรียน']];
     return '<div id="sdr-bar">' + t.map(function (x) { return '<button type="button" class="' + (TAB === x[0] ? 'on' : '') + '" onclick="saDrTab(\'' + x[0] + '\')">' + (x[0] === 'doc' && n ? '<b>' + n + '</b>' : '') + '<em>' + x[1] + '</em>' + x[2] + '</button>'; }).join('') + '<button type="button" onclick="saLogout()"><em>🚪</em>ออก</button></div>';
   }
   window.saDrTab = function (t) { TAB = t; render(); try { window.scrollTo(0, 0); } catch (e) {} };
   function render() {
     var v = document.getElementById('view-director'); if (!v) return;
-    var dir = isDir(), L = props().filter(function (p) { return p && p.id; }).sort(function (a, b) { return (b.upd || 0) - (a.upd || 0); });
-    var bd = document.querySelector('#btn-view-director .sdr-bd'); if (bd) { var n = pendN(); bd.textContent = n; bd.style.display = n && !dir ? '' : 'none'; }
-    var lbl = document.querySelector('#btn-view-director .sa-lbl'); if (lbl) lbl.textContent = dir ? 'เอกสารรอพิจารณา' : 'เสนอ ผอ.';
-    if (!dir) { v.innerHTML = head(false) + card(listRows(L, false)); return; }
+    var exec = isExec(), L = props().filter(function (p) { return p && p.id; }).sort(function (a, b) { return (b.upd || 0) - (a.upd || 0); });
+    var lbl = document.querySelector('#btn-view-director .sa-lbl'); if (lbl) lbl.textContent = exec ? 'เอกสารรอพิจารณา' : 'เสนอ ผอ.';
+    if (!exec) { v.innerHTML = head(false) + card(listRows(L, false)); updBadge(); return; }
     var s = appData.dstat, m = mob(), html;
     if (m) {
-      var ttl = { ov: 'ภาพรวม', doc: 'เอกสารรอพิจารณา', rm: 'ห้องเรียน' }[TAB], d = new Date();
-      html = '<div class="bg-white px-4 py-3 rounded-xl border border-slate-300 shadow-sm flex items-center gap-2"><div class="flex-1 min-w-0"><div class="font-extrabold text-slate-800 truncate">สวัสดี ' + esc(who()) + '</div><div class="text-[11px] text-slate-500">' + ttl + ' • ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + String(d.getFullYear() + 543).slice(2) + '</div></div>' + (pendN() ? '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">รอ ' + pendN() + '</span>' : '') + '</div>' +
+      var ttl = { ov: 'ภาพรวม', doc: 'เอกสารรอพิจารณา', rm: 'ห้องเรียน' }[TAB], d = new Date(), n = badgeN();
+      html = '<div class="bg-white px-4 py-3 rounded-xl border border-slate-300 shadow-sm flex items-center gap-2"><div class="flex-1 min-w-0"><div class="font-extrabold text-slate-800 truncate">สวัสดี ' + esc(who()) + '</div><div class="text-[11px] text-slate-500">' + ttl + ' • ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + String(d.getFullYear() + 543).slice(2) + '</div></div>' + (n ? '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">รอ ' + n + '</span>' : '') + '<button type="button" onclick="saDrSigEdit(\'hd\')" class="px-2.5 py-1 rounded-lg border border-slate-300 text-[11px] font-bold text-slate-600">ลายเซ็น</button></div>' +
         (TAB === 'ov' ? secOv(s) : TAB === 'doc' ? secDoc(L) : secRm(s)) + bar();
-    } else {
-      html = head(true) + secOv(s) + secDoc(L).replace(/^(.*?<\/div><\/div>)/, '$1') + secRm(s);
-    }
-    v.innerHTML = html;
+    } else html = head(true) + secOv(s) + secDoc(L) + secRm(s);
+    v.innerHTML = html; updBadge();
   }
   window.saDrRender = render;
 
+  /* ---------- กรอบลงนาม/พิจารณาท้ายเอกสาร ---------- */
+  function sigImg(d) { return d ? '<img src="' + d + '" style="max-height:48px;max-width:170px;vertical-align:middle">' : '<span style="display:inline-block;width:150px;border-bottom:1px dotted #000">&nbsp;</span>'; }
+  function blockHtml(p) {
+    var f = 'font-size:15px;line-height:1.7;color:#000';
+    var h = '<div style="border-top:1.5px solid #000;margin:16px 40px 0;padding:10px 0 18px;' + f + '"><div><b>เสนอ' + esc(KIND[p.kind] || 'เพื่อพิจารณา') + '</b>' + (p.route === 'dep' ? ' (ผ่านรองผู้อำนวยการ)' : '') + '</div>';
+    if (p.note) h += '<div>ข้อความ: ' + esc(p.note) + '</div>';
+    if (p.kind === 'advice' && (p.opts || []).length) h += '<div>แนวทางที่เสนอ:' + p.opts.map(function (o, i) { return '<div style="padding-left:18px">' + (i + 1) + '. ' + esc(o) + '</div>'; }).join('') + '</div>';
+    h += '<div style="margin-top:6px">ลงชื่อ ' + sigImg(p.sigFrom) + ' ผู้เสนอ<br>(' + esc(p.from || '') + ') ครูกิจการนักเรียน • ' + fdt(p.sentAt) + '</div>';
+    if (p.dep) h += '<div style="margin-top:8px;border-top:1px dotted #555;padding-top:6px"><b>ความเห็นรองผู้อำนวยการ</b> ' + (p.dep.st === 'returned' ? '(ส่งกลับแก้ไข)' : '(เห็นควรเสนอผู้อำนวยการ)') + (p.dep.note ? '<div>' + esc(p.dep.note) + '</div>' : '') + '<div>ลงชื่อ ' + sigImg(p.dep.sig) + '<br>(' + esc(p.dep.by || '') + ') รองผู้อำนวยการ • ' + fdt(p.dep.at) + '</div></div>';
+    if (p.dir) {
+      var lab = { ack: 'ทราบ', approved: p.kind === 'advice' ? 'สั่งการ' : 'อนุมัติ', returned: 'ส่งกลับแก้ไข' }[p.dir.st] || '';
+      h += '<div style="margin-top:8px;border-top:1px dotted #555;padding-top:6px"><b>คำสั่ง/ความเห็นผู้อำนวยการ: ' + lab + '</b>' + (p.dir.pick != null && (p.opts || [])[p.dir.pick] ? '<div>ตามแนวทางที่ ' + (p.dir.pick + 1) + ': ' + esc(p.opts[p.dir.pick]) + '</div>' : '') + (p.dir.note ? '<div>' + esc(p.dir.note) + '</div>' : '') + '<div>ลงชื่อ ' + sigImg(p.dir.sig) + '<br>(' + esc(p.dir.by || '') + ') ผู้อำนวยการ • ' + fdt(p.dir.at) + '</div></div>';
+    }
+    return h + '</div>';
+  }
+  function imgsHtml(p) { return (p.imgs || []).length ? (p.imgs || []).map(function (d) { return '<img src="' + d + '" style="max-width:100%;display:block;margin:8px auto;border-radius:6px">'; }).join('') : ''; }
+
   /* ---------- เปิดดูเอกสาร + ตอบกลับ ---------- */
   window.saDrOpen = function (id) {
-    var p = byId(id); if (!p) return;
+    var p = byId(id); if (!p) return; markSeen(p); updBadge();
+    var act = actionable(p), dir = isDir(), fin = dir || !act;
     var o = document.getElementById('sdr-view'); if (o) o.remove();
-    var dir = isDir(), act = dir && p.status === 'pending';
     o = document.createElement('div'); o.id = 'sdr-view'; o.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.6);overflow:auto;-webkit-overflow-scrolling:touch';
     var hist = (p.hist || []).slice().reverse().map(function (h) { return '<div class="text-[11px] text-slate-500">' + fdt(h.t) + ' • ' + esc(h.w) + ' • ' + esc(h.a) + (h.n ? ' — ' + esc(h.n) : '') + '</div>'; }).join('');
+    var btn = function (st, t, cls) { return '<button type="button" onclick="saDrAct(\'' + escJs(p.id) + '\',\'' + st + '\')" class="px-4 py-2 rounded-lg text-sm font-bold ' + cls + '">' + t + '</button>'; };
+    var acts = '';
+    if (act) {
+      var isDep = role() === 'deputy' && p.wait === 'dep';
+      acts = (p.kind === 'advice' && !isDep && (p.opts || []).length ? '<div class="mt-2 text-xs font-bold text-slate-500">เลือกแนวทางที่สั่งการ</div>' + p.opts.map(function (t, i) { return '<label class="flex items-start gap-2 text-sm py-1"><input type="radio" name="sdrpick" value="' + i + '"> <span>' + (i + 1) + '. ' + esc(t) + '</span></label>'; }).join('') : '') +
+        '<textarea id="sdr-n" rows="2" class="w-full mt-2 px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="ความเห็น/ข้อสั่งการ' + (p.kind === 'advice' && !isDep ? ' (เขียนเองได้ถ้าไม่ตรงตัวเลือก)' : '') + ' — ถ้าส่งกลับแก้ไข ต้องเขียนเหตุผล"></textarea>' + sigBox('sr') + '<div id="sdr-e" class="text-xs text-rose-600 font-bold"></div><div class="flex flex-wrap gap-2 mt-2">' +
+        (isDep ? btn('fwd', 'เห็นควรเสนอ ผอ.', 'bg-emerald-600 text-white') : p.kind === 'know' ? btn('ack', 'รับทราบ', 'bg-sky-600 text-white') : p.kind === 'advice' ? btn('approved', 'สั่งการ', 'bg-emerald-600 text-white') : btn('approved', 'อนุมัติ', 'bg-emerald-600 text-white') + btn('ack', 'รับทราบ', 'bg-sky-600 text-white')) + btn('returned', 'ส่งกลับแก้ไข', 'bg-white border border-rose-300 text-rose-700') + '</div>';
+    }
     o.innerHTML = '<div style="max-width:880px;margin:0 auto;padding:12px"><div style="background:#fff;border-radius:16px;padding:14px">' +
-      '<div class="flex items-start gap-2 flex-wrap"><div class="flex-1 min-w-0"><div class="font-bold text-slate-800">' + esc(p.title) + '</div><div class="text-[11px] text-slate-500">' + (p.stu ? esc(p.stu) + ' (' + esc(p.room) + ') • ' : '') + 'ส่งโดย ' + esc(p.from || '-') + ' • ' + fdt(p.sentAt) + '</div>' + (p.note ? '<div class="text-sm text-slate-700 mt-1 bg-amber-50 border border-amber-200 rounded px-2 py-1">หมายเหตุจากครู: ' + esc(p.note) + '</div>' : '') + '</div>' + chip(p.status) +
-      '<button type="button" id="sdr-x" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-slate-600">ปิด ✕</button></div>' +
-      (p.dnote ? '<div class="text-sm text-slate-700 mt-2 bg-slate-50 border border-slate-200 rounded px-2 py-1">ความเห็น ผอ.: ' + esc(p.dnote) + '</div>' : '') +
-      (act ? '<textarea id="sdr-n" rows="2" class="w-full mt-2 px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="ความเห็น/ข้อสั่งการ (ถ้าส่งกลับแก้ไข ต้องเขียนเหตุผล)"></textarea><div id="sdr-e" class="text-xs text-rose-600 font-bold"></div><div class="flex flex-wrap gap-2 mt-2">' +
-        '<button type="button" onclick="saDrAct(\'' + escJs(p.id) + '\',\'approved\')" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold">อนุมัติ</button>' +
-        '<button type="button" onclick="saDrAct(\'' + escJs(p.id) + '\',\'ack\')" class="px-4 py-2 rounded-lg bg-sky-600 text-white text-sm font-bold">รับทราบ</button>' +
-        '<button type="button" onclick="saDrAct(\'' + escJs(p.id) + '\',\'returned\')" class="px-4 py-2 rounded-lg bg-white border border-rose-300 text-rose-700 text-sm font-bold">ส่งกลับแก้ไข</button></div>' : '') +
+      '<div class="flex items-start gap-2 flex-wrap"><div class="flex-1 min-w-0"><div class="font-bold text-slate-800">' + esc(p.title) + '</div><div class="text-[11px] text-slate-500">' + (KIND[p.kind] ? esc(KIND[p.kind]) + ' • ' : '') + (p.stu ? esc(p.stu) + ' (' + esc(p.room) + ') • ' : '') + 'โดย ' + esc(p.from || '-') + ' • ' + fdt(p.sentAt) + '</div>' + (p.note ? '<div class="text-sm text-slate-700 mt-1 bg-amber-50 border border-amber-200 rounded px-2 py-1">หมายเหตุจากครู: ' + esc(p.note) + '</div>' : '') + '</div>' + chip(p) +
+      '<button type="button" id="sdr-x" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-slate-600">ปิด ✕</button></div>' + acts +
       '<div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="saDrPrint(\'' + escJs(p.id) + '\')" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 bg-white"><i class="fa-solid fa-print mr-1"></i>พิมพ์</button></div>' +
       (hist ? '<div class="mt-2 pt-2 border-t border-slate-100">' + hist + '</div>' : '') + '</div>' +
-      '<div id="sdr-paper" style="margin-top:10px;background:#cbd5e1;border-radius:12px;padding:8px;overflow:hidden"><div id="sdr-wrap" style="margin:0 auto"><div id="sdr-in" style="width:794px;transform-origin:top left;background:#fff;pointer-events:none">' + (p.html || '') + '</div></div></div></div>';
+      '<div id="sdr-paper" style="margin-top:10px;background:#cbd5e1;border-radius:12px;padding:8px;overflow:hidden"><div id="sdr-wrap" style="margin:0 auto"><div id="sdr-in" style="width:794px;transform-origin:top left;background:#fff;pointer-events:none">' + (p.html || '') + blockHtml(p) + '</div></div></div>' +
+      ((p.imgs || []).length ? '<div style="margin-top:10px;background:#fff;border-radius:12px;padding:10px"><div class="text-xs font-bold text-slate-500 mb-1">รูปแนบ (' + p.imgs.length + ')</div>' + imgsHtml(p) + '</div>' : '') + '</div>';
     document.body.appendChild(o); document.body.style.overflow = 'hidden';
-    var close = function () { o.remove(); document.body.style.overflow = ''; };
+    var close = function () { o.remove(); document.body.style.overflow = ''; window.removeEventListener('resize', fit); render(); };
     document.getElementById('sdr-x').onclick = close;
     var fit = function () {
       var w = Math.min(794, document.documentElement.clientWidth - 40), sc = Math.max(.3, w / 794), inn = document.getElementById('sdr-in'), wr = document.getElementById('sdr-wrap'); if (!inn) return;
@@ -20479,15 +20628,21 @@ window.saSyncRefetch = function () {
     };
     fit(); setTimeout(fit, 200); window.addEventListener('resize', fit);
   };
-  window.saDrPrint = function (id) { var p = byId(id); if (p && p.html) saDirectPrint(p.html); };
+  window.saDrPrint = function (id) { var p = byId(id); if (p && p.html) saDirectPrint(p.html + blockHtml(p) + ((p.imgs || []).length ? '<div style="page-break-before:always">' + imgsHtml(p) + '</div>' : '')); };
   window.saDrAct = function (id, st) {
-    var p = byId(id); if (!p || !isDir()) return;
-    var t = (document.getElementById('sdr-n') || {}).value || ''; t = t.trim();
-    if (st === 'returned' && !t) { var e = document.getElementById('sdr-e'); if (e) e.textContent = 'กรุณาเขียนเหตุผลที่ส่งกลับ'; return; }
-    var lbl = { approved: 'อนุมัติ', ack: 'รับทราบ', returned: 'ส่งกลับแก้ไข' }[st];
-    p.status = st; p.dnote = t; p.dby = who(); p.dat = Date.now(); p.upd = Date.now();
-    p.hist = (p.hist || []).concat([{ t: Date.now(), w: who(), a: lbl, n: t }]);
-    try { saAudit('ผอ.' + lbl, p.title); } catch (e2) {} saveData(); sync();
+    var p = byId(id); if (!p || !actionable(p)) return;
+    var t = ((document.getElementById('sdr-n') || {}).value || '').trim(), e = document.getElementById('sdr-e');
+    if (st === 'returned' && !t) { if (e) e.textContent = 'กรุณาเขียนเหตุผลที่ส่งกลับ'; return; }
+    var sg = sigVal('sr'); if (document.getElementById('sr-sg') && document.getElementById('sr-sg').checked && !sg) { if (e) e.textContent = 'ยังไม่มีลายเซ็น — กด เซ็นใหม่ หรือเอาติ๊กออก'; return; }
+    var pk = (document.querySelector('input[name=sdrpick]:checked') || {}).value, me = { st: st, note: t, by: who(), at: Date.now(), sig: sg };
+    var isDep = role() === 'deputy' && p.wait === 'dep', lbl;
+    if (isDep) { p.dep = me; if (st === 'returned') { p.status = 'returned'; p.wait = ''; lbl = 'ส่งกลับแก้ไข'; } else { p.wait = 'dir'; lbl = 'เห็นควรเสนอ ผอ.'; } }
+    else {
+      if (pk != null && pk !== undefined) me.pick = +pk; p.dir = me; p.status = st; p.wait = ''; p.dnote = t || (me.pick != null ? 'ตามแนวทางที่ ' + (me.pick + 1) : ''); p.dby = who(); p.dat = Date.now();
+      lbl = { approved: p.kind === 'advice' ? 'สั่งการ' : 'อนุมัติ', ack: 'รับทราบ', returned: 'ส่งกลับแก้ไข' }[st];
+    }
+    p.upd = Date.now(); p.hist = (p.hist || []).concat([{ t: Date.now(), w: who(), a: lbl, n: t }]);
+    try { saAudit((isDep ? 'รอง ผอ.' : 'ผอ.') + lbl, p.title); } catch (e2) {} saveData(); sync();
     var o = document.getElementById('sdr-view'); if (o) o.remove(); document.body.style.overflow = ''; render();
   };
 
@@ -20501,7 +20656,7 @@ window.saSyncRefetch = function () {
       var mv = document.getElementById('view-main'); if (mv) mv.classList.add('hidden'); el.classList.remove('hidden');
       [].forEach.call(document.querySelectorAll('#sa-nav button'), function (b) { b.classList.remove('bg-sky-600'); });
       var nb = document.getElementById('btn-view-director'); if (nb) nb.className = 'px-3 py-1.5 bg-sky-600 text-white rounded text-xs font-semibold shadow hover:bg-sky-500 transition';
-      if (isDir() && !window.__sdrTabSet) { window.__sdrTabSet = 1; TAB = pendN() ? 'doc' : 'ov'; }
+      if (isExec() && !window.__sdrTabSet) { window.__sdrTabSet = 1; TAB = badgeN() ? 'doc' : 'ov'; }
       render(); try { window.scrollTo(0, 0); } catch (e) {} return r;
     }
     if (el) el.classList.add('hidden');
@@ -20511,10 +20666,10 @@ window.saSyncRefetch = function () {
   var _ar = window.saApplyRole || saApplyRole;
   window.saApplyRole = saApplyRole = function () {
     var r = _ar.apply(this, arguments); ensureView();
-    try { document.body.classList.toggle('sa-dir', isDir()); if (isDir()) [].forEach.call(document.querySelectorAll('#sa-nav button'), function (x) { if (x.id !== 'btn-view-director') x.style.display = 'none'; }); var b = document.getElementById('btn-view-director'); if (b) b.style.display = (!SA.user || saViewOk('director')) ? '' : 'none'; saNavSync(); render(); } catch (e) {}
+    try { document.body.classList.toggle('sa-dir', isExec()); if (isExec()) [].forEach.call(document.querySelectorAll('#sa-nav button'), function (x) { if (x.id !== 'btn-view-director') x.style.display = 'none'; }); var b = document.getElementById('btn-view-director'); if (b && isExec()) b.style.display = ''; else if (b) b.style.display = (!SA.user || saViewOk('director')) ? '' : 'none'; saNavSync(); window.__sdrTabSet = 0; LASTN = null; render(); } catch (e) {}
     return r;
   };
-  var _rf = window.saRefreshAll; if (typeof _rf === 'function') window.saRefreshAll = saRefreshAll = function () { var r = _rf.apply(this, arguments); try { var v = document.getElementById('view-director'); if (v && !v.classList.contains('hidden') && !document.getElementById('sdr-view')) render(); else if (v) render(); } catch (e) {} return r; };
+  var _rf = window.saRefreshAll; if (typeof _rf === 'function') window.saRefreshAll = saRefreshAll = function () { var r = _rf.apply(this, arguments); try { if (document.getElementById('view-director') && !document.getElementById('sdr-view')) render(); else updBadge(); } catch (e) {} return r; };
   setTimeout(function () { ensureView(); try { saApplyRole(); } catch (e) {} }, 1200);
 })();
 
