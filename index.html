@@ -8636,8 +8636,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.88.4', SA_VERSION_DATE = '11 ธ.ค. 2569';
+var SA_VERSION = '1.88.6', SA_VERSION_DATE = '11 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.88.6', '11 ธ.ค. 2569', '<b>แก้ชื่อ-สกุลของบัญชีผู้ใช้ได้แล้ว</b> (เกณฑ์และระบบ → ผู้ใช้และความปลอดภัย) กดดินสอหลังชื่อได้เลย เดิมพิมพ์ชื่อผิดแล้วแก้ไม่ได้ ต้องลบบัญชีทิ้งแล้วสร้างใหม่ ซึ่งทำให้ PIN และประวัติหลุด ตอนนี้<b>ไอดีและ PIN เดิมยังใช้ได้</b> และระบบไล่แก้ชื่อเดิมที่ตรงกันเป๊ะให้ด้วย — ครูประจำชั้นในข้อมูลโรงเรียน และชื่อผู้แจ้ง/ผู้ลงบันทึกในรายการพฤติกรรม พร้อมบอกว่าแก้ให้กี่จุด<br><b>เครื่องที่จับคู่ข้อมูลกลางไว้อยู่แล้ว เปิด “ซิงก์อัตโนมัติ” ให้เองด้วย</b> ของเดิม (1.88.0) เปิดให้เฉพาะตอนจับคู่เครื่องใหม่ เครื่องที่จับคู่ไว้ก่อนหน้านั้นแล้วลืมติ๊กจึงยังค้างส่งไม่ขึ้น ตอนนี้พอเปิดโปรแกรม ระบบติ๊กให้เองและเริ่มส่งขึ้นทันที <b>ทำให้ครั้งเดียว</b> ถ้าครูไปปิดเองทีหลังจะไม่เปิดซ้ำอีก'],
+  ['1.88.5', '11 ธ.ค. 2569', '<b>เครื่องที่จับคู่ข้อมูลกลางไว้อยู่แล้ว เปิด “ซิงก์อัตโนมัติ” ให้เองด้วย</b> ของเดิม (1.88.0) เปิดให้เฉพาะตอนจับคู่เครื่องใหม่ เครื่องที่จับคู่ไว้ก่อนหน้านี้แล้วลืมติ๊กจึงยังค้างส่งไม่ขึ้นเหมือนเดิม ตอนนี้พอเปิดโปรแกรม เครื่องไหนที่เชื่อมข้อมูลกลางไว้แล้วแต่ยังไม่ได้ติ๊ก ระบบจะติ๊กให้เองและเริ่มส่งขึ้นทันที <b>ทำให้ครั้งเดียว</b> — ถ้าครูไปปิดเองทีหลัง ระบบจะไม่ไปเปิดซ้ำอีก'],
   ['1.88.4', '11 ธ.ค. 2569', '<b>หนังสือรับรองพฤติกรรมนักเรียน: วัน เดือน ปี อยู่กึ่งกลางหน้ากระดาษ</b> ตามระเบียบสำนักนายกรัฐมนตรีว่าด้วยงานสารบรรณ พ.ศ. 2526 ข้อ 11 แบบที่ 1 (หนังสือภายนอก) — “ที่” ชิดซ้าย · ส่วนราชการเจ้าของหนังสืออยู่ทางขวาตั้งแต่กึ่งกลางกระดาษไป · วันที่อยู่กึ่งกลางหน้ากระดาษใต้ตราครุฑ (เดิมวันที่ชิดขวาสุด)'],
   ['1.88.3', '11 ธ.ค. 2569', '<b>หนังสือรับรองพฤติกรรมนักเรียน: บรรทัดวันที่เริ่มที่กึ่งกลางหน้ากระดาษ</b> แล้วไล่ไปทางขวาตามแบบหนังสือราชการ (เดิมชิดขวาสุดใต้ที่อยู่โรงเรียน ทำให้ด้านซ้ายโล่งเป็นช่องว่างยาว)'],
   ['1.88.2', '11 ธ.ค. 2569', '<b>หนังสือรับรองพฤติกรรมนักเรียน: ย่อหน้าให้ถูกตามระเบียบงานสารบรรณ</b> เดิมย่อหน้าแค่ 48px (ราว 1.3 ซม.) ดูเหมือนไม่ได้ย่อหน้าเลย ตอนนี้เป็น <b>2.5 ซม.</b> ตามมาตรฐาน ทั้งย่อหน้าเปิดเรื่อง ย่อหน้าความเห็น และบรรทัด “จึงขอรับรองไว้ ณ วันที่ …”'],
@@ -15615,6 +15617,7 @@ function saFlowPrint() {
   ]);
   add('พฤติกรรม', [
     '<b>ผู้ลงและผู้แจ้ง:</b> ทุกรายการหักคะแนนบันทึก “ลงโดย” (ผู้ล็อกอิน) และ “ผู้แจ้ง/ผู้หัก” — ครูกิจการลงแทนครูอื่นให้เลือกชื่อครูหรือพิมพ์เอง (เช่น ครูเวร) ครูประจำชั้นหักเองจะเป็นชื่อตัวเองอัตโนมัติ',
+    '<b>พิมพ์ชื่อครูผิด แก้ได้</b> ที่ เกณฑ์และระบบ → ผู้ใช้และความปลอดภัย กดรูปดินสอหลังชื่อ แก้แล้วไอดีกับ PIN เดิมใช้ได้ตามปกติ ล็อกอินด้วยชื่อใหม่ได้เลย และระบบไล่แก้ชื่อเดิมที่ตรงกันให้ด้วยทั้งครูประจำชั้นในข้อมูลโรงเรียนและชื่อผู้แจ้งในรายการพฤติกรรม (ไม่ต้องลบบัญชีแล้วสร้างใหม่)',
     '<b>ครูประจำชั้นขอแก้ไขคะแนน:</b> กดปุ่ม “ขอแก้” แทนการลบ ชื่อผู้ขอดึงจากการล็อกอิน คำขอซิงก์ไปเครื่องครูกิจการ กดอนุมัติแล้วรายการหายทุกเครื่อง • ใบแก้ไข: ครูประจำชั้นพิมพ์ให้เด็กไปแก้ได้ แต่ “รับใบคืน/คืนคะแนน” เป็นของครูกิจการ เด็กที่คะแนนถึงเกณฑ์ขั้น 1 ครูกิจการดำเนินการเอง'
   ]);
   add('พฤติกรรม', ['<b>ครูประจำชั้นดูประวัติดำเนินการของเด็กที่ถึงเกณฑ์</b> การ์ดสถานะเคสแสดงรายการที่ครูกิจการทำไปแล้ว เช่น เชิญผู้ปกครอง เรียกพบ (ดูอย่างเดียว ซิงก์ข้ามเครื่อง)', '<b>ครูประจำชั้นเห็นสถานะเคสเด็กที่ถึงเกณฑ์</b> การ์ดสีเหลืองบนหน้าหลักและหน้าใบแก้ไข บอกว่าเด็กในห้องคนไหนถึงเกณฑ์ ขั้นไหน และครูกิจการกำลังทำขั้นตอนอะไร (ดูอย่างเดียว)']);
@@ -17735,7 +17738,7 @@ window.saCardBackExtraUI = function (k) {
       if (err) return msg('✕ ' + esc(err.message), 'text-rose-700 font-bold');
       if (!r.ok) return msg('✕ จับคู่ไม่สำเร็จ: ' + esc(r.code === 'BAD_PAIR_CODE' ? 'รหัสจับคู่ไม่ถูกต้อง' : r.code), 'text-rose-700 font-bold');
       saSyncSet('token', r.deviceToken); saSyncSet('pendingCode', '');
-      saSyncSet('auto', true);   /* 1.88.0 เปิดซิงก์อัตโนมัติให้เลย กันลืมติ๊กแล้วข้อมูลค้างเป็นวัน ๆ (ปิดเองได้ทีหลัง) */
+      saSyncSet('auto', true); saSyncSet('autoInit', 1);   /* 1.88.0 เปิดซิงก์อัตโนมัติให้เลย กันลืมติ๊กแล้วข้อมูลค้างเป็นวัน ๆ (ปิดเองได้ทีหลัง) */
       msg('✓ จับคู่เครื่องสำเร็จ และเปิด "ซิงก์อัตโนมัติ" ให้แล้ว เครื่องนี้พร้อมใช้ข้อมูลกลาง', 'text-emerald-700 font-bold');
       saSyncCard(1);
     });
@@ -19209,8 +19212,40 @@ window.saSyncRefetch = function () {
     var rows = document.querySelectorAll('#sa-users-card tbody tr'), us = saUsers();
     rows.forEach(function (tr, i) {
       var u = us[i], c = tr.firstElementChild; if (!u || !c || c.querySelector('.sa-un')) return;
-      c.insertAdjacentHTML('beforeend', ' <span class="sa-un font-normal text-slate-500">· ไอดี: <b>' + esc(u.uname || '-') + '</b></span>' + (saUsersLocked() ? '' : ' <button class="text-sky-700" onclick="saSetUname(\'' + u.id + '\')"><i class="fa-solid fa-pen"></i></button>'));
+      c.insertAdjacentHTML('beforeend', (saUsersLocked() ? '' : ' <button class="text-sky-700" title="แก้ชื่อ-สกุล" onclick="saSetUserName(\'' + u.id + '\')"><i class="fa-solid fa-pen text-[11px]"></i></button>')
+        + ' <span class="sa-un font-normal text-slate-500">· ไอดี: <b>' + esc(u.uname || '-') + '</b></span>' + (saUsersLocked() ? '' : ' <button class="text-sky-700" onclick="saSetUname(\'' + u.id + '\')"><i class="fa-solid fa-pen"></i></button>'));
     });
+  };
+  /* 1.88.6 แก้ชื่อ-สกุลของบัญชีผู้ใช้ได้ (เดิมพิมพ์ผิดแล้วแก้ไม่ได้ ต้องลบทิ้งแล้วสร้างใหม่ ซึ่งทำให้ PIN และประวัติหลุด)
+     แก้แล้วไล่เปลี่ยนชื่อเดิมที่ตรงกันเป๊ะให้ด้วย: ครูประจำชั้นในข้อมูลโรงเรียน และชื่อผู้แจ้ง/ผู้ลงบันทึกในรายการพฤติกรรม */
+  window.saSetUserName = function (id) {
+    if (saUsersLocked()) return saUsersLockMsg();
+    var u = saUsers().filter(function (x) { return x.id === id; })[0]; if (!u) return;
+    var old = String(u.name || '');
+    saAsk('ชื่อ-สกุลของบัญชีนี้', function (v) {
+      v = String(v || '').trim(); if (!v || v === old) return;
+      if (!uniq(v, id)) return showMessageBox('ชื่อซ้ำ', 'มีชื่อหรือไอดีนี้อยู่แล้ว');
+      u.name = v;
+      var n1 = 0, n2 = 0;
+      try {
+        (appData.config.classrooms || []).forEach(function (c2) {
+          ['teacher1', 'teacher2', 'teacher3'].forEach(function (k) { if (String(c2[k] || '').trim() === old) { c2[k] = v; n1++; } });
+        });
+      } catch (e) {}
+      try {
+        (appData.behavior || []).forEach(function (b) {
+          if (b && b.by === old) { b.by = v; n2++; }
+          if (b && b.rep === old) { b.rep = v; n2++; }
+        });
+      } catch (e) {}
+      saAudit('แก้ชื่อผู้ใช้', old + ' → ' + v);
+      saveData(); saRenderUsers();
+      try { if (typeof saRefreshAll === 'function') saRefreshAll(); } catch (e) {}
+      var ex = []; if (n1) ex.push('ครูประจำชั้นในข้อมูลโรงเรียน ' + n1 + ' จุด'); if (n2) ex.push('รายการพฤติกรรม ' + n2 + ' รายการ');
+      showMessageBox('แก้ชื่อแล้ว', 'เปลี่ยนจาก <b>' + esc(old) + '</b> เป็น <b>' + esc(v) + '</b>'
+        + (ex.length ? '<br>แก้ชื่อเดิมที่ตรงกันให้ด้วย: ' + ex.join(' · ') : '')
+        + '<br><span class="text-slate-500">ไอดีและ PIN เดิมใช้ได้ตามปกติ ล็อกอินด้วยชื่อใหม่ได้เลย</span>');
+    }, { input: true, def: old });
   };
   window.saSetUname = function (id) {
     if (saUsersLocked()) return saUsersLockMsg();
@@ -19656,8 +19691,22 @@ window.saSyncRefetch = function () {
     render();
     try { var s = saSyncCfg(); if (s && s.url && s.auto && typeof saSyncNow === 'function') setTimeout(function () { saSyncNow(1); }, 1500); } catch (e) {}
   }
+  /* 1.88.5 เครื่องที่จับคู่ข้อมูลกลางไว้ก่อนหน้านี้แล้วแต่ยังไม่ได้ติ๊ก "ซิงก์อัตโนมัติ" — เปิดให้เองครั้งเดียวตอนเปิดโปรแกรม
+     (1.88.0 เปิดให้เฉพาะตอนจับคู่เครื่องใหม่ เครื่องที่จับคู่ไว้ก่อนหน้านั้นจึงยังค้างส่งไม่ขึ้น)
+     ถ้าครูไปปิดเองทีหลัง จะไม่ไปเปิดซ้ำอีก เพราะมี autoInit คุมไว้แล้ว */
+  function autoOnce() {
+    try {
+      var s0 = (typeof saSyncCfg === 'function') ? saSyncCfg() : null;
+      if (!s0 || !s0.url || !s0.token || s0.auto || s0.autoInit) return;
+      s0.autoInit = 1; s0.auto = true;
+      try { saveData(); } catch (e) {}
+      try { if (typeof saSyncCard === 'function') saSyncCard(1); } catch (e) {}
+      if (typeof saSyncNow === 'function') setTimeout(function () { saSyncNow(1); }, 2000);
+    } catch (e) {}
+  }
   function start() {
     render(); setTimeout(render, 3000);
+    setTimeout(autoOnce, 1200);
     window.addEventListener('offline', function () { render(); clearInterval(timer); timer = setInterval(render, 15000); });
     window.addEventListener('online', function () { clearInterval(timer); onOnline(); });
     if (navigator.onLine === false) timer = setInterval(render, 15000);
