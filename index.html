@@ -6926,7 +6926,7 @@ window.addEventListener('beforeprint', function () { clearTimeout(window._paT); 
 window.addEventListener('afterprint', function () { clearTimeout(window._saPT); window._saPT = setTimeout(function () { window._saDirect = false; var o = document.getElementById('sa-pg'); if (o) o.remove(); try { document.body.classList.remove('printing-area'); document.getElementById('print-area').innerHTML = ''; } catch (e) {} }, 300000); });
 
 /* ===== ตั้งค่าการพิมพ์รายงาน ===== */
-function saPcRooms() { return (appData.config.classrooms || []).map(function (c) { return c.grade + '/' + c.room; }).filter(function (r) { return !window.saRoomOk || saRoomOk(r); }); }
+function saPcRooms() { return ((typeof appData !== 'undefined' && appData && appData.config && appData.config.classrooms) || []).map(function (c) { return c.grade + '/' + c.room; }).filter(function (r) { return !window.saRoomOk || saRoomOk(r); }); }
 function saPcVal(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; }
 function saPcPeriod() {
   var c = appData.config, p = saPcVal('pc-per');
@@ -7440,12 +7440,18 @@ function saCertDefaultText(s, per) {
 function saCertDoc(o) {
   var s = o.stu, c = appData.config, school = esc(c.schoolName || ''), th = ['', 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
   var d = new Date(o.date || todayKey()), dl = d.getDate() + ' ' + th[d.getMonth() + 1] + ' พ.ศ. ' + (d.getFullYear() + 543);
-  var bd = 'border:1px solid #000;padding:3px 6px;', P = 'text-indent:48px;line-height:1.7;text-align:left;margin:0';
+  /* 1.88.2 ย่อหน้าตามระเบียบงานสารบรรณ 2.5 ซม. (เดิม 48px ≈ 1.3 ซม. ดูเหมือนไม่ได้ย่อหน้า) */
+  var bd = 'border:1px solid #000;padding:3px 6px;', P = 'text-indent:2.5cm;line-height:1.7;text-align:left;margin:0';
   var cr = (c.classrooms || []).filter(function (x) { return x.grade + '/' + x.room === s.classroom; })[0] || {};
   var out = '', n = 0;
   var gsrc = saGrSrc(), gr = o.gr && gsrc, lg = gr ? gsrc : c.schoolLogo, logo = lg ? '<img src="' + lg + '" style="height:' + (gr ? 88 : 70) + 'px;width:' + (gr ? 88 : 70) + 'px;object-fit:contain;display:block;margin:0 auto 4px">' : '';
   out += logo + '<div style="text-align:center;font-weight:800;font-size:28px;margin-top:2px">หนังสือรับรองพฤติกรรมนักเรียน</div>';
-  out += '<div style="display:flex;justify-content:space-between;margin-top:14px"><span style="white-space:nowrap">' + (function () { var no = o.no || (o.blank ? '........../' + (d.getFullYear() + 543) : dkPeekNo(o.date)); return (/^\s*ที่\s/.test(no) ? '' : 'เลขที่ ') + esc(no); })() + '</span><span style="text-align:right">' + school + (c.schoolAddress ? '<br>' + esc(c.schoolAddress) : '') + (c.schoolPhone ? '<br>โทร. ' + esc(c.schoolPhone) : '') + '<br>วันที่ ' + dl + '</span></div>';
+  out += '<div style="display:flex;justify-content:space-between;margin-top:14px"><span style="white-space:nowrap">' + (function () { var no = o.no || (o.blank ? '........../' + (d.getFullYear() + 543) : dkPeekNo(o.date)); return (/^\s*ที่\s/.test(no) ? '' : 'เลขที่ ') + esc(no); })() + '</span><span style="text-align:right;width:50%;flex:0 0 50%;display:inline-block">' + school + (c.schoolAddress ? '<br>' + esc(c.schoolAddress) : '') + (c.schoolPhone ? '<br>โทร. ' + esc(c.schoolPhone) : '')
+    + '</span></div>';
+  /* 1.88.4 แบบหนังสือภายนอก (ระเบียบสำนักนายกรัฐมนตรีว่าด้วยงานสารบรรณ พ.ศ. 2526 ข้อ 11 แบบที่ 1):
+     "ที่" ชิดซ้าย · ส่วนราชการเจ้าของหนังสืออยู่ทางขวา · และ "วัน เดือน ปี" อยู่ <b>กึ่งกลางหน้ากระดาษ</b> ใต้ตราครุฑ
+     (เว้น 1 enter Before 6 pt) ไม่ใช่กึ่งกลางของบล็อกที่อยู่ */
+  out += '<div style="text-align:center;margin-top:8px;white-space:nowrap">วันที่ ' + dl + '</div>';
   out += '<p style="' + P + ';margin-top:18px">หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <b>' + esc(s.name) + '</b> เลขประจำตัวนักเรียน <b>' + esc(s.id) + '</b> เป็นนักเรียนชั้น <b>' + esc(s.classroom) + '</b> ของ' + school + (o.purpose ? ' เพื่อ' + esc(o.purpose) : '') + ' โดยมีรายละเอียดดังต่อไปนี้</p>';
   if (o.att) {
     var k = attCounts(s.id, o.per.a, o.per.b), pct = k.days ? ((k.present / k.days) * 100).toFixed(1) + '%' : '-', ctr = 'text-align:center;';
@@ -8630,8 +8636,13 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.87.0', SA_VERSION_DATE = '11 ธ.ค. 2569';
+var SA_VERSION = '1.88.4', SA_VERSION_DATE = '11 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.88.4', '11 ธ.ค. 2569', '<b>หนังสือรับรองพฤติกรรมนักเรียน: วัน เดือน ปี อยู่กึ่งกลางหน้ากระดาษ</b> ตามระเบียบสำนักนายกรัฐมนตรีว่าด้วยงานสารบรรณ พ.ศ. 2526 ข้อ 11 แบบที่ 1 (หนังสือภายนอก) — “ที่” ชิดซ้าย · ส่วนราชการเจ้าของหนังสืออยู่ทางขวาตั้งแต่กึ่งกลางกระดาษไป · วันที่อยู่กึ่งกลางหน้ากระดาษใต้ตราครุฑ (เดิมวันที่ชิดขวาสุด)'],
+  ['1.88.3', '11 ธ.ค. 2569', '<b>หนังสือรับรองพฤติกรรมนักเรียน: บรรทัดวันที่เริ่มที่กึ่งกลางหน้ากระดาษ</b> แล้วไล่ไปทางขวาตามแบบหนังสือราชการ (เดิมชิดขวาสุดใต้ที่อยู่โรงเรียน ทำให้ด้านซ้ายโล่งเป็นช่องว่างยาว)'],
+  ['1.88.2', '11 ธ.ค. 2569', '<b>หนังสือรับรองพฤติกรรมนักเรียน: ย่อหน้าให้ถูกตามระเบียบงานสารบรรณ</b> เดิมย่อหน้าแค่ 48px (ราว 1.3 ซม.) ดูเหมือนไม่ได้ย่อหน้าเลย ตอนนี้เป็น <b>2.5 ซม.</b> ตามมาตรฐาน ทั้งย่อหน้าเปิดเรื่อง ย่อหน้าความเห็น และบรรทัด “จึงขอรับรองไว้ ณ วันที่ …”'],
+  ['1.88.1', '11 ธ.ค. 2569', '<b>ใบบันทึกพฤติกรรมรายบุคคลกลับเป็นแบบเดิม — ไม่มีช่องผู้หักคะแนน</b> ใบนี้พิมพ์ให้ผู้ปกครองและครูประจำชั้น จึงบอกแค่ว่าโดนเรื่องอะไรและกี่คะแนนตามเดิม ส่วนชื่อคนแจ้ง/คนลงบันทึก ยังเก็บครบและดูได้<b>ในระบบ</b>เท่านั้น (ตารางพฤติกรรม บรรทัดเล็กใต้รายละเอียด)'],
+  ['1.88.0', '11 ธ.ค. 2569', '<b>แก้ปัญหาซิงก์ไม่ขึ้น / ขึ้นช้า (สำคัญ)</b><br>(1) <b>ส่งวนเองจนหมด</b> — เดิมกดครั้งหนึ่งส่งได้ไม่เกิน 300 รายการแล้วจบ ขึ้นว่า “ซิงก์แล้ว” ทั้งที่ยังเหลือ ต้องกดเองซ้ำหลายรอบ ตอนนี้วนส่งเองจนหมด พร้อมบอกความคืบหน้า “ส่งแล้ว 300 / 1,540 รายการ · เหลืออีก …” กดครั้งเดียวพอ • (2) <b>ตัดก้อนด้วยขนาดจริง ไม่ใช่จำนวนรายการ</b> — ต้นเหตุที่ส่งไม่ขึ้นถาวร: นักเรียนที่มีรูปหนักคนละ 50–150 KB พอรวม 300 คนเป็นคำขอหลายสิบเมกะไบต์ ที่ข้อมูลกลางรับไม่ไหว ค้างซ้ำที่เดิมทุกรอบ ตอนนี้ส่งทีละไม่เกิน ~700 KB <b>ส่งข้อมูลตัวหนังสือก่อน รูปตามไปทีละ 2–3 คน</b> • (3) <b>ใส่ตัวจับเวลา 45 วินาที</b> — เดิมถ้าข้อมูลกลางไม่ตอบ จะรอค้างตลอดกาล และตัวล็อก “กำลังซิงก์” ค้างถาวร ทำให้การซิงก์ครั้งต่อ ๆ ไป ทั้งอัตโนมัติและกดเอง<b>ถูกตีกลับเงียบ ๆ ทั้งหมด</b>จนกว่าจะปิดเปิดโปรแกรม ตอนนี้หมดเวลาแล้วแจ้งจริง <b>ลองใหม่ด้วยก้อนเล็กลงให้เอง</b> และมีตัวปลดล็อกอัตโนมัติถ้าค้างเกิน 2 นาที • (4) <b>เร็วขึ้นมาก</b> — เดิมคิดค่าเปรียบเทียบใหม่ทั้งฐานข้อมูลทุกครั้งที่ซิงก์ และแถบสถานะคิดซ้ำอีกรอบ ตอนนี้คิดครั้งเดียวแล้วใช้ซ้ำ • (5) <b>จับคู่เครื่องสำเร็จ = เปิดซิงก์อัตโนมัติให้เลย</b> กันลืมติ๊กแล้วข้อมูลค้างเป็นวัน ๆ (ปิดเองได้) และถ้าเครื่องไหนยังปิดอยู่ จะมีคำเตือนพร้อมปุ่มเปิดในคลิกเดียว<br><b>ใบบันทึกพฤติกรรมรายบุคคล: เพิ่มช่อง “ผู้หักคะแนน / ผู้แจ้ง”</b> ทุกรายการบอกว่าใครเป็นคนหัก (เดิมเห็นเฉพาะในตารางพฤติกรรม ใบที่พิมพ์ให้ผู้ปกครองและครูประจำชั้นไม่เห็น)<br><b>ผอ. พิมพ์ใบสถิติการมาเรียนได้เอง</b> ปุ่มอยู่บนการ์ดสรุปการมาเรียน พิมพ์ตามช่วงเวลาที่เลือกอยู่ (เดือน/ภาคเรียน/ทั้งปี)<br><b>แก้ error ตอนเปิดโปรแกรม 4 จุด</b> ที่หน้าต่าง ๆ วาดก่อนข้อมูลโหลดเสร็จ (พฤติกรรม เกียรติบัตร ทะเบียนหนังสือ รายการห้อง) ตอนนี้เปิดมาไม่มี error ค้างแล้ว'],
   ['1.87.0', '11 ธ.ค. 2569', '<b>ชื่อผู้ลงนามไม่ชิดเส้นอีกแล้ว — ทั้งระบบ</b> เดิมวงเล็บชื่อนั่งติดเส้นประพอดี (ระยะ 0) ทุกใบ ตอนนี้เว้นระยะใต้เส้นให้ทุกช่องลงนาม ทั้งใบเช็คชื่อ ตาราง ปพ. รายงานสรุป สถิติการมาเรียน ใบพฤติกรรม ใบรายบุคคล เอกสาร กจ.นร. ทุกฉบับ บันทึกข้อความ หนังสือถึง ผอ. หนังสือเชิญผู้ปกครอง ใบแจ้ง และฟอร์มกรอกมือ (แก้ที่ตัวกลาง 2 ตัว ระยะจึงเท่ากันหมด ไม่เหลื่อมกัน)<br><b>สถิติการมาเรียน</b> — (1) <b>ปุ่ม “พิมพ์รายวันทุกวัน”</b> พิมพ์ใบสถิติรายวันทั้งเดือนหรือทั้งเทอมในครั้งเดียว วันละ 1 แผ่น ข้ามวันหยุดและวันที่ยังไม่ได้เช็คชื่อให้เอง ปุ่มบอกจำนวนแผ่นล่วงหน้า • (2) <b>แถวรวมระดับที่ทุกห้องยังไม่เช็คชื่อ ขึ้นว่า “ยังไม่บันทึกการมาเรียน”</b> แทนการโชว์ 0 ทั้งแถว ซึ่งอ่านแล้วเหมือนไม่มีใครมาเรียน • (3) <b>รายเดือน/รายเทอม เลือกได้ว่าจะแสดงเป็น “คนจริง (เฉลี่ย/วัน)” หรือ “คน-วัน”</b> ค่าเริ่มต้นเป็นคนจริง เช่น นักเรียนเต็ม 86 มาเรียนเฉลี่ย 78 (เดิมขึ้น 1,720) ร้อยละเท่ากันทุกประการเพราะคิดจากยอดจริง • (4) ช่องลงชื่อขยับขึ้นมาใกล้ตารางกว่าเดิม'],
   ['1.86.0', '11 ธ.ค. 2569', '<b>แท็บใหม่ “สถิติการมาเรียน”</b> (รายงานสรุป) — ตารางแบบทางการ แยก <b>ชาย/หญิง</b> ช่อง นักเรียนเต็ม / มาเรียน / ไม่มาเรียน / มาเรียนคิดเป็นร้อยละ มีแถว <b>รวมระดับ</b> ทุกช่วงชั้นและ <b>รวมทั้งสิ้น</b> • เลือกช่วงเวลาได้ รายวัน / ช่วงวันที่ / รายเดือน / ภาคเรียน / ทั้งปี • สลับ <b>แบบย่อ</b> (เหมือนแบบที่ส่งเขต) กับ <b>แบบละเอียด</b> (มา สาย ลาป่วย ลากิจ ขาด หนี แยกช่อง) • <b>ห้องที่ยังไม่เช็คชื่อขึ้นว่า “ยังไม่บันทึกการมาเรียน”</b> ไม่ถูกนับเป็นขาดและไม่ถูกคิดในร้อยละ พร้อมแถบเตือนว่าเหลือห้องไหน (สำคัญกับห้อง ป.1–3 ที่เช็ครายสัปดาห์) • <b>เลือกผู้ลงนามได้</b> (ครูกิจการนักเรียน / รอง ผอ. / ผอ. ติ๊กกี่ช่องก็ได้ ไม่ติ๊กเลยคือไม่มีช่องลงชื่อ) เห็นช่องลงชื่อในตัวอย่างบนจอก่อนพิมพ์ • พิมพ์ A4 แนวตั้ง ติ๊ก “เอกสารส่งออก” เพื่อใส่ตราโรงเรียนกลางหัวกระดาษ (ไม่ติ๊ก = บันทึกภายใน ไม่มีตรา) • ส่งออก Excel ได้ • สั่งพิมพ์จากหน้า “พิมพ์รายงาน” ได้ด้วย'],
   ['1.85.6', '10 ธ.ค. 2569', '<b>หน้ารายชื่อนักเรียน แยกการ์ดชัดเจน</b> การ์ดหัวข้อ (ชื่อหน้า + ปุ่มเพิ่ม/นำเข้า/ส่งออก/พิมพ์) แยกจากการ์ดรายชื่อ จัดปุ่มเป็นแถวเรียบร้อย'],
@@ -9096,7 +9107,7 @@ function saAwdHist() { var el = document.getElementById('aw-hist'); if (!el) ret
 (function () {
   var _ci = saCertPanelInit; saCertPanelInit = function () { _ci.apply(this, arguments); try { saFCatAdd('ของหาย / ของที่เก็บได้', 'fnd'); saFCatAdd('พฤติกรรมและงานปกครอง', 'good'); saFCatAdd('พฤติกรรมและงานปกครอง', 'awd'); saFdInit(); saGoodInit(); saAwdInit(); } catch (e) { console.error(e); } };
 })();
-function saFCatAdd(t, id) { SA_FCAT.forEach(function (g) { if (g.t === t && g.ids.indexOf(id) < 0) g.ids.push(id); }); }
+function saFCatAdd(t, id) { ((typeof SA_FCAT !== 'undefined' && SA_FCAT) || []).forEach(function (g) { if (g.t === t && g.ids.indexOf(id) < 0) g.ids.push(id); }); }
 
 /* ---------- 4) ขอแก้ไขคะแนนพฤติกรรม: หลายรายการในใบเดียว ---------- */
 function saFixList() { appData.scoreFix = appData.scoreFix || []; return appData.scoreFix; }
@@ -9527,6 +9538,7 @@ function saBehSheetOne(stu, mode) {
   var base = stu.baseScore !== undefined ? stu.baseScore : 100, run = base;
   var recs = (appData.behavior || []).filter(function (b) { return b.studentId === stu.id; }).map(function (b, i) { return { b: b, i: i }; }).sort(function (x, y) { return (x.b.date || '').localeCompare(y.b.date || '') || y.i - x.i; }).map(function (x) { return x.b; });
   var td = function (v, ex) { return '<td style="' + pd + ln + 'font-size:12.5px;' + (ex || '') + '">' + v + '</td>'; };
+  /* 1.88.1 ใบนี้พิมพ์ให้ผู้ปกครองและครูประจำชั้น จึงไม่แสดงว่าใครเป็นคนหักคะแนน — ดูได้เฉพาะในระบบ */
   var lrows = '<tr>' + td('-', 'text-align:center') + td('คะแนนตั้งต้น') + td('คะแนนพฤติกรรมแรกเข้า') + td('+' + base, 'text-align:center;font-weight:700;color:#047857') + td(base, 'text-align:center;font-weight:700') + '</tr>' +
     recs.map(function (r) { run += r.score; return '<tr>' + td(esc(dkDate(r.date)), 'text-align:center;white-space:nowrap') + td(esc(r.type)) + td(esc(r.desc)) + td((r.score > 0 ? '+' : '') + r.score, 'text-align:center;font-weight:700;color:' + (r.score < 0 ? '#be123c' : '#047857')) + td(run, 'text-align:center;font-weight:700') + '</tr>'; }).join('');
   var photo = stu.photo ? '<img src="' + stu.photo + '" style="width:78px;height:98px;object-fit:cover;border:1px solid #94a3b8;border-radius:8px;display:block">' : '<div style="width:78px;height:98px;border:1px solid #94a3b8;border-radius:8px;background:#f1f5f9;text-align:center;font-size:11px;color:#64748b;padding-top:40px;box-sizing:border-box">รูปถ่าย</div>';
@@ -9972,6 +9984,7 @@ var SA_BEH_PAN = ['rem', 'good', 'guide', 'lad', 'act'];
 function saRiskCfg() { var c = ((typeof appData !== 'undefined' && appData && appData.config) ? appData.config.risk : null) || {}; return { watch: +c.watch || 80, high: +c.high || 60, late: +c.late || 5, abs: c.abs != null && c.abs !== '' ? +c.abs : 3 }; }
 function saRiskList(room) {
   var cfg = saRiskCfg(), pend = {}, out = [];
+  if (typeof appData === 'undefined' || !appData) return out;   /* 1.88.0 กันพังตอนเปิดโปรแกรม: หน้าพฤติกรรมวาดก่อนข้อมูลโหลดเสร็จ */
   saRemRows().forEach(function (x) { if (saRemState(x.b) !== 'done') (pend[x.s.id] = pend[x.s.id] || []).push(x); });
   (appData.students || []).forEach(function (s) {
     if (window.saRoomOk && !saRoomOk(s.classroom)) return; if (room && s.classroom !== room) return;
@@ -11025,7 +11038,7 @@ function saDkRegInit() {
   var card = document.createElement('div'); card.id = 'sa-dkreg-card'; card.className = 'bg-white p-5 rounded-xl border border-slate-300 shadow-sm space-y-3';
   card.innerHTML = '<div class="flex items-center gap-2 pb-2 border-b"><i class="fa-solid fa-hashtag text-sky-600"></i><div><div class="font-bold text-slate-800">ทะเบียนคุมเลขที่หนังสือ งานกิจการนักเรียน</div><div class="text-xs text-slate-500">เลขที่รันให้อัตโนมัติทุกครั้งที่พิมพ์เอกสาร (บันทึกข้อความ หนังสือเชิญพบ/แจ้ง/ส่งตัว/สั่งพัก หนังสือรับรอง) แล้วลงตารางนี้เอง — หนังสือที่ทำนอกระบบพิมพ์ลงแถวสีเขียวบนสุดได้เลย</div></div></div><div id="sa-dkreg"></div>';
   host.appendChild(card);
-  if (!DKR.yr) DKR.yr = dkBE();
+  if (typeof DKR !== 'undefined' && DKR && !DKR.yr) DKR.yr = dkBE();
 }
 function dkrIn(cls, val, attrs) { return '<input class="dkr-in ' + cls + '" value="' + esc(val == null ? '' : val) + '" ' + (attrs || '') + '>'; }
 function saDkRegView() {
@@ -15375,7 +15388,7 @@ function saFlowPrint() {
   ]]);
   add('ลงผลดำเนินการ', ['แผนผังลำดับงาน (พิมพ์ติดโต๊ะได้)', 'fa-diagram-project', ['<div id="hp-flow"></div>']]);
   var rep = find('รายงานสรุป'); if (rep >= 0) SA_HELP[rep][2] = SA_HELP[rep][2].concat([
-    '<b>สถิติการมาเรียน</b> (แท็บแรกของรายงานสรุป): ตารางแบบที่ใช้ส่งเขต — ชั้นเรียน • นักเรียนเต็ม (ชาย/หญิง/รวม) • มาเรียน • ไม่มาเรียน • มาเรียนคิดเป็นร้อยละ มีแถวรวมระดับทุกช่วงชั้นและรวมทั้งสิ้น<br>เลือกช่วงเวลา <b>รายวัน / ช่วงวันที่ / รายเดือน / ภาคเรียน / ทั้งปี</b> (ช่วงยาวกว่า 1 วัน ตัวเลขเป็น "คน-วัน") • ปุ่ม <b>ย่อ / ละเอียด</b> สลับระหว่างแบบ 2 ช่อง กับแบบแยก มา สาย ลาป่วย ลากิจ ขาด หนี<br><b>มาเรียน = มา + สาย</b> / <b>ไม่มาเรียน = ลาป่วย + ลากิจ + ขาด + หนี</b> • ห้องที่ยังไม่เช็คชื่อขึ้นว่า <b>ยังไม่บันทึกการมาเรียน</b> และไม่ถูกคิดในยอดรวม/ร้อยละ (ไม่ถูกนับเป็นขาด) มีแถบเตือนบอกว่าเหลือห้องไหน<br><b>พิมพ์รายวันทุกวัน</b>: เลือก รายเดือน (หรือภาคเรียน) แล้วกดปุ่ม <b>พิมพ์รายวันทุกวัน</b> ระบบพิมพ์ใบสถิติรายวันทุกวันของช่วงนั้นรวดเดียว วันละ 1 แผ่น ข้ามวันหยุดและวันที่ยังไม่ได้เช็คชื่อให้เอง (ปุ่มบอกจำนวนแผ่นไว้ก่อนกด)<br><b>รายเดือน/รายเทอม</b> เลือกได้ว่าตัวเลขจะเป็น <b>คนจริง (เฉลี่ย/วัน)</b> ค่าเริ่มต้น เช่น นักเรียนเต็ม 86 มาเรียนเฉลี่ย 78 หรือ <b>คน-วัน</b> (นักเรียน × วันเรียน) ร้อยละได้เท่ากันทั้งสองแบบ<br><b>ช่องลงนาม</b>: ติ๊กเลือกได้ว่าจะให้ใครเซ็นบ้าง (ครูกิจการนักเรียน / รอง ผอ. / ผอ.) ไม่ติ๊กเลยคือไม่มีช่องลงชื่อ — ช่องลงชื่อจะขึ้นในตัวอย่างบนจอด้วย ไม่ต้องสั่งพิมพ์ก่อนถึงจะเห็น<br>พิมพ์ A4 แนวตั้ง • ติ๊ก <b>เอกสารส่งออก</b> ถ้าต้องการตราโรงเรียนกลางหัวกระดาษ ไม่ติ๊กคือบันทึกภายใน • ส่งออก Excel ได้ • สั่งพิมพ์จากแท็บ <b>พิมพ์รายงาน</b> ได้เช่นกัน (เลือกผู้ลงนามก่อนพิมพ์)',
+    '<b>สถิติการมาเรียน</b> (แท็บแรกของรายงานสรุป): ตารางแบบที่ใช้ส่งเขต — ชั้นเรียน • นักเรียนเต็ม (ชาย/หญิง/รวม) • มาเรียน • ไม่มาเรียน • มาเรียนคิดเป็นร้อยละ มีแถวรวมระดับทุกช่วงชั้นและรวมทั้งสิ้น<br>เลือกช่วงเวลา <b>รายวัน / ช่วงวันที่ / รายเดือน / ภาคเรียน / ทั้งปี</b> (ช่วงยาวกว่า 1 วัน ตัวเลขเป็น "คน-วัน") • ปุ่ม <b>ย่อ / ละเอียด</b> สลับระหว่างแบบ 2 ช่อง กับแบบแยก มา สาย ลาป่วย ลากิจ ขาด หนี<br><b>มาเรียน = มา + สาย</b> / <b>ไม่มาเรียน = ลาป่วย + ลากิจ + ขาด + หนี</b> • ห้องที่ยังไม่เช็คชื่อขึ้นว่า <b>ยังไม่บันทึกการมาเรียน</b> และไม่ถูกคิดในยอดรวม/ร้อยละ (ไม่ถูกนับเป็นขาด) มีแถบเตือนบอกว่าเหลือห้องไหน<br><b>ใครหักคะแนน</b>: ดูได้<b>ในระบบเท่านั้น</b> ที่ตารางพฤติกรรม มีบรรทัดเล็ก “ผู้แจ้ง / ลงโดย” ใต้รายละเอียดทุกรายการ ระบบใส่ชื่อให้เองจากคนที่ล็อกอิน ถ้าครูคนอื่นแจ้งมาแล้วครูกิจการเป็นคนลง เก็บทั้งสองชื่อ • <b>ใบบันทึกพฤติกรรมรายบุคคลที่พิมพ์ให้ผู้ปกครองและครูประจำชั้น ไม่แสดงชื่อผู้หักคะแนน</b> บอกแค่ว่าโดนเรื่องอะไรและกี่คะแนน<br><b>ผอ. พิมพ์ใบสถิติเองได้</b>: ปุ่ม “ใบสถิติการมาเรียน” บนการ์ดสรุปการมาเรียนในหน้าของ ผอ. พิมพ์ตามช่วงเวลาที่เลือกอยู่<br><b>พิมพ์รายวันทุกวัน</b>: เลือก รายเดือน (หรือภาคเรียน) แล้วกดปุ่ม <b>พิมพ์รายวันทุกวัน</b> ระบบพิมพ์ใบสถิติรายวันทุกวันของช่วงนั้นรวดเดียว วันละ 1 แผ่น ข้ามวันหยุดและวันที่ยังไม่ได้เช็คชื่อให้เอง (ปุ่มบอกจำนวนแผ่นไว้ก่อนกด)<br><b>รายเดือน/รายเทอม</b> เลือกได้ว่าตัวเลขจะเป็น <b>คนจริง (เฉลี่ย/วัน)</b> ค่าเริ่มต้น เช่น นักเรียนเต็ม 86 มาเรียนเฉลี่ย 78 หรือ <b>คน-วัน</b> (นักเรียน × วันเรียน) ร้อยละได้เท่ากันทั้งสองแบบ<br><b>ช่องลงนาม</b>: ติ๊กเลือกได้ว่าจะให้ใครเซ็นบ้าง (ครูกิจการนักเรียน / รอง ผอ. / ผอ.) ไม่ติ๊กเลยคือไม่มีช่องลงชื่อ — ช่องลงชื่อจะขึ้นในตัวอย่างบนจอด้วย ไม่ต้องสั่งพิมพ์ก่อนถึงจะเห็น<br>พิมพ์ A4 แนวตั้ง • ติ๊ก <b>เอกสารส่งออก</b> ถ้าต้องการตราโรงเรียนกลางหัวกระดาษ ไม่ติ๊กคือบันทึกภายใน • ส่งออก Excel ได้ • สั่งพิมพ์จากแท็บ <b>พิมพ์รายงาน</b> ได้เช่นกัน (เลือกผู้ลงนามก่อนพิมพ์)',
     '<b>ขาดเรียนรายบุคคล (ความเสี่ยง)</b> (รายงานสรุป): ดูทั้งโรงเรียน / ช่วงชั้น / ห้อง ว่าใครขาดกี่วัน หนีกี่ครั้ง ติดต่อกันกี่วัน มาเรียนกี่ % และระดับ <b>ปกติ / เฝ้าระวัง / เสี่ยง / เสี่ยงสูง</b> พิมพ์เป็นรายงานได้ กดชื่อเพื่อไปที่เคสขาดเรียน',
     '<b>พิมพ์ทีละช่วงชั้น</b>: ใบเช็คชื่อรายวันและรายเดือนเลือก "ช่วงชั้นที่ 2 (ป.4–6)" ฯลฯ ได้ (แสดงเฉพาะช่วงชั้นที่โรงเรียนมี) พิมพ์ห้องละ 1 หน้า',
     '<b>ห้องที่มีครูประจำชั้นหลายคน</b>: ช่อง (ลงชื่อ) ในทุกเอกสารจะขึ้น <b>ชื่อเดียว</b> เสมอ — เลือกได้ว่าให้ใครเซ็นที่ ตั้งค่า สิ่งที่ต้องรู้ → เกณฑ์และระบบ → กล่อง "ช่องลงนาม" เลือก ครูประจำชั้น (คนที่ 1) หรือ (คนที่ 2) • แบบรับรองพฤติกรรม เลือกครูเป็นรายใบได้จากช่อง "ผู้รับรอง" • ส่วนบรรทัดข้อมูล "ครูประจำชั้น: ..." ยังคงแสดงครูทุกคนตามเดิม',
@@ -15575,6 +15588,8 @@ function saFlowPrint() {
   if (hub >= 0) SA_HELP[hub][2] = SA_HELP[hub][2].concat([
     '<b>บัญชีผู้ใช้ไปกับข้อมูลกลางแล้ว:</b> ล็อกอินด้วยบัญชีผู้ดูแลระบบจากเครื่องไหนก็ได้ สร้างบัญชีครูที่ เกณฑ์และระบบ → ผู้ใช้และความปลอดภัย แล้วกดซิงก์ เครื่องอื่นจะได้รายชื่อครูและ PIN ไปเอง ล็อกอินได้เลย',
     '<b>เพิ่ม/ลบ/ตั้ง PIN ทำได้เฉพาะผู้ดูแลระบบ:</b> เครื่องของครูทั่วไปเห็นรายชื่อแบบอ่านอย่างเดียว ผู้ดูแลระบบแก้ได้จากทุกเครื่อง',
+    '<b>ซิงก์ช้าหรือไม่ขึ้น ทำยังไง:</b> ตั้งแต่ 1.88.0 ระบบ<b>ส่งวนเองจนหมด</b> กดปุ่ม “ซิงก์เดี๋ยวนี้” ครั้งเดียวพอ ระหว่างส่งจะขึ้นความคืบหน้าว่าส่งแล้วกี่รายการ เหลืออีกเท่าไหร่ • ถ้าเครื่องไหนมีรูปนักเรียนเยอะ ระบบจะส่งข้อมูลตัวหนังสือก่อนแล้วทยอยส่งรูปทีละ 2–3 คน จึงอาจใช้เวลาหลายรอบ แต่ไม่ต้องกดเอง • ถ้าข้อมูลกลางไม่ตอบใน 45 วินาที ระบบจะลองใหม่ด้วยก้อนเล็กลงให้เอง และถ้าค้างจริงจะปลดล็อกให้กดใหม่ได้เองใน 2 นาที • <b>อย่าล้างข้อมูลหรือถอนการจับคู่เครื่องที่ยังส่งไม่ขึ้น</b> เพราะของที่ค้างยังอยู่แค่ในเครื่องนั้น',
+    '<b>จับคู่เครื่องใหม่ = เปิดซิงก์อัตโนมัติให้เลย</b> ไม่ต้องติ๊กเอง (ปิดได้ที่หน้าข้อมูลกลาง) ถ้าเครื่องไหนยังปิดอยู่และมีของค้าง จะมีคำเตือนพร้อมปุ่มเปิดให้กดครั้งเดียว',
     '<b>เครื่องเสริมขึ้น “เริ่มต้นใช้งาน” 3 ขั้น:</b> เชื่อมข้อมูลกลาง → ซิงก์รับรายชื่อ → ลองเช็คชื่อ จนครบแล้วรายการจะหายไปเอง'
   ]);
   var pr = find('พิมพ์เอกสาร');
@@ -17670,21 +17685,29 @@ window.saCardBackExtraUI = function (k) {
       var j; try { j = JSON.parse(txt); } catch (e) { return done(new Error('ตอบกลับมาไม่ใช่ข้อมูลที่อ่านได้: ' + String(txt).slice(0, 120))); }
       j._ms = Date.now() - t0; done(null, j);
     };
+    var TMO = payload.__tmo || 45000, fired = false;
+    var once = function (fn) { return function (a, b2) { if (fired) return; fired = true; fn(a, b2); }; };
+    var okOnce = once(function (t) { ok(t); }), failOnce = once(function (e) { done(e); });
     if (typeof fetch === 'function') {
-      fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })
-        .then(function (r) { return r.text(); }).then(ok)
-        .catch(function (e) { done(new Error('ติดต่อข้อมูลกลางไม่ได้: ' + (e && e.message ? e.message : e))); });
+      var ac = (typeof AbortController === 'function') ? new AbortController() : null;
+      var tid = setTimeout(function () { try { ac && ac.abort(); } catch (e) {} failOnce(new Error('หมดเวลารอข้อมูลกลาง (' + Math.round(TMO / 1000) + ' วินาที) — ก้อนข้อมูลอาจใหญ่เกินไป')); }, TMO);
+      fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: ac ? ac.signal : undefined })
+        .then(function (r) { return r.text(); })
+        .then(function (t) { clearTimeout(tid); okOnce(t); })
+        .catch(function (e) { clearTimeout(tid); failOnce(new Error('ติดต่อข้อมูลกลางไม่ได้: ' + (e && e.message ? e.message : e))); });
       return;
     }
     var x = new XMLHttpRequest();
     x.open('POST', url, true);
+    x.timeout = TMO;
+    x.ontimeout = function () { failOnce(new Error('หมดเวลารอข้อมูลกลาง (' + Math.round(TMO / 1000) + ' วินาที)')); };
     x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
-      if (x.status >= 200 && x.status < 300) ok(x.responseText);
-      else done(new Error('ติดต่อข้อมูลกลางไม่ได้ (HTTP ' + x.status + ')'));
+      if (x.status >= 200 && x.status < 300) okOnce(x.responseText);
+      else failOnce(new Error('ติดต่อข้อมูลกลางไม่ได้ (HTTP ' + x.status + ')'));
     };
-    x.onerror = function () { done(new Error('ติดต่อข้อมูลกลางไม่ได้ (เครือข่ายถูกบล็อกหรือไม่มีเน็ต)')); };
+    x.onerror = function () { failOnce(new Error('ติดต่อข้อมูลกลางไม่ได้ (เครือข่ายถูกบล็อกหรือไม่มีเน็ต)')); };
     x.send(body);
   };
 
@@ -17712,7 +17735,8 @@ window.saCardBackExtraUI = function (k) {
       if (err) return msg('✕ ' + esc(err.message), 'text-rose-700 font-bold');
       if (!r.ok) return msg('✕ จับคู่ไม่สำเร็จ: ' + esc(r.code === 'BAD_PAIR_CODE' ? 'รหัสจับคู่ไม่ถูกต้อง' : r.code), 'text-rose-700 font-bold');
       saSyncSet('token', r.deviceToken); saSyncSet('pendingCode', '');
-      msg('✓ จับคู่เครื่องสำเร็จ เครื่องนี้พร้อมใช้ข้อมูลกลางแล้ว', 'text-emerald-700 font-bold');
+      saSyncSet('auto', true);   /* 1.88.0 เปิดซิงก์อัตโนมัติให้เลย กันลืมติ๊กแล้วข้อมูลค้างเป็นวัน ๆ (ปิดเองได้ทีหลัง) */
+      msg('✓ จับคู่เครื่องสำเร็จ และเปิด "ซิงก์อัตโนมัติ" ให้แล้ว เครื่องนี้พร้อมใช้ข้อมูลกลาง', 'text-emerald-700 font-bold');
       saSyncCard(1);
     });
   };
@@ -17937,7 +17961,7 @@ window.saSyncPairGo = function () {
    - ก่อนเอาข้อมูลจากข้อมูลกลางลงเครื่องครั้งแรกของแต่ละวัน จะสำรองของเดิมไว้ก่อน */
 (function () {
   var DEBOUNCE = 8000, PULL_MS = 180000;
-  var timer = null, busy = false, bkDone = '', syncEndAt = 0;
+  var timer = null, busy = false, bkDone = '', syncEndAt = 0, busyAt = 0;
 
   function S() { return (typeof saSyncCfg === 'function') ? saSyncCfg() : {}; }
   function ready() { var s = S(); return !!(s.url && s.token); }
@@ -18161,6 +18185,7 @@ window.saSyncPairGo = function () {
         if (conflicts.length) { s.seq = r.seq || s.seq; window.SA_SYNC_CONFLICTS = conflicts; saSyncConflictAsk(conflicts); }
         s.seq = r.seq || s.seq;
         pruneOld();
+        memoDrop();
         try { saveData(); } catch (e) {}
         if (typeof saRefreshAll === 'function') { try { saRefreshAll(); } catch (e) {} }
         var cfgIn = items.some(function (x) { return x.key === CFG_KEY; });
@@ -18169,25 +18194,55 @@ window.saSyncPairGo = function () {
     });
   }
 
+  /* 1.88.0 คิด snapshot/hash ครั้งเดียวแล้วใช้ซ้ำ (เดิมคิดใหม่ทั้งฐานทุกครั้งที่ push และที่แถบสถานะนับเลขค้าง ทำให้ไอแพดหน่วงเป็นวินาที) */
+  var _memo = null;
+  function snapCached(force) {
+    if (!force && _memo && Date.now() - _memo.at < 1500) return _memo;
+    var snap = snapshot(), h = {}, len = {}, k, j;
+    for (k in snap) { j = JSON.stringify(snap[k]); len[k] = j.length; h[k] = hashStr(j); }
+    _memo = { at: Date.now(), snap: snap, h: h, len: len };
+    return _memo;
+  }
+  function hashStr(str) { var v = 5381, i; for (i = 0; i < str.length; i++) v = ((v << 5) + v + str.charCodeAt(i)) | 0; return String(v); }
+  function memoDrop() { _memo = null; }
+
   /* ---- ส่งขึ้น ---- */
   /* 1.78.0 นับรายการที่ยังไม่ได้ส่งขึ้นข้อมูลกลาง (ใช้โชว์ในแถบออฟไลน์) */
   window.saSyncPendingCount = function () {
-    try { if (!ready()) return -1; var s = st(), snap = snapshot(), n = 0, k; for (k in snap) if (s.hash[k] !== hash(snap[k])) n++; return n; } catch (e) { return -1; }
+    try { if (!ready()) return -1; var s = st(), m = snapCached(), n = 0, k; for (k in m.snap) if (s.hash[k] !== m.h[k]) n++; return n; } catch (e) { return -1; }
   };
-  function push(done) {
+  /* 1.88.0 เดิมนับเพดานเป็น "จำนวนรายการ" (300) ไม่ได้ดูขนาด — นักเรียนที่มีรูปคนละ 50-150 KB พอรวม 300 คน
+     กลายเป็นคำขอหลายสิบเมกะไบต์ที่ Apps Script รับไม่ไหว ค้างทุกรอบ ส่งไม่ขึ้นถาวร
+     ตอนนี้ตัดก้อนด้วยขนาดจริง และส่งข้อมูลตัวหนังสือก่อน รูปตามไปทีละน้อย */
+  var MAX_BYTES = 700000, MAX_ITEMS = 300, HEAVY_BYTES = 40000, MAX_HEAVY = 3;
+  function push(done, shrink) {
     if (!ready()) return done && done(new Error('ยังไม่ได้ตั้งค่าข้อมูลกลาง'));
-    var s = st(), snap = snapshot(), items = [], k;
+    var s = st(), m = snapCached(), snap = m.snap, items = [], k;
+    var cap = Math.max(60000, Math.round(MAX_BYTES / (shrink ? 4 : 1)));
+    var capN = shrink ? 40 : MAX_ITEMS, capH = shrink ? 1 : MAX_HEAVY;
+    var light = [], big = [], pending = 0;
     for (k in snap) {
-      var h = hash(snap[k]);
-      if (s.hash[k] === h) continue;
-      items.push({ key: k, kind: snap[k].kind, room: snap[k].room, data: snap[k].data, baseRev: s.rev[k] || 0 });
-      if (items.length >= 300) break;   /* ส่งทีละไม่เกิน 300 รายการ กันคำขอใหญ่เกิน */
+      if (s.hash[k] === m.h[k]) continue;
+      pending++;
+      (m.len[k] > HEAVY_BYTES ? big : light).push(k);
     }
+    var bytes = 0, heavy = 0;
+    var take = function (key) {
+      items.push({ key: key, kind: snap[key].kind, room: snap[key].room, data: snap[key].data, baseRev: s.rev[key] || 0 });
+      bytes += m.len[key];
+    };
+    light.forEach(function (key) { if (items.length >= capN || bytes >= cap) return; take(key); });
+    big.forEach(function (key) {
+      if (heavy >= capH || items.length >= capN) return;
+      if (bytes && bytes + m.len[key] > cap) return;   /* ให้รอบหน้าเอาไป */
+      heavy++; take(key);
+    });
+    var sendN = items.length;
     for (k in s.hash) if (k.indexOf('beh:') === 0 && !snap[k] && !/^beh:[^:]*:[^:]*:\d+$/.test(k) && items.length < 300) items.push({ key: k, kind: 'behavior', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });
     for (k in s.hash) if (k.indexOf('act:') === 0 && !snap[k] && items.length < 300) items.push({ key: k, kind: 'conductact', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });   /* 1.76.0 รายการที่ลบแล้ว ส่งป้ายลบให้เครื่องอื่น */
-    if (!items.length) return done && done(null, { sent: 0 });
-    saSyncCall({ action: 'push', items: items }, function (err, r) {
-      if (err) return done && done(err);
+    if (!items.length) return done && done(null, { sent: 0, pending: 0, left: 0 });
+    saSyncCall({ action: 'push', items: items, __tmo: shrink ? 60000 : 45000 }, function (err, r) {
+      if (err) return done && done(err, { sent: 0, pending: pending, left: pending, big: heavy });
       if (!r || !r.ok) return done && done(new Error((r && r.code) || 'ส่งข้อมูลไม่สำเร็จ'));
       var bad = {};
       (r.rejected || []).forEach(function (x) { bad[x.key] = x; });
@@ -18198,8 +18253,10 @@ window.saSyncPairGo = function () {
       });
       /* รายการที่ชน: ดึงของข้อมูลกลางมาดูก่อน แล้วค่อยถามครู */
       var stale = (r.rejected || []).filter(function (x) { return x.code === 'STALE'; });
+      memoDrop();
       try { saveData(); } catch (e) {}
-      done && done(null, { sent: items.length - (r.rejected || []).length, stale: stale.length, rejected: r.rejected || [] });
+      var sent = items.length - (r.rejected || []).length;
+      done && done(null, { sent: sent, pending: pending, left: Math.max(0, pending - sent), tried: sendN, stale: stale.length, rejected: r.rejected || [] });
     });
   }
 
@@ -18256,29 +18313,63 @@ window.saSyncPairGo = function () {
   };
 
   /* ---- ซิงก์เต็มรอบ: ดึงก่อน แล้วค่อยส่ง ---- */
+  /* 1.88.0 เดิมทำแค่ "ดึงลง 1 รอบ ส่งขึ้น 1 รอบ" แล้วจบ ของค้างเกินเพดานจึงต้องกดเองซ้ำหลายรอบโดยไม่มีอะไรบอก
+     ตอนนี้วนส่งเองจนหมด พร้อมบอกความคืบหน้า และถ้าก้อนไหนส่งไม่ผ่าน จะลองใหม่ด้วยก้อนที่เล็กลงให้เอง */
   window.saSyncNow = function (quiet, cb) {
+    if (busy && Date.now() - busyAt > 120000) busy = false;   /* ค้างเกิน 2 นาที = เจ๊ง ปลดล็อกให้กดใหม่ได้ */
     if (busy || !ready()) return cb && cb();
-    busy = true;
+    busy = true; busyAt = Date.now();
     var note = function (t, cls) { if (!quiet && typeof saSyncMsg === 'function') saSyncMsg(t, cls); };
     note('กำลังซิงก์กับข้อมูลกลาง...', 'text-slate-500');
-    pull(function (e1, a) {
-      push(function (e2, b) {
-        busy = false; syncEndAt = Date.now();   /* 1.75.7 บันทึกที่เกิดจากการซิงก์เอง ไม่ใช่ข้อมูลใหม่ ห้ามเรียกซิงก์ซ้ำ */
+    var sentAll = 0, staleAll = 0, rounds = 0, start = saSyncPendingCount();
+    var fin = function (e1, a, e2, b) {
+      busy = false; syncEndAt = Date.now();   /* 1.75.7 บันทึกที่เกิดจากการซิงก์เอง ไม่ใช่ข้อมูลใหม่ ห้ามเรียกซิงก์ซ้ำ */
         var s = S(); if (!(e1 || e2)) s.lastSync = Date.now(); try { saveData(); } catch (e) {}   /* 1.75.6 ซิงก์ไม่สำเร็จ ไม่นับว่าซิงก์แล้ว */
         if (e1 || e2) { note('✕ ' + ((e1 || e2).message || 'ซิงก์ไม่สำเร็จ'), 'text-rose-700 font-bold'); return cb && cb(e1 || e2); }
         var msg = 'ซิงก์แล้ว · รับมา ' + ((a && a.got) || 0) + ' รายการ · ส่งขึ้น ' + ((b && b.sent) || 0) + ' รายการ';
         s.lastInfo = { got: (a && a.got) || 0, sent: (b && b.sent) || 0 }; try { saveData(); } catch (e) {}
         if (b && b.stale) msg += ' · มี ' + b.stale + ' รายการที่อีกเครื่องแก้ทีหลัง ระบบใช้ของข้อมูลกลาง';
+        var leftNow = (b && b.left) || 0;
+        if (leftNow > 0) msg += ' · <b class="text-amber-700">ยังเหลืออีก ' + leftNow + ' รายการ</b>';
+        if (!s.auto) msg += '<br><span class="text-amber-700">เครื่องนี้ยังไม่ได้เปิดซิงก์อัตโนมัติ — ข้อมูลจะค้างจนกว่าจะกดเอง</span> <button type="button" onclick="saSyncSet(\'auto\',true);saSyncCard(1);saSyncNow(0)" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold">เปิดซิงก์อัตโนมัติ</button>';
         note('✓ ' + msg, 'text-emerald-700 font-bold');
         if (window.__saUsrNew) { window.__saUsrNew = false; try { if (typeof saAuthOn === 'function' && saAuthOn() && typeof SA !== 'undefined' && (SA.demo || !SA.user)) { SA.demo = false; SA.user = null; saApplyRole(); saShowLock(); } } catch (e) {} }   /* 1.75.8 ได้บัญชีมาครั้งแรก ขึ้นหน้าใส่ PIN ทันที */
         if (!quiet || (a && a.got) || (b && b.sent) || (b && b.stale) || (a && a.conflicts)) { if (typeof saSyncCard === 'function') { try { saSyncCard(1); } catch (e) {} } }   /* ไม่มีอะไรใหม่ ไม่ต้องวาดการ์ดใหม่ (หน้าจะได้ไม่ขยับ) */
         cb && cb(null);
-      });
+    };
+    pull(function (e1, a) {
+      if (e1) { busyAt = Date.now(); return fin(e1, a, null, null); }
+      var step = function (shrink) {
+        rounds++;
+        if (rounds > 120) return fin(null, a, null, { sent: sentAll, stale: staleAll });
+        busyAt = Date.now();
+        push(function (e2, b) {
+          sentAll += (b && b.sent) || 0; staleAll += (b && b.stale) || 0;
+          if (e2) {
+            /* ก้อนนี้ไม่ผ่าน (ใหญ่ไป/หมดเวลา) — ลองใหม่ด้วยก้อนเล็กลงหนึ่งครั้ง */
+            if (!shrink && /หมดเวลา|ใหญ่|ติดต่อข้อมูลกลางไม่ได้/.test(String(e2.message || ''))) {
+              note('ก้อนข้อมูลใหญ่เกินไป กำลังลองใหม่ด้วยก้อนเล็กลง...', 'text-amber-700');
+              return setTimeout(function () { step(1); }, 400);
+            }
+            return fin(null, a, e2, { sent: sentAll, stale: staleAll });
+          }
+          var left = (b && b.left) || 0;
+          if ((b && b.sent) > 0 && left > 0) {
+            note('กำลังส่งขึ้นข้อมูลกลาง… ส่งแล้ว ' + sentAll + (start > 0 ? ' / ' + start : '') + ' รายการ · เหลืออีก ' + left, 'text-slate-600 font-bold');
+            return setTimeout(function () { step(0); }, 120);
+          }
+          if (!(b && b.sent) && left > 0 && !shrink) { note('กำลังลองก้อนที่เล็กลง...', 'text-amber-700'); return setTimeout(function () { step(1); }, 400); }
+          fin(null, a, null, { sent: sentAll, stale: staleAll, left: left });
+        }, shrink);
+      };
+      step(0);
     });
   };
 
   /* ---- ทำงานเองเบื้องหลัง ---- */
   window.saSyncTouch = function () {
+    memoDrop();
+    if (busy && Date.now() - busyAt > 120000) busy = false;
     if (!ready() || !S().auto) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(function () { saSyncNow(1); }, DEBOUNCE);
@@ -20576,9 +20667,26 @@ window.saSyncRefetch = function () {
     var rows = (s.R || []).filter(function (o) { return o.n; }).map(function (o) { var x = ag.rooms[o.r]; return { r: o.r, n: o.n, x: x, p: x && x.mt ? x.mp / x.mt : 2 }; }).sort(function (a, b) { return a.p - b.p; });
     var tr = '<tr style="background:#eff6ff" class="font-bold"><td class="p-1">ทั้งโรงเรียน</td><td class="p-1 text-center">' + s.tot + '</td><td class="p-1 text-center">' + fmt(ag.all.mt ? { mp: ag.all.mp, mt: ag.all.mt, days: ag.all.days } : null) + '</td></tr>' +
       rows.map(function (o) { var v = fmt(o.x), red = MS.mode === 0 && o.x && o.x.mt && o.p < .9; return '<tr class="border-t"><td class="p-1 font-semibold">' + esc(o.r) + '</td><td class="p-1 text-center">' + o.n + '</td><td class="p-1 text-center ' + (red ? 'text-rose-600 font-bold' : '') + '">' + v + '</td></tr>'; }).join('');
-    return card('<div class="font-bold text-slate-800 mb-1">สรุปการมาเรียน</div>' + chips(pers, MS.per, 'saDrMs(\'per\',') .replace(/saDrMs\('per',\('/g, "saDrMs('per',('") + nav + chips([[0, 'ร้อยละ (%)'], [1, 'เฉลี่ย/วัน (คน)'], [2, 'รวมคน-วัน']], MS.mode, "saDrMs('mode',") + '<div class="mt-1 mb-2">' + mini + '</div>' +
+    return card('<div class="flex items-center gap-2 mb-1"><div class="font-bold text-slate-800">สรุปการมาเรียน</div><div class="flex-1"></div>'
+      + (typeof saStData === 'function' ? '<button type="button" onclick="saDrStatPrint()" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-900 text-xs font-bold whitespace-nowrap">🖨 ใบสถิติการมาเรียน</button>' : '') + '</div>' + chips(pers, MS.per, 'saDrMs(\'per\',') .replace(/saDrMs\('per',\('/g, "saDrMs('per',('") + nav + chips([[0, 'ร้อยละ (%)'], [1, 'เฉลี่ย/วัน (คน)'], [2, 'รวมคน-วัน']], MS.mode, "saDrMs('mode',") + '<div class="mt-1 mb-2">' + mini + '</div>' +
       '<table class="w-full text-xs sm:text-sm" style="min-width:0!important;width:100%!important;table-layout:fixed"><thead><tr class="text-[11px] text-slate-500"><th class="p-1 text-left">ห้อง</th><th class="p-1">คน</th><th class="p-1">' + unit + '</th></tr></thead><tbody>' + tr + '</tbody></table><div class="text-[11px] text-slate-400 mt-1">เรียงจากห้องที่มาเรียนน้อยที่สุดขึ้นก่อน • มาเรียน = มา + สาย</div>');
   }
+  /* 1.88.0 ผอ. สั่งพิมพ์ใบสถิติการมาเรียน (แบบทางการ แยกชาย/หญิง) ตามช่วงเวลาที่เลือกอยู่ได้เลย */
+  window.saDrStatPrint = function () {
+    if (typeof saStData !== 'function' || typeof saStHtml !== 'function') return;
+    var c = appData.config, yr = new Date(c.term1Start).getFullYear() + 543, per;
+    var ym = MS.ym || String(todayKey()).slice(0, 7);
+    if (MS.per === 'month' || !MS.per) per = { a: ym + '-01', b: ym + '-31', label: ymLabel(ym) };
+    else if (MS.per === 't1') per = { a: c.term1Start, b: c.term1End, label: 'ภาคเรียนที่ 1 ปีการศึกษา ' + yr };
+    else if (MS.per === 't2') per = { a: c.term2Start, b: c.term2End, label: 'ภาคเรียนที่ 2 ปีการศึกษา ' + yr };
+    else per = { a: c.term1Start, b: c.term2End, label: 'ทั้งปีการศึกษา ' + yr };
+    var keep = saStPeriod; saStPeriod = function () { return per; };
+    try {
+      var d = saStData();
+      if (!d.rows.length) return showMessageBox('แจ้งเตือน', 'ยังไม่มีข้อมูลการมาเรียนในช่วงนี้');
+      saDirectPrint(saStHtml(d, esc(appData.config.schoolName || ''), { official: true, print: 1, mode: 'brief', unit: 'avg' }));
+    } finally { saStPeriod = keep; }
+  };
   function secRm(s) {
     if (!s) return card('<div class="text-sm text-slate-500">ยังไม่มีสถิติ</div>');
     var wl = '', al = '';
