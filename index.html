@@ -6914,7 +6914,25 @@ function saWithLogoOld(html) {
 function saDirectPrint(html) {
   html = saWithLogo(html); clearTimeout(window._paT); clearTimeout(window._saPT); window._saDirect = true; window._printHTML = html;
   var pa = document.getElementById('print-area'); pa.innerHTML = html; document.body.classList.add('printing-area');
-  setTimeout(function () { try { window._saFromDP = true; window.print(); window._saFromDP = false; } catch (e) { window._saFromDP = false; showMessageBox('พิมพ์ไม่ได้', 'เบราว์เซอร์นี้ไม่รองรับการพิมพ์ในหน้านี้ — ให้เปิดไฟล์ในเบราว์เซอร์ปกติแล้วกดพิมพ์'); } }, 150);
+  /* 1.89.5 รอให้ฟอนต์เอกสาร (SaraTH) พร้อมก่อนสั่งพิมพ์เสมอ
+     เดิมถ้ากดพิมพ์ตอนฟอนต์ยังโหลดไม่เสร็จ (เช่น เพิ่งเปิดโปรแกรมใหม่) เบราว์เซอร์จะใช้ฟอนต์สำรองแทน
+     ซึ่งหน้าตา ความหนา และขนาดต่างกัน (SaraTH ตั้ง size-adjust 118% ไว้) เอกสารคนละใบจึงออกมาไม่เหมือนกัน */
+  saPrintFontsReady(function () {
+    try { window._saFromDP = true; window.print(); window._saFromDP = false; }
+    catch (e) { window._saFromDP = false; showMessageBox('พิมพ์ไม่ได้', 'เบราว์เซอร์นี้ไม่รองรับการพิมพ์ในหน้านี้ — ให้เปิดไฟล์ในเบราว์เซอร์ปกติแล้วกดพิมพ์'); }
+  });
+}
+function saPrintFontsReady(cb) {
+  var done = false, go = function () { if (done) return; done = true; setTimeout(cb, 60); };
+  setTimeout(go, 3000);   /* กันค้างถ้าเบราว์เซอร์ไม่ตอบ */
+  try {
+    if (document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load('400 19px SaraTH'), document.fonts.load('700 19px SaraTH')])
+        .then(function () { return document.fonts.ready; }).then(go, go);
+      return;
+    }
+  } catch (e) {}
+  setTimeout(go, 150);
 }
 /* การพิมพ์จากทางอื่น (ไอเฟรมฟอร์ม/ปุ่มพิมพ์เดิม) ต้องไม่ถูกทับด้วยเนื้อหาของการพิมพ์ครั้งก่อน */
 (function () {
@@ -7446,12 +7464,14 @@ function saCertDoc(o) {
   var out = '', n = 0;
   var gsrc = saGrSrc(), gr = o.gr && gsrc, lg = gr ? gsrc : c.schoolLogo, logo = lg ? '<img src="' + lg + '" style="height:' + (gr ? 88 : 70) + 'px;width:' + (gr ? 88 : 70) + 'px;object-fit:contain;display:block;margin:0 auto 4px">' : '';
   out += logo + '<div style="text-align:center;font-weight:800;font-size:28px;margin-top:2px">หนังสือรับรองพฤติกรรมนักเรียน</div>';
-  out += '<div style="display:flex;justify-content:space-between;margin-top:14px"><span style="white-space:nowrap">' + (function () { var no = o.no || (o.blank ? '........../' + (d.getFullYear() + 543) : dkPeekNo(o.date)); return (/^\s*ที่\s/.test(no) ? '' : 'เลขที่ ') + esc(no); })() + '</span><span style="text-align:right;width:50%;flex:0 0 50%;display:inline-block">' + school + (c.schoolAddress ? '<br>' + esc(c.schoolAddress) : '') + (c.schoolPhone ? '<br>โทร. ' + esc(c.schoolPhone) : '')
+  out += '<div style="display:flex;justify-content:space-between;margin-top:14px"><span style="white-space:nowrap">' + (function () { var no = o.no || (o.blank ? '........../' + (d.getFullYear() + 543) : dkPeekNo(o.date)); return (/^\s*ที่\s/.test(no) ? '' : 'เลขที่ ') + esc(no); })() + '</span><span style="text-align:right">' + school + (c.schoolAddress ? '<br>' + esc(c.schoolAddress) : '') + (c.schoolPhone ? '<br>โทร. ' + esc(c.schoolPhone) : '')
     + '</span></div>';
   /* 1.88.4 แบบหนังสือภายนอก (ระเบียบสำนักนายกรัฐมนตรีว่าด้วยงานสารบรรณ พ.ศ. 2526 ข้อ 11 แบบที่ 1):
      "ที่" ชิดซ้าย · ส่วนราชการเจ้าของหนังสืออยู่ทางขวา · และ "วัน เดือน ปี" อยู่ <b>กึ่งกลางหน้ากระดาษ</b> ใต้ตราครุฑ
      (เว้น 1 enter Before 6 pt) ไม่ใช่กึ่งกลางของบล็อกที่อยู่ */
-  out += '<div style="text-align:center;margin-top:8px;white-space:nowrap">วันที่ ' + dl + '</div>';
+  /* 1.89.4 วันที่และบรรทัดปิดท้าย เริ่มที่กึ่งกลางหน้ากระดาษพอดี (ตรงแนวเท้าครุฑ) */
+  var MID = 'display:inline-block;margin-left:50%;white-space:nowrap';
+  out += '<div style="margin-top:8px"><span style="' + MID + '">วันที่ ' + dl + '</span></div>';
   out += '<p style="' + P + ';margin-top:18px">หนังสือฉบับนี้ให้ไว้เพื่อรับรองว่า <b>' + esc(s.name) + '</b> เลขประจำตัวนักเรียน <b>' + esc(s.id) + '</b> เป็นนักเรียนชั้น <b>' + esc(s.classroom) + '</b> ของ' + school + (o.purpose ? ' เพื่อ' + esc(o.purpose) : '') + ' โดยมีรายละเอียดดังต่อไปนี้</p>';
   if (o.att) {
     var k = attCounts(s.id, o.per.a, o.per.b), pct = k.days ? ((k.present / k.days) * 100).toFixed(1) + '%' : '-', ctr = 'text-align:center;';
@@ -7464,9 +7484,11 @@ function saCertDoc(o) {
   }
   n++;
   out += '<p style="margin:14px 0 4px"><b>' + n + '. ความเห็นของ' + esc(o.role) + '</b></p>' + (o.text ? '<p style="' + P + ';white-space:pre-wrap">' + esc(o.text) + '</p>' : '<div>' + '<div style="border-bottom:1px dotted #000;height:32px"></div>'.repeat((o.att || o.beh) ? 4 : 7) + '</div>');
-  out += '<p style="' + P + ';margin-top:16px">จึงขอรับรองไว้ ณ วันที่ ' + dl + '</p>';
+  out += '<div style="margin-top:16px;line-height:1.7"><span style="' + MID + '">จึงขอรับรองไว้ ณ วันที่ ' + dl + '</span></div>';
   var sign = function (name, pos, sig) { var g = saSigParts(name); return '<div style="text-align:center;line-height:1.9;min-width:250px"><div style="height:' + Math.max(0, 44 - g.h) + 'px;display:flex;align-items:flex-end;justify-content:center">' + (sig ? '<img src="' + sig + '" style="max-height:44px;max-width:200px;object-fit:contain">' : '') + '</div><div>' + g.wrap('(ลงชื่อ) ................................................') + '</div><div>( ' + (g.name ? esc(g.name) : '................................................') + ' )</div><div>' + esc(pos) + '</div></div>'; };
   out += '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:14px;padding:0 20px">' + sign(o.name, o.pos || o.role) + (o.director ? sign(saDirEff(c).name, saDirEff(c).pos, o.sig && c.directorSignature ? c.directorSignature : '') : '') + '</div>';
+  /* 1.89.6 ถอด min-height ของ 1.89.4 ออก — พอรวมกับตราครุฑที่ระบบเติมให้ด้านบน ความสูงเกินหนึ่งหน้า
+     เอกสารเลยกลายเป็น 2 หน้า (หน้า 2 มีแต่ช่องลงชื่อ) ต้นเหตุขนาดตัวอักษรจริง ๆ คือเรื่องฟอนต์ ซึ่งแก้แล้วใน 1.89.5 */
   return '<div data-portrait="1" data-logo="1" class="print-page-break" style="font-family:SaraTH,Sarabun,Prompt,sans-serif;color:#000;font-size:19px;padding:0 3mm;box-sizing:border-box">' + out + '</div>';
 }
 function saCertRead() {
@@ -8636,8 +8658,14 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.88.7', SA_VERSION_DATE = '11 ธ.ค. 2569';
+var SA_VERSION = '1.89.6', SA_VERSION_DATE = '11 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.89.6', '11 ธ.ค. 2569', '<b>แก้หนังสือรับรองพฤติกรรมกลายเป็น 2 หน้า</b> เป็นผลพลอยเสียจาก 1.89.4 ที่ผมบังคับความสูงให้เต็มหน้า A4 พอรวมกับตราครุฑที่ระบบเติมให้ด้านบน ความสูงเลยเกินหนึ่งหน้า หน้า 2 มีแต่ช่องลงชื่อ และเบราว์เซอร์ก็เสนอให้ย่อเหลือ 69% ตอนนี้ถอดออกแล้ว กลับมาเป็นหน้าเดียวที่ 100% เหมือนเดิม — ส่วนต้นเหตุที่ตัวอักษรไม่เท่ากัน คือเรื่องฟอนต์ ซึ่งแก้ไปแล้วใน 1.89.5'],
+  ['1.89.5', '11 ธ.ค. 2569', '<b>เอกสารที่พิมพ์ออกมา ตัวอักษรเหมือนกันทุกใบแล้ว (ทั้งแบบอักษร ความหนา และขนาด)</b> ต้นเหตุจริงคือถ้ากดพิมพ์ตอนที่ฟอนต์เอกสาร TH Sarabun ยังโหลดไม่เสร็จ (เช่น เพิ่งเปิดโปรแกรมหรือเพิ่งอัปไฟล์ใหม่) เบราว์เซอร์จะใช้ฟอนต์สำรองแทน ซึ่งรูปตัวอักษรหนากว่าและกว้างกว่า แถมฟอนต์เอกสารตั้ง size-adjust ไว้ 118% ตัวหนังสือจึงออกมาทั้งใหญ่กว่าและเข้มกว่าอีกใบ ทั้งที่โปรแกรมส่งขนาดเดียวกัน ตอนนี้<b>ระบบรอให้ฟอนต์พร้อมก่อนสั่งพิมพ์ทุกครั้ง</b> ทุกเอกสารในระบบ ไม่ใช่เฉพาะหนังสือรับรอง'],
+  ['1.89.4', '11 ธ.ค. 2569', '<b>หนังสือรับรองพฤติกรรมนักเรียน: จัดหัวกระดาษและขนาดตัวอักษรให้นิ่ง</b> (1) <b>วันที่</b> และบรรทัด <b>“จึงขอรับรองไว้ ณ วันที่ …”</b> เริ่มที่กึ่งกลางหน้ากระดาษพอดี ตรงแนวเท้าครุฑ • (2) <b>ที่อยู่โรงเรียนไม่ถูกบีบจนตัดเป็น 4 บรรทัด</b> แล้ว กลับไปกว้างเท่าเดิม • (3) <b>ตัวอักษรเท่ากันทุกใบ</b> — เดิมใบที่เนื้อหาน้อย (ไม่มีรายการหักคะแนน) ถูกเบราว์เซอร์ขยายด้วยโหมด “พอดีหน้า” ทำให้ตัวใหญ่กว่าอีกใบทั้งที่ตั้งค่าเหมือนกัน ตอนนี้บังคับให้กล่องสูงเต็มหน้า A4 เสมอ จึงพิมพ์ออกมาขนาดเดียวกันทุกใบ'],
+  ['1.89.3', '11 ธ.ค. 2569', '<b>แยกรายชื่อผู้ใช้เป็นคนละรายการ (แก้บัญชีหายข้ามเครื่อง)</b> เดิมส่งรายชื่อทั้งหมดเป็นก้อนเดียว เครื่องไหนส่งทีหลังทับทั้งก้อน คนที่อีกเครื่องเพิ่งเพิ่มจึงหายยกแถบ ตอนนี้แยกเป็นผู้ใช้ละ 1 รายการเหมือนนักเรียน สองเครื่องเพิ่มคนละคนไม่ทับกันแล้ว และรายชื่อก้อนเดียวจากเครื่องรุ่นเก่าจะถูก<b>ผสานเข้ามา ไม่ทับทิ้ง</b> ของที่ตกค้างตามเครื่องต่าง ๆ จึงกลับมาครบเอง ลบบัญชีก็ส่งไปถึงเครื่องอื่นด้วย<br><b>แก้บั๊กซ่อน: ข้อมูลที่แก้ภายใน 2.5 วินาทีหลังซิงก์ จะไม่ถูกส่งขึ้นรอบถัดไป</b> เพราะแคชค้าง ตอนนี้ล้างแคชทุกครั้งที่บันทึก<br><b>หน้าข้อมูลกลางบอกของค้าง</b> เหลือกี่รายการ ขนาดเท่าไหร่ มีรูปกี่รายการ และถ้าปิดซิงก์อัตโนมัติอยู่มีปุ่มเปิดให้ในคลิกเดียว • และ<b>เตือนเป็นแถบแดง</b>เมื่อเครื่องนั้นส่งรายชื่อผู้ใช้/การตั้งค่าขึ้นไม่ได้เพราะยังไม่มีผู้ดูแลระบบล็อกอิน (เดิมเงียบสนิท ขึ้น ✓ เหมือนสำเร็จ)<br><b>ผอ. กดดูได้ว่าใครเป็นคนหักคะแนน</b> ในการ์ด “นักเรียนที่ต้องจับตา” กดดูรายการหักคะแนนล่าสุด 5 รายการพร้อมชื่อผู้หัก<br><b>บัตรนักเรียน: บันทึกสีที่เลือกเองไว้ใช้ซ้ำได้</b> กด “บันทึกสีนี้” แล้วสีจะไปอยู่แถว “สีที่บันทึกไว้” เก็บได้ 12 สี กดใช้ซ้ำได้ทันที ลบได้ที่กากบาทมุมสี และเก็บอยู่ในการตั้งค่าบัตรจึงซิงก์ไปทุกเครื่อง<br><b>ย่อหน้าเอกสาร กจ.นร. ทุกฉบับ = 2.5 ซม.</b> ตามระเบียบงานสารบรรณ (เดิม 46px ≈ 1.2 ซม.)'],
+  ['1.89.0', '11 ธ.ค. 2569', '<b>นักเรียนพักการเรียน ไม่ต้องเช็คชื่อแล้ว</b><br>ไม่ได้เพิ่มช่องสถานะใหม่ที่หน้านักเรียน แต่ดึงจากรายการ <b>“พักการเรียน”</b> ในบันไดพฤติกรรมที่มีอยู่แล้ว (ผูกกับหนังสือ กจ.นร.10) จะได้ไม่ต้องกรอกสองที่<br>• ตอนลงรายการพักการเรียน มีช่อง <b>“พักถึงวันที่”</b> เพิ่มมา เว้นว่างได้ ระบบจะนับวันเรียนจากจำนวนวันที่เขียนไว้ให้เอง (เช่น “3 วัน”)<br>• หน้าเช็คชื่อ นักเรียนที่พักอยู่จะ<b>ขึ้นชื่อไว้แต่ล็อกเป็นสีเทา</b> ติดป้าย “พักการเรียน ถึง …” กดไม่ได้ ไม่นับในยอดใด ๆ (ไม่ทำให้หายไปเฉย ๆ เพราะครูประจำชั้นจะงงว่าเด็กหายไปไหน และจะไม่รู้ว่าครบกำหนดเมื่อไหร่) พร้อมแถบบอกว่าห้องนี้มีกี่คนที่พักอยู่<br>• <b>ตั้งค่าได้ที่ เกณฑ์และระบบ</b> ว่าวันที่พักจะ <b>ไม่นับเป็นเวลาเรียน</b> (ค่าเริ่มต้น — ตัดออกจากตัวหาร กันไม่ให้เด็กโดนสองเด้งจากความผิดเดียว) หรือ <b>นับเป็นวันที่ไม่ได้มาเรียน</b> ค่านี้ซิงก์ไปทุกเครื่องเอง<br>• ใบสถิติการมาเรียน ยังนับเด็กที่พักอยู่ใน “นักเรียนเต็ม” (เพราะยังเป็นนักเรียนของโรงเรียน) และมีหมายเหตุท้ายตารางบอกว่ามีกี่คน<br><b>แก้ของเสียที่ผมทำไว้เอง:</b> ตัวแปรของแท็บสถิติ (1.86.0) ไปชนชื่อกับรายการสถานะการมาเรียนที่มีอยู่เดิม ทำให้<b>แถบสรุปยอด มา/สาย/ป่วย/ลากิจ/ขาด/หนี บนหน้าเช็คชื่อพัง</b> ตั้งแต่เวอร์ชันนั้น ตอนนี้เปลี่ยนชื่อตัวแปรแล้ว กลับมาปกติ'],
+  ['1.88.8', '11 ธ.ค. 2569', '<b>แก้หน้ารายงานสรุปแสดงซ้อนกันสองแท็บ</b> เช่น กดจาก “พิมพ์รายงาน” ไป “สถิติการมาเรียน” แล้วตัวอย่างเอกสารของศูนย์สั่งพิมพ์ยังค้างอยู่บนหน้าสถิติ สาเหตุคือแต่ละแท็บมีฟังก์ชันซ่อน/แสดงของตัวเองและต่างคนต่างรู้จักแท็บไม่ครบ ตอนนี้บังคับจากที่เดียว กดแท็บไหนก็เหลือเนื้อหาแท็บนั้นแท็บเดียวเสมอ ครบทุกคู่ไม่ว่าจะสลับจากแท็บไหนไปแท็บไหน'],
   ['1.88.7', '11 ธ.ค. 2569', '<b>สถานะซิงก์บอกวันที่ด้วย ไม่ใช่แค่เวลา</b> เดิมขึ้นแค่ “ซิงก์ 14:50” ซิงก์ไว้เมื่อวานหรือเมื่อ 3 วันก่อนก็ดูเหมือนเพิ่งซิงก์ ตอนนี้ขึ้น <b>วันนี้ 14:50 / เมื่อวาน 14:50 / 10 ธ.ค. 2569 14:50</b> และในหน้าข้อมูลกลางบอกทั้งวันเวลาและ “กี่ชั่วโมงที่แล้ว” คู่กัน<br><b>จับกรณีเวลาเพี้ยน</b> ถ้าเวลาซิงก์ล่าสุดไปอยู่ในอนาคต (เช่น ขึ้น 14.50 ทั้งที่ยังบ่ายโมง) แปลว่านาฬิกาหรือเขตเวลาของเครื่องตั้งผิด เดิมระบบขึ้นว่า “เมื่อสักครู่” ซึ่งอ่านแล้วงง ตอนนี้ขึ้นเตือนว่า <b>เวลาเครื่องเพี้ยน</b> ให้ไปตั้งนาฬิกาใหม่'],
   ['1.88.6', '11 ธ.ค. 2569', '<b>แก้ชื่อ-สกุลของบัญชีผู้ใช้ได้แล้ว</b> (เกณฑ์และระบบ → ผู้ใช้และความปลอดภัย) กดดินสอหลังชื่อได้เลย เดิมพิมพ์ชื่อผิดแล้วแก้ไม่ได้ ต้องลบบัญชีทิ้งแล้วสร้างใหม่ ซึ่งทำให้ PIN และประวัติหลุด ตอนนี้<b>ไอดีและ PIN เดิมยังใช้ได้</b> และระบบไล่แก้ชื่อเดิมที่ตรงกันเป๊ะให้ด้วย — ครูประจำชั้นในข้อมูลโรงเรียน และชื่อผู้แจ้ง/ผู้ลงบันทึกในรายการพฤติกรรม พร้อมบอกว่าแก้ให้กี่จุด<br><b>เครื่องที่จับคู่ข้อมูลกลางไว้อยู่แล้ว เปิด “ซิงก์อัตโนมัติ” ให้เองด้วย</b> ของเดิม (1.88.0) เปิดให้เฉพาะตอนจับคู่เครื่องใหม่ เครื่องที่จับคู่ไว้ก่อนหน้านั้นแล้วลืมติ๊กจึงยังค้างส่งไม่ขึ้น ตอนนี้พอเปิดโปรแกรม ระบบติ๊กให้เองและเริ่มส่งขึ้นทันที <b>ทำให้ครั้งเดียว</b> ถ้าครูไปปิดเองทีหลังจะไม่เปิดซ้ำอีก'],
   ['1.88.5', '11 ธ.ค. 2569', '<b>เครื่องที่จับคู่ข้อมูลกลางไว้อยู่แล้ว เปิด “ซิงก์อัตโนมัติ” ให้เองด้วย</b> ของเดิม (1.88.0) เปิดให้เฉพาะตอนจับคู่เครื่องใหม่ เครื่องที่จับคู่ไว้ก่อนหน้านี้แล้วลืมติ๊กจึงยังค้างส่งไม่ขึ้นเหมือนเดิม ตอนนี้พอเปิดโปรแกรม เครื่องไหนที่เชื่อมข้อมูลกลางไว้แล้วแต่ยังไม่ได้ติ๊ก ระบบจะติ๊กให้เองและเริ่มส่งขึ้นทันที <b>ทำให้ครั้งเดียว</b> — ถ้าครูไปปิดเองทีหลัง ระบบจะไม่ไปเปิดซ้ำอีก'],
@@ -10515,7 +10543,8 @@ function dkL(v, n) {
 }
 function dkBox(on) { return '<span style="display:inline-block;width:13px;height:13px;border:1.5px solid #000;vertical-align:-2px;margin-right:5px;position:relative">' + (on ? '<span style="position:absolute;left:2px;top:2px;width:6px;height:6px;background:#000"></span>' : '') + '</span>'; }
 function dkChk(v, labels) { var on = String(v || '').split('|'); return labels.map(function (l) { return '<span style="margin-right:16px;white-space:nowrap">' + dkBox(on.indexOf(l) >= 0) + esc(l) + '</span>'; }).join(''); }
-function dkP(h) { return '<p style="text-indent:46px;margin:4px 0;text-align:left">' + h + '</p>'; }
+/* 1.89.1 ย่อหน้าเอกสาร กจ.นร. ทุกฉบับ = 2.5 ซม. ตามระเบียบงานสารบรรณ (เดิม 46px ≈ 1.2 ซม.) */
+function dkP(h) { return '<p style="text-indent:2.5cm;margin:4px 0;text-align:left">' + h + '</p>'; }
 function dkNum(v) { return String(v || '').split('\n').filter(function (s) { return s.trim(); }).map(function (s, i) { return '<div style="padding-left:46px;text-indent:-22px;margin:1px 0">' + (i + 1) + '. ' + esc(s.replace(/^\s*\d+[.)]\s*/, '')) + '</div>'; }).join(''); }
 function dkRow(label, val) { return '<div style="display:flex;align-items:flex-end;margin:3px 0"><span style="white-space:nowrap;margin-right:6px">' + label + '</span><span style="flex:1;border-bottom:1px dotted #000;min-height:' + (1.5 * (DK_W && !val ? DK_W.hm : 1)).toFixed(2) + 'em;padding:0 4px">' + (val ? esc(val) : '&nbsp;') + '</span></div>'; }
 function dkSig(role, name, o) {
@@ -15391,7 +15420,7 @@ function saFlowPrint() {
   ]]);
   add('ลงผลดำเนินการ', ['แผนผังลำดับงาน (พิมพ์ติดโต๊ะได้)', 'fa-diagram-project', ['<div id="hp-flow"></div>']]);
   var rep = find('รายงานสรุป'); if (rep >= 0) SA_HELP[rep][2] = SA_HELP[rep][2].concat([
-    '<b>สถิติการมาเรียน</b> (แท็บแรกของรายงานสรุป): ตารางแบบที่ใช้ส่งเขต — ชั้นเรียน • นักเรียนเต็ม (ชาย/หญิง/รวม) • มาเรียน • ไม่มาเรียน • มาเรียนคิดเป็นร้อยละ มีแถวรวมระดับทุกช่วงชั้นและรวมทั้งสิ้น<br>เลือกช่วงเวลา <b>รายวัน / ช่วงวันที่ / รายเดือน / ภาคเรียน / ทั้งปี</b> (ช่วงยาวกว่า 1 วัน ตัวเลขเป็น "คน-วัน") • ปุ่ม <b>ย่อ / ละเอียด</b> สลับระหว่างแบบ 2 ช่อง กับแบบแยก มา สาย ลาป่วย ลากิจ ขาด หนี<br><b>มาเรียน = มา + สาย</b> / <b>ไม่มาเรียน = ลาป่วย + ลากิจ + ขาด + หนี</b> • ห้องที่ยังไม่เช็คชื่อขึ้นว่า <b>ยังไม่บันทึกการมาเรียน</b> และไม่ถูกคิดในยอดรวม/ร้อยละ (ไม่ถูกนับเป็นขาด) มีแถบเตือนบอกว่าเหลือห้องไหน<br><b>ใครหักคะแนน</b>: ดูได้<b>ในระบบเท่านั้น</b> ที่ตารางพฤติกรรม มีบรรทัดเล็ก “ผู้แจ้ง / ลงโดย” ใต้รายละเอียดทุกรายการ ระบบใส่ชื่อให้เองจากคนที่ล็อกอิน ถ้าครูคนอื่นแจ้งมาแล้วครูกิจการเป็นคนลง เก็บทั้งสองชื่อ • <b>ใบบันทึกพฤติกรรมรายบุคคลที่พิมพ์ให้ผู้ปกครองและครูประจำชั้น ไม่แสดงชื่อผู้หักคะแนน</b> บอกแค่ว่าโดนเรื่องอะไรและกี่คะแนน<br><b>ผอ. พิมพ์ใบสถิติเองได้</b>: ปุ่ม “ใบสถิติการมาเรียน” บนการ์ดสรุปการมาเรียนในหน้าของ ผอ. พิมพ์ตามช่วงเวลาที่เลือกอยู่<br><b>พิมพ์รายวันทุกวัน</b>: เลือก รายเดือน (หรือภาคเรียน) แล้วกดปุ่ม <b>พิมพ์รายวันทุกวัน</b> ระบบพิมพ์ใบสถิติรายวันทุกวันของช่วงนั้นรวดเดียว วันละ 1 แผ่น ข้ามวันหยุดและวันที่ยังไม่ได้เช็คชื่อให้เอง (ปุ่มบอกจำนวนแผ่นไว้ก่อนกด)<br><b>รายเดือน/รายเทอม</b> เลือกได้ว่าตัวเลขจะเป็น <b>คนจริง (เฉลี่ย/วัน)</b> ค่าเริ่มต้น เช่น นักเรียนเต็ม 86 มาเรียนเฉลี่ย 78 หรือ <b>คน-วัน</b> (นักเรียน × วันเรียน) ร้อยละได้เท่ากันทั้งสองแบบ<br><b>ช่องลงนาม</b>: ติ๊กเลือกได้ว่าจะให้ใครเซ็นบ้าง (ครูกิจการนักเรียน / รอง ผอ. / ผอ.) ไม่ติ๊กเลยคือไม่มีช่องลงชื่อ — ช่องลงชื่อจะขึ้นในตัวอย่างบนจอด้วย ไม่ต้องสั่งพิมพ์ก่อนถึงจะเห็น<br>พิมพ์ A4 แนวตั้ง • ติ๊ก <b>เอกสารส่งออก</b> ถ้าต้องการตราโรงเรียนกลางหัวกระดาษ ไม่ติ๊กคือบันทึกภายใน • ส่งออก Excel ได้ • สั่งพิมพ์จากแท็บ <b>พิมพ์รายงาน</b> ได้เช่นกัน (เลือกผู้ลงนามก่อนพิมพ์)',
+    '<b>สถิติการมาเรียน</b> (แท็บแรกของรายงานสรุป): ตารางแบบที่ใช้ส่งเขต — ชั้นเรียน • นักเรียนเต็ม (ชาย/หญิง/รวม) • มาเรียน • ไม่มาเรียน • มาเรียนคิดเป็นร้อยละ มีแถวรวมระดับทุกช่วงชั้นและรวมทั้งสิ้น<br>เลือกช่วงเวลา <b>รายวัน / ช่วงวันที่ / รายเดือน / ภาคเรียน / ทั้งปี</b> (ช่วงยาวกว่า 1 วัน ตัวเลขเป็น "คน-วัน") • ปุ่ม <b>ย่อ / ละเอียด</b> สลับระหว่างแบบ 2 ช่อง กับแบบแยก มา สาย ลาป่วย ลากิจ ขาด หนี<br><b>มาเรียน = มา + สาย</b> / <b>ไม่มาเรียน = ลาป่วย + ลากิจ + ขาด + หนี</b> • ห้องที่ยังไม่เช็คชื่อขึ้นว่า <b>ยังไม่บันทึกการมาเรียน</b> และไม่ถูกคิดในยอดรวม/ร้อยละ (ไม่ถูกนับเป็นขาด) มีแถบเตือนบอกว่าเหลือห้องไหน<br><b>บัตรนักเรียน — เก็บสีที่ชอบไว้</b>: ที่หัวข้อ “สีประจำโรงเรียน” เลือกสีเองแล้วกด <b>บันทึกสีนี้</b> สีจะไปอยู่แถว “สีที่บันทึกไว้” เก็บได้ 12 สี ครั้งหน้ากดใช้ซ้ำได้เลยไม่ต้องหาใหม่ ลบที่กากบาทมุมสี และสีที่บันทึกไว้ซิงก์ไปทุกเครื่อง<br><b>ผอ. ดูได้ว่าใครหักคะแนน</b>: ในหน้าของ ผอ. แท็บห้องเรียน การ์ด “นักเรียนที่ต้องจับตา” กดดูรายการหักคะแนนล่าสุด 5 รายการพร้อมชื่อผู้หักได้<br><b>นักเรียนพักการเรียน</b>: ลงรายการ “พักการเรียน” ที่หน้าพฤติกรรม → ดำเนินการ ใส่วันที่สั่งกับ <b>พักถึงวันที่</b> (เว้นว่างได้ ระบบนับวันเรียนจากจำนวนวันที่เขียนไว้ เช่น “3 วัน”) ช่วงนั้นหน้าเช็คชื่อจะล็อกแถวเด็กคนนั้นเป็นสีเทาติดป้ายไว้ ไม่ต้องเช็คและไม่นับในยอดใด ๆ เลือกได้ที่ <b>เกณฑ์และระบบ</b> ว่าวันที่พักจะไม่นับเป็นเวลาเรียน (ค่าเริ่มต้น) หรือนับเป็นวันที่ไม่ได้มาเรียน<br><b>ใครหักคะแนน</b>: ดูได้<b>ในระบบเท่านั้น</b> ที่ตารางพฤติกรรม มีบรรทัดเล็ก “ผู้แจ้ง / ลงโดย” ใต้รายละเอียดทุกรายการ ระบบใส่ชื่อให้เองจากคนที่ล็อกอิน ถ้าครูคนอื่นแจ้งมาแล้วครูกิจการเป็นคนลง เก็บทั้งสองชื่อ • <b>ใบบันทึกพฤติกรรมรายบุคคลที่พิมพ์ให้ผู้ปกครองและครูประจำชั้น ไม่แสดงชื่อผู้หักคะแนน</b> บอกแค่ว่าโดนเรื่องอะไรและกี่คะแนน<br><b>ผอ. พิมพ์ใบสถิติเองได้</b>: ปุ่ม “ใบสถิติการมาเรียน” บนการ์ดสรุปการมาเรียนในหน้าของ ผอ. พิมพ์ตามช่วงเวลาที่เลือกอยู่<br><b>พิมพ์รายวันทุกวัน</b>: เลือก รายเดือน (หรือภาคเรียน) แล้วกดปุ่ม <b>พิมพ์รายวันทุกวัน</b> ระบบพิมพ์ใบสถิติรายวันทุกวันของช่วงนั้นรวดเดียว วันละ 1 แผ่น ข้ามวันหยุดและวันที่ยังไม่ได้เช็คชื่อให้เอง (ปุ่มบอกจำนวนแผ่นไว้ก่อนกด)<br><b>รายเดือน/รายเทอม</b> เลือกได้ว่าตัวเลขจะเป็น <b>คนจริง (เฉลี่ย/วัน)</b> ค่าเริ่มต้น เช่น นักเรียนเต็ม 86 มาเรียนเฉลี่ย 78 หรือ <b>คน-วัน</b> (นักเรียน × วันเรียน) ร้อยละได้เท่ากันทั้งสองแบบ<br><b>ช่องลงนาม</b>: ติ๊กเลือกได้ว่าจะให้ใครเซ็นบ้าง (ครูกิจการนักเรียน / รอง ผอ. / ผอ.) ไม่ติ๊กเลยคือไม่มีช่องลงชื่อ — ช่องลงชื่อจะขึ้นในตัวอย่างบนจอด้วย ไม่ต้องสั่งพิมพ์ก่อนถึงจะเห็น<br>พิมพ์ A4 แนวตั้ง • ติ๊ก <b>เอกสารส่งออก</b> ถ้าต้องการตราโรงเรียนกลางหัวกระดาษ ไม่ติ๊กคือบันทึกภายใน • ส่งออก Excel ได้ • สั่งพิมพ์จากแท็บ <b>พิมพ์รายงาน</b> ได้เช่นกัน (เลือกผู้ลงนามก่อนพิมพ์)',
     '<b>ขาดเรียนรายบุคคล (ความเสี่ยง)</b> (รายงานสรุป): ดูทั้งโรงเรียน / ช่วงชั้น / ห้อง ว่าใครขาดกี่วัน หนีกี่ครั้ง ติดต่อกันกี่วัน มาเรียนกี่ % และระดับ <b>ปกติ / เฝ้าระวัง / เสี่ยง / เสี่ยงสูง</b> พิมพ์เป็นรายงานได้ กดชื่อเพื่อไปที่เคสขาดเรียน',
     '<b>พิมพ์ทีละช่วงชั้น</b>: ใบเช็คชื่อรายวันและรายเดือนเลือก "ช่วงชั้นที่ 2 (ป.4–6)" ฯลฯ ได้ (แสดงเฉพาะช่วงชั้นที่โรงเรียนมี) พิมพ์ห้องละ 1 หน้า',
     '<b>ห้องที่มีครูประจำชั้นหลายคน</b>: ช่อง (ลงชื่อ) ในทุกเอกสารจะขึ้น <b>ชื่อเดียว</b> เสมอ — เลือกได้ว่าให้ใครเซ็นที่ ตั้งค่า สิ่งที่ต้องรู้ → เกณฑ์และระบบ → กล่อง "ช่องลงนาม" เลือก ครูประจำชั้น (คนที่ 1) หรือ (คนที่ 2) • แบบรับรองพฤติกรรม เลือกครูเป็นรายใบได้จากช่อง "ผู้รับรอง" • ส่วนบรรทัดข้อมูล "ครูประจำชั้น: ..." ยังคงแสดงครูทุกคนตามเดิม',
@@ -15591,6 +15620,8 @@ function saFlowPrint() {
   if (hub >= 0) SA_HELP[hub][2] = SA_HELP[hub][2].concat([
     '<b>บัญชีผู้ใช้ไปกับข้อมูลกลางแล้ว:</b> ล็อกอินด้วยบัญชีผู้ดูแลระบบจากเครื่องไหนก็ได้ สร้างบัญชีครูที่ เกณฑ์และระบบ → ผู้ใช้และความปลอดภัย แล้วกดซิงก์ เครื่องอื่นจะได้รายชื่อครูและ PIN ไปเอง ล็อกอินได้เลย',
     '<b>เพิ่ม/ลบ/ตั้ง PIN ทำได้เฉพาะผู้ดูแลระบบ:</b> เครื่องของครูทั่วไปเห็นรายชื่อแบบอ่านอย่างเดียว ผู้ดูแลระบบแก้ได้จากทุกเครื่อง',
+    '<b>หน้าข้อมูลกลางบอกของค้าง:</b> ถ้ายังส่งขึ้นไม่หมด จะมีแถบเหลืองบอกว่าเหลือกี่รายการ ขนาดเท่าไหร่ และมีรูปกี่รายการ ถ้าเครื่องนั้นปิดซิงก์อัตโนมัติอยู่ มีปุ่มเปิดให้กดในคลิกเดียว • ถ้ามีแถบแดงขึ้นว่าส่งรายชื่อผู้ใช้/การตั้งค่าไม่ได้ แปลว่าเครื่องนั้นยังไม่มีผู้ดูแลระบบล็อกอิน ให้ล็อกอินด้วยบัญชีผู้ดูแลระบบก่อนแล้วกดซิงก์อีกครั้ง',
+    '<b>บัญชีผู้ใช้ไม่ทับกันข้ามเครื่องแล้ว:</b> ตั้งแต่ 1.89.3 รายชื่อแยกเป็นผู้ใช้ละ 1 รายการ เพิ่มคนที่เครื่องหนึ่งแล้วอีกเครื่องเพิ่มอีกคน ทั้งสองคนจะอยู่ครบ ไม่ทับกันเหมือนเดิม และบัญชีที่ตกค้างอยู่ตามเครื่องต่าง ๆ จะถูกผสานกลับมาเองตอนซิงก์',
     '<b>ซิงก์ช้าหรือไม่ขึ้น ทำยังไง:</b> ตั้งแต่ 1.88.0 ระบบ<b>ส่งวนเองจนหมด</b> กดปุ่ม “ซิงก์เดี๋ยวนี้” ครั้งเดียวพอ ระหว่างส่งจะขึ้นความคืบหน้าว่าส่งแล้วกี่รายการ เหลืออีกเท่าไหร่ • ถ้าเครื่องไหนมีรูปนักเรียนเยอะ ระบบจะส่งข้อมูลตัวหนังสือก่อนแล้วทยอยส่งรูปทีละ 2–3 คน จึงอาจใช้เวลาหลายรอบ แต่ไม่ต้องกดเอง • ถ้าข้อมูลกลางไม่ตอบใน 45 วินาที ระบบจะลองใหม่ด้วยก้อนเล็กลงให้เอง และถ้าค้างจริงจะปลดล็อกให้กดใหม่ได้เองใน 2 นาที • <b>อย่าล้างข้อมูลหรือถอนการจับคู่เครื่องที่ยังส่งไม่ขึ้น</b> เพราะของที่ค้างยังอยู่แค่ในเครื่องนั้น',
     '<b>จับคู่เครื่องใหม่ = เปิดซิงก์อัตโนมัติให้เลย</b> ไม่ต้องติ๊กเอง (ปิดได้ที่หน้าข้อมูลกลาง) ถ้าเครื่องไหนยังปิดอยู่และมีของค้าง จะมีคำเตือนพร้อมปุ่มเปิดให้กดครั้งเดียว',
     '<b>เครื่องเสริมขึ้น “เริ่มต้นใช้งาน” 3 ขั้น:</b> เชื่อมข้อมูลกลาง → ซิงก์รับรายชื่อ → ลองเช็คชื่อ จนครบแล้วรายการจะหายไปเอง'
@@ -17234,6 +17265,23 @@ function saPrintMgSync() {
   'โค้งมุมขวาบน',
   'ทแยงพาดมุมล่าง'];
   var PRESET = [['น้ำเงินกรมท่า', '#1E3A8A'], ['บานเย็น', '#BE185D'], ['เขียวใบไม้', '#166534'], ['ฟ้าคราม', '#0369A1'], ['ม่วง', '#6B21A8'], ['แดงเลือดหมู', '#9F1239'], ['ส้มอิฐ', '#C2410C'], ['เทาเข้ม', '#334155']];
+  /* 1.89.2 จำสีที่เลือกเอง ไม่ต้องมานั่งหาสีใหม่ทุกครั้ง — เก็บไว้ในการตั้งค่าบัตร จึงซิงก์ไปทุกเครื่องด้วย */
+  window.saCardMyColors = function () { var k = saCardCfg(); if (!Array.isArray(k.myColors)) k.myColors = []; return k.myColors; };
+  window.saCardSaveColor = function (v) {
+    var k = saCardCfg(); v = String(v || k.color || '').toUpperCase();
+    if (!/^#[0-9A-F]{6}$/.test(v)) return;
+    if (PRESET.some(function (pp) { return String(pp[1]).toUpperCase() === v; })) { if (typeof showMessageBox === 'function') showMessageBox('สีนี้มีอยู่แล้ว', 'สีนี้อยู่ในชุดสีมาตรฐานด้านบนแล้ว ไม่ต้องบันทึกซ้ำ'); return; }
+    var L = saCardMyColors(), ix = L.indexOf(v); if (ix >= 0) L.splice(ix, 1);
+    L.unshift(v); if (L.length > 12) L.length = 12;
+    try { saveData(); } catch (e) {}
+    saCardSet('color', v);
+  };
+  window.saCardDelColor = function (v) {
+    var L = saCardMyColors(), ix = L.indexOf(String(v).toUpperCase());
+    if (ix >= 0) L.splice(ix, 1);
+    try { saveData(); } catch (e) {}
+    saCardSet('color', saCardCfg().color);
+  };
   var FF = [['crest', 'ตราโรงเรียน (หัวบัตร)'], ['cut', 'ตัดพื้นขาวของตราออก'], ['wm', 'ตราเป็นลายน้ำพื้นหลัง'], ['photo', 'รูปนักเรียน'], ['name', 'ชื่อ-สกุล'], ['stage', 'ช่วงชั้น'], ['sid', 'เลขประจำตัวนักเรียน'], ['cidF', 'เลขประจำตัวประชาชน'], ['dob', 'วันเดือนปีเกิด'], ['code', 'บาร์โค้ด'], ['sign', 'ลายเซ็น ผอ.'], ['dates', 'วันออกบัตร'], ['dexp', 'วันหมดอายุ']];
   var BF = [['motto', 'คำขวัญโรงเรียน'], ['rules', 'ข้อควรปฏิบัติ'], ['code', 'บาร์โค้ด'], ['health', 'ข้อมูลฉุกเฉิน'], ['addr', 'ที่อยู่/เบอร์โทร'], ['web', 'เว็บไซต์'], ['serial', 'เลขที่บัตร']];
   function chk(g, a) {
@@ -17289,7 +17337,17 @@ function saPrintMgSync() {
               }).join(''))
         + sec(3, 'สีประจำโรงเรียน', '', '<div class="flex flex-wrap items-center gap-1.5 mb-2">'
             + PRESET.map(function (pp) { return '<button onclick="saCardSet(\'color\',\'' + pp[1] + '\')" title="' + pp[0] + '" class="w-7 h-7 rounded-lg border-2 ' + (k.color.toUpperCase() === pp[1] ? 'border-slate-800' : 'border-white shadow') + '" style="background:' + pp[1] + '"></button>'; }).join('')
-            + '<input type="color" value="' + E(k.color) + '" oninput="saCardLive(\'color\',this.value)" onchange="saCardLive(\'color\',this.value)" class="w-10 h-7 border rounded"><span class="text-[11px] text-slate-500">เลือกสีเอง</span></div>'
+            + '<input type="color" value="' + E(k.color) + '" oninput="saCardLive(\'color\',this.value)" onchange="saCardLive(\'color\',this.value)" class="w-10 h-7 border rounded"><span class="text-[11px] text-slate-500">เลือกสีเอง</span>'
+            + '<button type="button" onclick="saCardSaveColor()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[11px] font-bold">บันทึกสีนี้</button>'
+            + (saCardMyColors().length
+                ? '<span class="basis-full h-0"></span><span class="text-[11px] text-slate-500 mr-0.5">สีที่บันทึกไว้</span>'
+                  + saCardMyColors().map(function (cv) {
+                      return '<span style="position:relative;display:inline-block;margin:2px 3px 2px 0">'
+                        + '<button type="button" onclick="saCardSet(\'color\',\'' + cv + '\')" title="' + cv + '" class="w-7 h-7 rounded-lg border-2 ' + (String(k.color).toUpperCase() === cv ? 'border-slate-800' : 'border-white shadow') + '" style="background:' + cv + '"></button>'
+                        + '<button type="button" onclick="saCardDelColor(\'' + cv + '\')" title="ลบสีนี้" style="position:absolute;top:-5px;right:-5px;width:15px;height:15px;line-height:12px;border-radius:999px;background:#334155;color:#fff;font-size:11px;font-weight:700;border:1px solid #fff">×</button></span>';
+                    }).join('')
+                : '<span class="basis-full h-0"></span><span class="text-[11px] text-slate-400">ยังไม่มีสีที่บันทึกไว้ — เลือกสีเองแล้วกด “บันทึกสีนี้”</span>')
+            + '</div>'
             + '<label class="inline-flex items-center gap-1.5 text-xs"><input type="checkbox" ' + (k.byStage ? 'checked' : '') + ' onchange="saCardSet(\'byStage\',this.checked?1:0)"><span>ไล่เฉดตามช่วงชั้น (ป.1-3 อ่อน · ป.4-6 กลาง · ม.1-3 เข้ม)</span></label>')
         + sec(4, 'พื้นบัตรและลวดลาย', 'ติ๊กว่าจะใส่ด้านไหน',
             '<div class="flex items-center gap-3 flex-wrap mb-1.5 text-xs"><span class="text-slate-600 w-16 text-[11px]">ไล่โทนพื้น</span>'
@@ -17806,6 +17864,20 @@ window.saCardBackExtraUI = function (k) {
       var banner;
       if (step === 5) {
         banner = '<div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 mb-3"><div class="font-bold text-emerald-800">✓ พร้อมใช้งาน — เครื่องนี้ซิงก์กับข้อมูลกลางแล้ว</div>'
+          + (function () {
+              try {
+                var q = saSyncPending2(), out = '';
+                if (q.n) out += '<div class="mt-1.5 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900">'
+                  + 'ยังไม่ได้ส่งขึ้น <b>' + q.n + ' รายการ</b> (' + (q.bytes > 1048576 ? (q.bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(q.bytes / 1024)) + ' KB') + ')'
+                  + (q.heavy ? ' · มีรูป ' + q.heavy + ' รายการ ระบบจะทยอยส่งทีละน้อย' : '')
+                  + (s.auto ? ' — ระบบกำลังส่งให้เอง' : ' — เครื่องนี้ปิดซิงก์อัตโนมัติอยู่ <button type="button" onclick="saSyncSet(\'auto\',true);saSyncCard(1);saSyncNow(0)" class="px-2 py-0.5 rounded bg-emerald-600 text-white">เปิด</button>')
+                  + '</div>';
+                if (q.blocked) out += '<div class="mt-1.5 px-2.5 py-1.5 rounded-lg border border-rose-300 bg-rose-50 text-[11px] font-bold text-rose-900">'
+                  + 'เครื่องนี้<b>ส่งรายชื่อผู้ใช้และการตั้งค่าโรงเรียนขึ้นไม่ได้</b> เพราะยังไม่มีผู้ดูแลระบบล็อกอินอยู่ — '
+                  + 'ถ้าเพิ่งเพิ่ม/แก้บัญชีที่เครื่องนี้ ให้ล็อกอินด้วยบัญชีผู้ดูแลระบบก่อน แล้วกดซิงก์อีกครั้ง มิฉะนั้นของที่แก้ไว้จะค้างอยู่ในเครื่องนี้เท่านั้น</div>';
+                return out;
+              } catch (e) { return ''; }
+            })()
           + '<div class="text-xs text-emerald-900 mt-1">ซิงก์ล่าสุด ' + saSyncAgo(s.lastSync)
           + (s.lastInfo ? ' · รับมา ' + (s.lastInfo.got || 0) + ' ส่งขึ้น ' + (s.lastInfo.sent || 0) + ' รายการ' : '') + '</div></div>'
           + '<div class="rounded-lg border border-sky-200 bg-sky-50 p-3 mb-3 text-xs leading-relaxed text-slate-700"><b class="text-sky-900">จะใช้เครื่องที่ 2 (ไอแพด/คอมเครื่องอื่น) ทำอย่างไร</b>'
@@ -18045,7 +18117,17 @@ window.saSyncPairGo = function () {
     });
     if (isMaster() && cfgReal()) out[CFG_KEY] = { kind: 'config', room: '', data: cfgOut() };   /* 1.78.7 เครื่องที่ยังไม่มีข้อมูลโรงเรียนไม่ส่งค่าว่างขึ้นไปทับ */
     /* 1.74.18 บัญชีผู้ใช้ไปกับข้อมูลกลาง: เครื่องหลักเป็นคนตั้ง เครื่องอื่นรับอย่างเดียว */
-    if (isMaster() && cfgReal() && appData.users && appData.users.length) out[USR_KEY] = { kind: 'users', room: '', data: { users: JSON.parse(JSON.stringify(appData.users)), authOn: !!(appData.meta && appData.meta.authOn) } };
+    /* 1.89.1 เดิมส่งรายชื่อผู้ใช้เป็นก้อนเดียว (usr:main) เครื่องไหนส่งทีหลังทับทั้งก้อน
+       คนที่อีกเครื่องเพิ่งเพิ่มเข้าไปจึงหายยกแถบ ตอนนี้แยกเป็นผู้ใช้ละ 1 รายการเหมือนนักเรียน */
+    if (isMaster() && cfgReal() && appData.users && appData.users.length) {
+      appData.users.forEach(function (u) {
+        if (!u || !u.id || u.id === 'main') return;
+        var c2 = JSON.parse(JSON.stringify(u));
+        delete c2.salt; delete c2.hash; delete c2.pinAt; delete c2.mustChange;   /* PIN ไปทาง pin:<id> อยู่แล้ว */
+        out['usr:' + u.id] = { kind: 'user', room: '', data: { u: c2 } };
+      });
+      out['usrf:main'] = { kind: 'usersflag', room: '', data: { authOn: !!(appData.meta && appData.meta.authOn) } };
+    }
     if (false) out['mst:main'] = { kind: 'master', room: '', data: { dev: S().deviceId, at: S().mstAt } };   /* 1.75.10 ป้ายบอกว่าใครเป็นเครื่องหลัก ตั้งทีหลังชนะ */
     var sbm = appData.subjByUser || {}; Object.keys(sbm).forEach(function (uid) { if ((sbm[uid] || []).length || S().hash['sbj:' + uid]) out['sbj:' + uid] = { kind: 'subj', room: '', data: { presets: sbm[uid] || [] } }; });   /* 1.75.11 วิชาของครูแต่ละคน */
     (appData.users || []).forEach(function (u) { if (u.pinAt) out['pin:' + u.id] = { kind: 'pin', room: '', data: { salt: u.salt, hash: u.hash, at: u.pinAt, mc: !!u.mustChange } }; });   /* 1.75.9 ครูเปลี่ยน PIN เองแล้วส่งกลับตู้ */
@@ -18089,15 +18171,39 @@ window.saSyncPairGo = function () {
       var ms = S();
       ms.dup = null; return;   /* 1.78.9 เลิกใช้ป้ายเครื่องหลัก */
     }
+    /* 1.89.1 รายชื่อก้อนเดียวจากเครื่องรุ่นเก่า: ผสานเข้ามา ไม่ทับทิ้ง คนที่เครื่องนี้มีอยู่แล้วจะไม่หาย */
     if (key === USR_KEY) {
-      if (it.deleted || !d || !d.users || !d.users.length) return;   /* ไม่รับรายชื่อว่าง กันล็อกตัวเอง */
+      if (it.deleted || !d || !d.users || !d.users.length) return;
       if (!(appData.users && appData.users.length)) window.__saUsrNew = true;
-      var mine = {}; (appData.users || []).forEach(function (u) { mine[u.id] = u; });
-      appData.users = JSON.parse(JSON.stringify(d.users));
-      appData.users.forEach(function (u) { var m = mine[u.id]; if (m && (m.pinAt || 0) > (u.pinAt || 0)) { u.salt = m.salt; u.hash = m.hash; u.mustChange = m.mustChange; u.pinAt = m.pinAt; } });   /* PIN ที่ครูเปลี่ยนใหม่กว่า ไม่ถูกทับ */
+      appData.users = appData.users || [];
+      var byId = {}; appData.users.forEach(function (u) { byId[u.id] = u; });
+      d.users.forEach(function (nu) {
+        if (!nu || !nu.id) return;
+        var m = byId[nu.id];
+        if (!m) { appData.users.push(JSON.parse(JSON.stringify(nu))); return; }
+        var keepPin = (m.pinAt || 0) >= (nu.pinAt || 0);
+        var cp = JSON.parse(JSON.stringify(nu));
+        if (keepPin) { cp.salt = m.salt; cp.hash = m.hash; cp.mustChange = m.mustChange; cp.pinAt = m.pinAt; }
+        Object.keys(cp).forEach(function (k2) { m[k2] = cp[k2]; });
+      });
       appData.meta = appData.meta || {}; appData.meta.authOn = !!d.authOn;
       return;
     }
+    /* 1.89.1 ผู้ใช้ทีละคน — เพิ่มคนละเครื่องแล้วไม่ทับกัน */
+    if (key.indexOf('usr:') === 0 && key !== USR_KEY) {
+      var uid = key.slice(4);
+      appData.users = appData.users || [];
+      var ix = -1; appData.users.forEach(function (u, n) { if (u && u.id === uid) ix = n; });
+      if (it.deleted) { if (ix >= 0) appData.users.splice(ix, 1); return; }
+      if (!d || !d.u || !d.u.id) return;
+      if (!appData.users.length) window.__saUsrNew = true;
+      var nu2 = JSON.parse(JSON.stringify(d.u));
+      if (ix < 0) { appData.users.push(nu2); return; }
+      var cur2 = appData.users[ix];
+      nu2.salt = cur2.salt; nu2.hash = cur2.hash; nu2.mustChange = cur2.mustChange; nu2.pinAt = cur2.pinAt;   /* PIN มาทาง pin:<id> */
+      appData.users[ix] = nu2; return;
+    }
+    if (key === 'usrf:main') { if (!it.deleted && d) { appData.meta = appData.meta || {}; appData.meta.authOn = !!d.authOn; } return; }
     if (key.indexOf('sbj:') === 0) {
       if (!d || !Array.isArray(d.presets)) return;
       (appData.subjByUser = appData.subjByUser || {})[key.slice(4)] = JSON.parse(JSON.stringify(d.presets)); return;
@@ -18235,6 +18341,26 @@ window.saSyncPairGo = function () {
      กลายเป็นคำขอหลายสิบเมกะไบต์ที่ Apps Script รับไม่ไหว ค้างทุกรอบ ส่งไม่ขึ้นถาวร
      ตอนนี้ตัดก้อนด้วยขนาดจริง และส่งข้อมูลตัวหนังสือก่อน รูปตามไปทีละน้อย */
   var MAX_BYTES = 700000, MAX_ITEMS = 300, HEAVY_BYTES = 40000, MAX_HEAVY = 3;
+  /* 1.89.3 ให้หน้าข้อมูลกลางบอกได้ว่าเหลือค้างกี่รายการ ขนาดเท่าไหร่ และมีอะไรที่ส่งขึ้นไม่ได้ */
+  window.saSyncPending2 = function () {
+    var r = { n: 0, bytes: 0, heavy: 0, blocked: 0, canMaster: false };
+    try {
+      if (!ready()) return r;
+      r.canMaster = isMaster();
+      var st0 = st(), m = snapCached(), k;
+      for (k in m.snap) {
+        if (st0.hash[k] === m.h[k]) continue;
+        r.n++; r.bytes += m.len[k] || 0;
+        if ((m.len[k] || 0) > HEAVY_BYTES) r.heavy++;
+      }
+      if (!r.canMaster) {
+        /* รายชื่อผู้ใช้ / การตั้งค่าโรงเรียน จะส่งขึ้นได้เฉพาะเครื่องที่มีผู้ดูแลระบบล็อกอิน */
+        var nU = (appData.users || []).length;
+        if (nU) r.blocked = nU;
+      }
+    } catch (e) {}
+    return r;
+  };
   function push(done, shrink) {
     if (!ready()) return done && done(new Error('ยังไม่ได้ตั้งค่าข้อมูลกลาง'));
     var s = st(), m = snapCached(), snap = m.snap, items = [], k;
@@ -18259,7 +18385,8 @@ window.saSyncPairGo = function () {
     });
     var sendN = items.length;
     for (k in s.hash) if (k.indexOf('beh:') === 0 && !snap[k] && !/^beh:[^:]*:[^:]*:\d+$/.test(k) && items.length < 300) items.push({ key: k, kind: 'behavior', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });
-    for (k in s.hash) if (k.indexOf('act:') === 0 && !snap[k] && items.length < 300) items.push({ key: k, kind: 'conductact', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });   /* 1.76.0 รายการที่ลบแล้ว ส่งป้ายลบให้เครื่องอื่น */
+    for (k in s.hash) if (k.indexOf('act:') === 0 && !snap[k] && items.length < 300) items.push({ key: k, kind: 'conductact', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });
+    for (k in s.hash) if (k.indexOf('usr:') === 0 && k !== USR_KEY && !snap[k] && items.length < 300) items.push({ key: k, kind: 'user', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });   /* 1.89.1 ลบบัญชีผู้ใช้ให้ไปถึงเครื่องอื่นด้วย */   /* 1.76.0 รายการที่ลบแล้ว ส่งป้ายลบให้เครื่องอื่น */
     if (!items.length) return done && done(null, { sent: 0, pending: 0, left: 0 });
     saSyncCall({ action: 'push', items: items, __tmo: shrink ? 60000 : 45000 }, function (err, r) {
       if (err) return done && done(err, { sent: 0, pending: pending, left: pending, big: heavy });
@@ -18283,7 +18410,9 @@ window.saSyncPairGo = function () {
   /* ---- ชนกัน: ให้ครูเลือกว่าจะเอาของใคร ---- */
   function nameOf(key, data) {
     if (key === CFG_KEY) return 'การตั้งค่าโรงเรียน';
-    if (key === USR_KEY) return 'บัญชีผู้ใช้';
+    if (key === USR_KEY) return 'บัญชีผู้ใช้ (ทั้งชุด)';
+    if (key === 'usrf:main') return 'การเปิด/ปิดระบบล็อกอิน';
+    if (key.indexOf('usr:') === 0) return 'บัญชีผู้ใช้ ' + (((data || {}).u || {}).name || key.slice(4));
     if (key.indexOf('stu:') === 0) return 'นักเรียน ' + (((data || {}).s || {}).name || key.slice(4));
     if (key.indexOf('att:') === 0) { var p = key.split(':'); return 'เช็คชื่อ ' + p[1] + ' ห้อง ' + (p[2] || '-'); }
     return 'พฤติกรรม ' + key.slice(4);
@@ -18397,7 +18526,7 @@ window.saSyncPairGo = function () {
   (function hookSave() {
     if (typeof saveData !== 'function') return;
     var _s = saveData;
-    saveData = function () { var r = _s.apply(this, arguments); try { if (!busy && Date.now() - syncEndAt > 2500) saSyncTouch(); } catch (e) {} return r; };
+    saveData = function () { var r = _s.apply(this, arguments); try { memoDrop(); if (!busy && Date.now() - syncEndAt > 2500) saSyncTouch(); } catch (e) {} return r; };   /* 1.89.1 ล้างแคชทุกครั้งที่บันทึก ไม่งั้นข้อมูลที่แก้ภายใน 2.5 วินาทีหลังซิงก์จะไม่ถูกส่งขึ้นรอบถัดไป */
   })();
   setInterval(function () { if (ready() && S().auto) saSyncNow(1); }, PULL_MS);
   if (typeof window.addEventListener === 'function') {
@@ -20545,7 +20674,16 @@ window.saSyncRefetch = function () {
     var bd = 0, bg = 0, br = {}; (appData.behavior || []).forEach(function (x) { if (!x || String(x.date).indexOf(ym) !== 0) return; if (+x.score < 0) { bd++; var rr = roomOf[x.studentId]; if (rr) br[rr] = (br[rr] || 0) + 1; } else if (+x.score > 0) bg++; });
     var topR = Object.keys(br).sort(function (p1, p2) { return br[p2] - br[p1]; }).slice(0, 3).map(function (r) { return { r: r, c: br[r] }; });
     var TM = {}; if (c.term1Start && c.term1End) TM.t1 = [c.term1Start, c.term1End]; if (c.term2Start && c.term2End) TM.t2 = [c.term2Start, c.term2End];
-    return { d: td, tot: stu.length, R: R, w: watch.length, W: watch.slice(0, 12).map(function (s) { return { id: s.id, n: s.name, r: s.classroom, s: s.score, a: ab[s.id] || 0 }; }),
+    return { d: td, tot: stu.length, R: R, w: watch.length, W: watch.slice(0, 12).map(function (s) {
+      /* 1.89.3 แนบรายการหักคะแนนล่าสุดพร้อมชื่อผู้แจ้ง/ผู้ลงบันทึก ให้ ผอ. กดดูได้ว่าใครเป็นคนหัก */
+      var L = [];
+      try {
+        L = (appData.behavior || []).filter(function (b) { return b && b.studentId === s.id && b.score < 0; })
+          .sort(function (a2, b2) { return String(b2.date || '').localeCompare(String(a2.date || '')); }).slice(0, 5)
+          .map(function (b) { return { d: b.date || '', t: b.type || '', x: b.desc || '', p: b.score, by: b.rep || b.by || '' }; });
+      } catch (e) {}
+      return { id: s.id, n: s.name, r: s.classroom, s: s.score, a: ab[s.id] || 0, L: L };
+    }),
       T: tr.slice(-7), AT: AT.slice(0, 40), nA: AT.length, B: { d: bd, g: bg, top: topR }, D: D, TM: TM };
   }
   window.saDrStatsOut = function () {
@@ -20758,7 +20896,18 @@ window.saSyncRefetch = function () {
     var wl = '', al = '';
     var AC = { 'ขาด': 'bg-rose-100 text-rose-800', 'หนี': 'bg-rose-100 text-rose-800', 'ป่วย': 'bg-sky-100 text-sky-800', 'ลากิจ': 'bg-amber-100 text-amber-800', 'ลา': 'bg-amber-100 text-amber-800' };
     (s.AT || []).forEach(function (x) { al += '<div class="flex items-center gap-2 py-1.5 border-t first:border-t-0 border-slate-100 text-sm"><div class="flex-1 min-w-0"><div class="font-semibold text-slate-800 truncate">' + esc(x.n) + '</div><div class="text-[11px] text-slate-500">' + esc(x.r) + '</div></div><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (AC[x.s] || 'bg-slate-100 text-slate-700') + '">' + esc(x.s) + '</span></div>'; });
-    (s.W || []).forEach(function (w) { wl += '<div class="flex justify-between items-center py-1.5 border-t first:border-t-0 border-slate-100 text-sm"><div class="min-w-0"><div class="font-semibold text-slate-800 truncate">' + esc(w.n) + '</div><div class="text-[11px] text-slate-500">ห้อง ' + esc(w.r) + (w.a ? ' • ขาดสะสม ' + w.a + ' วัน' : '') + '</div></div><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[11px] font-bold">' + esc(w.s) + ' คะแนน</span></div>'; });
+    (s.W || []).forEach(function (w) {
+      var det = (w.L && w.L.length)
+        ? '<details class="mt-1"><summary class="text-[11px] text-sky-700 font-bold cursor-pointer">ดูรายการหักคะแนน (' + w.L.length + ')</summary>'
+          + w.L.map(function (x) {
+              return '<div class="text-[11px] text-slate-600 pl-2 py-0.5 border-l-2 border-slate-200 mt-1">'
+                + (x.d ? esc(dkDate(x.d)) + ' · ' : '') + '<b>' + esc(x.t || '-') + '</b> ' + esc(x.x || '')
+                + ' <span class="text-rose-700 font-bold">' + x.p + '</span>'
+                + (x.by ? '<br><span class="text-slate-500">ผู้หักคะแนน: ' + esc(x.by) + '</span>' : '') + '</div>';
+            }).join('') + '</details>'
+        : '';
+      wl += '<div class="py-1.5 border-t first:border-t-0 border-slate-100 text-sm"><div class="flex justify-between items-center"><div class="min-w-0"><div class="font-semibold text-slate-800 truncate">' + esc(w.n) + '</div><div class="text-[11px] text-slate-500">ห้อง ' + esc(w.r) + (w.a ? ' • ขาดสะสม ' + w.a + ' วัน' : '') + '</div></div><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[11px] font-bold whitespace-nowrap">' + esc(w.s) + ' คะแนน</span></div>' + det + '</div>';
+    });
     var nA = s.nA || (s.AT || []).length;
     return secMonth(s) + '<div class="sdr-g">' + card('<div class="font-bold text-slate-800 mb-1">ขาด/ลา/ป่วยวันนี้ (' + nA + ')</div>' + (al || '<div class="p-4 text-center text-slate-400 text-sm">ไม่มี หรือยังไม่ได้เช็คชื่อ</div>') + (nA > (s.AT || []).length ? '<div class="text-[11px] text-slate-400 mt-1">แสดง ' + s.AT.length + ' คนแรก</div>' : '')) +
       card('<div class="font-bold text-slate-800 mb-1">นักเรียนที่ต้องจับตา (' + (s.w || 0) + ')</div>' + (wl || '<div class="p-4 text-center text-slate-400 text-sm">ไม่มี</div>') + ((s.w || 0) > (s.W || []).length ? '<div class="text-[11px] text-slate-400 mt-1">แสดง ' + s.W.length + ' คนที่คะแนนต่ำสุด</div>' : '')) + '</div>';
@@ -20940,7 +21089,8 @@ window.saSyncRefetch = function () {
 
 
 /* ===== สถิติการมาเรียน (แบบทางการ: แยกชาย/หญิง + รวมระดับ + รวมทั้งสิ้น) — 1.86.0 ===== */
-var SA_ST = { per: 'day', mode: 'brief' };
+/* 1.89.0 แก้ชื่อตัวแปรชนกับ SA_ST (รายการสถานะการมาเรียน) ที่มีอยู่เดิม ซึ่งทำให้แถบสรุปบนหน้าเช็คชื่อพัง */
+var SA_STT = { per: 'day', mode: 'brief' };
 function saStCfg() { var c = appData.config; c.attStat = c.attStat || {}; return c.attStat; }
 function saStSex(s) { return /^\s*(เด็กชาย|ด\.ช\.|นาย)/.test(String((s && s.name) || '')) ? 'm' : 'f'; }
 function saStBandOrder(r) { var o = { k: 0, p1: 1, p2: 2, m1: 3, m2: 4 }, b = saBandOf(r); return b in o ? o[b] : 9; }
@@ -20984,8 +21134,8 @@ function saStSigBlock() {
   var o = window.SA_SIG_OVR; window.SA_SIG_OVR = sel;
   try { return saSignBlock(''); } finally { window.SA_SIG_OVR = o || null; }
 }
-function saStBlank() { return { fm: 0, ff: 0, cm: 0, cf: 0, nm: 0, nf: 0, present: 0, late: 0, sick: 0, leave: 0, absent: 0, truant: 0, chk: 0, sched: 0, rooms: 0 }; }
-function saStAdd(T, o) { ['fm', 'ff', 'cm', 'cf', 'nm', 'nf', 'present', 'late', 'sick', 'leave', 'absent', 'truant', 'chk', 'sched'].forEach(function (f) { T[f] += o[f] || 0; }); T.dayN = Math.max(T.dayN || 0, o.dayN || 0); T.rooms++; }
+function saStBlank() { return { fm: 0, ff: 0, cm: 0, cf: 0, nm: 0, nf: 0, present: 0, late: 0, sick: 0, leave: 0, absent: 0, truant: 0, chk: 0, sched: 0, susp: 0, rooms: 0 }; }
+function saStAdd(T, o) { ['fm', 'ff', 'cm', 'cf', 'nm', 'nf', 'present', 'late', 'sick', 'leave', 'absent', 'truant', 'chk', 'sched', 'susp'].forEach(function (f) { T[f] += o[f] || 0; }); T.dayN = Math.max(T.dayN || 0, o.dayN || 0); T.rooms++; }
 function saStData() {
   var per = saStPeriod(), rows = [], t = todayKey();
   var b = (per.b && per.b > t) ? t : per.b, days = (per.a && b && per.a <= b) ? schoolDayKeys(per.a, b) : [];
@@ -20999,6 +21149,13 @@ function saStData() {
       o['f' + g] += k.days; o['c' + g] += come; o['n' + g] += not;
       o.present += k.present - k.late; o.late += k.late; o.sick += k.sick; o.leave += k.leave; o.absent += k.absent; o.truant += k.truant;
     });
+    try {
+      o.susp = list.filter(function (st2) {
+        if (typeof saSuspOn !== 'function') return false;
+        if (per.day) return !!saSuspOn(st2.id, per.day);
+        return (typeof saSuspAll === 'function') && saSuspAll(st2.id).some(function (x) { return x.d <= per.b && x.to >= per.a; });
+      }).length;
+    } catch (e) { o.susp = 0; }
     o.dayN = o.chk; o.none = (o.fm + o.ff) === 0; rows.push(o);
   });
   /* รวมระดับ (ช่วงชั้น) + รวม ป.1–ม.3 + รวมทั้งสิ้น */
@@ -21050,6 +21207,8 @@ function saStHtml(d, school, opt) {
   var lg = opt.official && appData.config.schoolLogo ? '<div style="text-align:center;margin-bottom:2px"><img src="' + appData.config.schoolLogo + '" style="height:20mm;width:20mm;object-fit:contain"></div>' : '';
   var ulab = one ? '' : '<div style="text-align:center;font-size:11px;color:#444">' + (AV ? 'ตัวเลขเป็น <b>ค่าเฉลี่ยต่อวัน (คน)</b> — ร้อยละคำนวณจากยอดจริง' : 'หน่วยเป็น "คน-วัน" (นักเรียน × วันที่เช็คชื่อแล้ว)') + ' • วันเรียนที่ผ่านมาแล้ว ' + d.days + ' วัน</div>';
   var note = 'มาเรียน = มา + สาย | ไม่มาเรียน = ลาป่วย + ลากิจ + ขาด + หนี | ร้อยละ = มาเรียน ÷ นักเรียนเต็ม × 100 | นับเฉพาะวันที่เช็คชื่อแล้ว วันที่ยังไม่เช็คและวันที่ยังไม่ถึงไม่ถูกนำมาคิด';
+  if (d.T.susp) note += '<br>หมายเหตุ ช่วงนี้มีนักเรียนถูกสั่งพักการเรียน <b>' + d.T.susp + ' คน</b> ยังนับรวมอยู่ใน "นักเรียนเต็ม" เพราะยังเป็นนักเรียนของโรงเรียน'
+    + (saSuspMode() === 'skip' ? ' แต่วันที่พักไม่ถูกนำมาคิดเป็นเวลาเรียน' : ' และวันที่พักนับเป็นวันที่ไม่ได้มาเรียน');
   return '<div class="print-page-break"' + (opt.print ? ' data-portrait="1"' : '') + ' style="font-size:13px;font-family:SaraTH,Sarabun,Prompt,sans-serif">' + lg +
     '<div style="text-align:center;font-weight:800;font-size:16px">สถิติการมาเรียนของนักเรียน' + school + '</div>' +
     '<div style="text-align:center;margin-bottom:6px">' + esc(d.per.label) + '</div>' + ulab + warn +
@@ -21142,15 +21301,29 @@ function saStSigUI() {
     '<span class="text-slate-400">ไม่ติ๊กเลย = ไม่มีช่องลงชื่อ</span>';
 }
 function saStShow() {
-  ['monthGridPdf', 'monthTermAtt', 'behaviorClass', 'absRisk', 'summaryAll'].forEach(function (t) {
-    var e = document.getElementById('rep-content-' + t); if (e) e.classList.add('hidden');
-    var b = document.getElementById('btn-rep-tab-' + t); if (b) b.className = 'px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition';
-  });
-  var s = document.getElementById('rep-content-attStat'); if (!s) return;
-  s.classList.remove('hidden');
-  document.getElementById('btn-rep-tab-attStat').className = 'px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold shadow transition';
+  if (!document.getElementById('rep-content-attStat')) return;
+  saRepOnly('attStat');
   saStRender();
 }
+/* 1.88.8 แก้หน้ารายงานสรุปซ้อนกัน — แต่ละแท็บมีฟังก์ชันซ่อน/แสดงของตัวเอง และต่างคนต่างรู้จักแท็บไม่ครบ
+   (เช่น แท็บสถิติไม่รู้จักศูนย์สั่งพิมพ์ กดสลับแล้วเนื้อหาจึงค้างซ้อนกันสองแท็บ)
+   ตอนนี้บังคับจากที่เดียว: กดปุ่มแท็บไหน ให้เหลือเนื้อหาแท็บนั้นแท็บเดียวเสมอ */
+window.saRepOnly = function (id) {
+  var ON = 'px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold shadow transition';
+  var OFF = 'px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition';
+  [].forEach.call(document.querySelectorAll('#view-reports [id^="rep-content-"]'), function (e) {
+    var k = e.id.replace('rep-content-', ''), b = document.getElementById('btn-rep-tab-' + k);
+    if (k === id) { e.classList.remove('hidden'); if (b) b.className = ON; }
+    else { e.classList.add('hidden'); if (b) b.className = OFF; }
+  });
+};
+document.addEventListener('click', function (ev) {
+  var t = ev.target, b = t && t.closest ? t.closest('button[id^="btn-rep-tab-"]') : null;
+  if (!b) return;
+  var id = b.id.replace('btn-rep-tab-', '');
+  if (!document.getElementById('rep-content-' + id)) return;
+  setTimeout(function () { try { saRepOnly(id); } catch (e) {} }, 0);
+}, true);
 (function () {
   var hide = function () { var s = document.getElementById('rep-content-attStat'); if (s) { s.classList.add('hidden'); var b = document.getElementById('btn-rep-tab-attStat'); if (b) b.className = 'px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition'; } };
   var _t = switchReportTab; switchReportTab = function (id) { hide(); return _t.apply(this, arguments); };
@@ -21174,6 +21347,161 @@ function saStShow() {
       saDirectPrint(saStHtml(d, esc(appData.config.schoolName || ''), { official: !!saStCfg().official, print: 1, mode: 'brief' }));
     } finally { saStPeriod = keep; }
   };
+})();
+
+
+/* ===== พักการเรียน: ช่วงวันที่ · ไม่ต้องเช็คชื่อ · ตั้งค่าการนับเวลาเรียน — 1.89.0 =====
+   ไม่เพิ่มช่องสถานะใหม่ที่หน้านักเรียน แต่ดึงจากรายการ "พักการเรียน" ในบันไดพฤติกรรมที่มีอยู่แล้ว
+   (ผูกกับหนังสือ กจ.นร.10) เพื่อไม่ให้ต้องกรอกสองที่แล้วลืมอัปเดตที่ใดที่หนึ่ง */
+function saSuspMode() { var c = appData.config || {}; return c.suspTime === 'absent' ? 'absent' : 'skip'; }
+function saSuspSet(v) { appData.config.suspTime = (v === 'absent' ? 'absent' : 'skip'); saveData(); try { saRefreshAll && saRefreshAll(); } catch (e) {} }
+/* ถ้าไม่ได้ใส่วันสิ้นสุด แต่เขียนจำนวนวันไว้ (เช่น "3 วัน") ให้นับวันเรียน 3 วันนับจากวันที่สั่ง */
+function saSuspEndOf(a) {
+  if (a.to) return String(a.to);
+  var m = /(\d+)/.exec(String(a.dur || '')); if (!m) return '';
+  var n = +m[1]; if (!n || n > 200) return '';
+  var far = new Date(new Date(a.d + 'T00:00:00').getTime() + 200 * 86400000).toISOString().slice(0, 10);
+  var ks = []; try { ks = schoolDayKeys(a.d, far) || []; } catch (e) { return ''; }
+  return ks.length >= n ? ks[n - 1] : (ks[ks.length - 1] || '');
+}
+function saSuspAll(sid) {
+  var L = []; try { L = saLadActs(sid) || []; } catch (e) { return []; }
+  return L.filter(function (a) { return a && a.k === 'suspend' && a.d; }).map(function (a) {
+    return { id: a.id, d: String(a.d), to: saSuspEndOf(a), dur: a.dur || '', who: a.who || '', topic: a.topic || '' };
+  }).filter(function (x) { return x.to; });
+}
+function saSuspOn(sid, k) {
+  var L = saSuspAll(sid);
+  for (var i = 0; i < L.length; i++) if (k >= L[i].d && k <= L[i].to) return L[i];
+  return null;
+}
+function saSuspNow(sid) { return saSuspOn(sid, todayKey()); }
+function saSuspRoomToday(room, k) {
+  k = k || todayKey();
+  var out = [];
+  try { (roomStudentsOn(room, k) || []).forEach(function (s) { if (saSuspOn(s.id, k)) out.push(s); }); } catch (e) {}
+  return out;
+}
+
+/* ---- เวลาเรียน: ถอดวันพักออก หรือ นับเป็นวันที่ไม่ได้มาเรียน ตามที่ตั้งค่าไว้ ---- */
+(function () {
+  var _ac = attCounts;
+  attCounts = function (id, start, end) {
+    var c = _ac(id, start, end);
+    if (!start || !end) return c;
+    var t = todayKey(), e = (end > t) ? t : end; if (start > e) return c;
+    var days = [];
+    try {
+      days = (schoolDayKeys(start, e) || []).filter(function (k) {
+        if (typeof activeOn === 'function' && !activeOn(id, k)) return false;
+        return !!saSuspOn(id, k);
+      });
+    } catch (x) { return c; }
+    if (!days.length) return c;
+    c.susp = days.length;
+    var mode = saSuspMode();
+    days.forEach(function (k) {
+      var s = ''; try { s = statusOf(id, k) || ''; } catch (x) {}
+      if (mode === 'skip') {
+        if (c.sched > 0) c.sched--;
+        if (!s) { if (c.unrec > 0) c.unrec--; return; }
+        if (c.days > 0) c.days--;
+        if (s === 'มา') c.present--; else if (s === 'สาย') { c.present--; c.late--; }
+        else if (s === 'ป่วย') c.sick--; else if (s === 'ลากิจ') c.leave--;
+        else if (s === 'ขาด') c.absent--; else if (s === 'หนี') c.truant--;
+      } else if (!s) { if (c.unrec > 0) c.unrec--; c.days++; c.absent++; }
+      else if (s !== 'ขาด') {
+        if (s === 'มา') c.present--; else if (s === 'สาย') { c.present--; c.late--; }
+        else if (s === 'ป่วย') c.sick--; else if (s === 'ลากิจ') c.leave--; else if (s === 'หนี') c.truant--;
+        c.absent++;
+      }
+    });
+    return c;
+  };
+})();
+
+/* ---- หน้าเช็คชื่อ: ขึ้นชื่อไว้แต่ล็อก ไม่ต้องเช็ค ---- */
+function saSuspPaint() {
+  var el = document.getElementById('attendance-date'), k = (el && el.value) || todayKey();
+  var room = (typeof activeAttendanceRoom !== 'undefined') ? activeAttendanceRoom : '';
+  if (!room) return;
+  var list = [];
+  try { list = roomStudentsOn(room, k) || []; } catch (e) { return; }
+  list.forEach(function (s) {
+    var x = saSuspOn(s.id, k); if (!x) return;
+    var b = document.getElementById('att-buttons-' + s.id); if (!b) return;
+    var tr = b.closest ? b.closest('tr') : null;
+    if (tr) {
+      tr.style.background = '#f1f5f9';
+      [].forEach.call(tr.querySelectorAll('button,input,select,textarea'), function (e2) { e2.disabled = true; e2.style.opacity = '.45'; e2.style.pointerEvents = 'none'; });
+    }
+    if (!b.querySelector('.sa-susp')) {
+      b.innerHTML = '<span class="sa-susp" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#fde68a;color:#78350f;font-weight:800;font-size:13px;white-space:nowrap">'
+        + '<i class="fa-solid fa-ban"></i>พักการเรียน ถึง ' + esc(dkDate(x.to)) + '</span>'
+        + '<span style="font-size:11px;color:#64748b;margin-left:8px">ไม่ต้องเช็คชื่อ' + (saSuspMode() === 'skip' ? ' · ไม่นับเป็นเวลาเรียน' : ' · นับเป็นวันที่ไม่ได้มาเรียน') + '</span>';
+      [].forEach.call(b.querySelectorAll('button'), function (e2) { e2.disabled = true; });
+    }
+  });
+  var n = list.filter(function (s) { return saSuspOn(s.id, k); }).length;
+  var host = document.getElementById('attendance-table-body');
+  var old = document.getElementById('sa-susp-bar'); if (old) old.remove();
+  if (n && host && host.parentNode) {
+    var d = document.createElement('div'); d.id = 'sa-susp-bar';
+    d.className = 'mb-2 px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-xs font-bold text-amber-800';
+    d.textContent = 'ห้องนี้มีนักเรียนพักการเรียนอยู่ ' + n + ' คน — ระบบล็อกแถวไว้ให้แล้ว ไม่ต้องเช็คชื่อ';
+    var tbl = host.closest('table'); if (tbl && tbl.parentNode) tbl.parentNode.insertBefore(d, tbl);
+  }
+}
+(function () {
+  if (typeof renderDailyAttendanceSheet !== 'function') return;
+  var _r = renderDailyAttendanceSheet;
+  renderDailyAttendanceSheet = function () { var r = _r.apply(this, arguments); try { saSuspPaint(); } catch (e) { console.error(e); } return r; };
+})();
+
+/* ---- ฟอร์มลงรายการ: ใส่วันสิ้นสุดการพักได้ ---- */
+(function () {
+  if (typeof saActRender !== 'function') return;
+  var _ar = saActRender;
+  saActRender = function () {
+    var r = _ar.apply(this, arguments);
+    try {
+      var old = document.getElementById('ap-to-box'); if (old) old.remove();
+      if (SA_ACTP.k !== 'suspend') return r;
+      var dur = document.getElementById('ap-dur'); if (!dur) return r;
+      var host = dur.parentNode;
+      var w = document.createElement('div'); w.id = 'ap-to-box';
+      w.innerHTML = '<label class="block text-xs font-bold text-slate-600 mt-2">พักถึงวันที่ (เว้นว่าง = ให้ระบบนับวันเรียนจากจำนวนวันข้างบน)</label>'
+        + '<input id="ap-to" type="date" value="' + esc(SA_ACTP.to || '') + '" oninput="SA_ACTP.to=this.value" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white">'
+        + '<div class="text-[11px] text-slate-500 mt-1">ช่วงนี้ระบบจะล็อกไม่ให้เช็คชื่อ และ' + (saSuspMode() === 'skip' ? 'ไม่นับเป็นเวลาเรียน' : 'นับเป็นวันที่ไม่ได้มาเรียน') + ' (เปลี่ยนได้ที่ เกณฑ์และระบบ)</div>';
+      host.appendChild(w);
+    } catch (e) { console.error(e); }
+    return r;
+  };
+})();
+
+/* ---- ตั้งค่า: วันพักการเรียนนับเป็นเวลาเรียนหรือไม่ ---- */
+function saSuspCfgUI() {
+  var host = document.getElementById('sa-set-extra'); if (!host || document.getElementById('sa-susp-cfg')) return;
+  var m = saSuspMode();
+  var box = document.createElement('div'); box.id = 'sa-susp-cfg'; box.className = 'border-t pt-4';
+  var opt = function (v, t, d) {
+    return '<label class="flex items-start gap-2 p-3 rounded-lg border cursor-pointer ' + (m === v ? 'bg-sky-50 border-sky-400' : 'bg-white border-slate-200') + '" style="flex:1;min-width:230px">'
+      + '<input type="radio" name="sa-susp-m" value="' + v + '" ' + (m === v ? 'checked' : '') + ' onchange="saSuspSet(this.value);saSuspCfgRe()" class="mt-0.5">'
+      + '<span><span class="block text-sm font-bold text-slate-800">' + t + '</span><span class="block text-[11px] text-slate-500 leading-relaxed mt-0.5">' + d + '</span></span></label>';
+  };
+  box.innerHTML = '<div class="font-bold text-slate-800 text-base mb-1">วันที่นักเรียนพักการเรียน</div>'
+    + '<div class="text-xs text-slate-500 mb-3">นักเรียนที่ถูกสั่งพักการเรียนจะถูกล็อกไม่ให้เช็คชื่อในช่วงนั้นโดยอัตโนมัติ ตรงนี้เลือกว่าวันเหล่านั้นจะคิดเป็นเวลาเรียนอย่างไร (แต่ละโรงเรียนนับไม่เหมือนกัน)</div>'
+    + '<div class="flex flex-wrap gap-2">'
+    + opt('skip', 'ไม่นับเป็นเวลาเรียน', 'ตัดวันที่พักออกจากตัวหาร เปอร์เซ็นต์เวลาเรียนไม่เสียหาย — ค่าเริ่มต้น เพราะกันไม่ให้เด็กโดนสองเด้งจากความผิดเดียว')
+    + opt('absent', 'นับเป็นวันที่ไม่ได้มาเรียน', 'เปอร์เซ็นต์เวลาเรียนลดตามจริง เด็กที่โดนพักหลายวันอาจไปโผล่ในหน้าคัดกรองว่าเวลาเรียนไม่พอ')
+    + '</div>';
+  host.appendChild(box);
+}
+function saSuspCfgRe() { var b = document.getElementById('sa-susp-cfg'); if (b) b.remove(); saSuspCfgUI(); }
+(function () {
+  if (typeof saSettingsExtra !== 'function') return;
+  var _se = saSettingsExtra;
+  saSettingsExtra = function () { var r = _se.apply(this, arguments); try { saSuspCfgUI(); } catch (e) { console.error(e); } return r; };
 })();
 
 </script>
