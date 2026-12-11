@@ -4944,7 +4944,7 @@ sendAiMessage = function(){
     '.sf-ttl{text-align:center;font-weight:700;font-size:calc(15.5px*var(--k,1))}' +
     '.sf-c{text-align:center}' +
     '.sf-box{border:1px solid #000;padding:2px 6px;font-size:calc(11.5px*var(--k,1));text-align:center;white-space:nowrap}' +
-    '.sf-sg{text-align:center;font-size:calc(12.5px*var(--k,1))}.sf-sg .sf-r{justify-content:center}' +
+    '.sf-sg{text-align:center;font-size:calc(12.5px*var(--k,1))}.sf-sg .sf-r{justify-content:center}.sf-sg .sf-r+.sf-r{margin-top:4px}' +
     '.sf-chk{display:flex;gap:5px;align-items:flex-end;white-space:nowrap}' +
     '.sf-chk>span{flex:none}.sf-chk>.sf-f{flex:1 1 0;min-width:0}' +
     '.sf-logo{object-fit:contain}' +
@@ -7014,7 +7014,7 @@ function saSignBlock(room) {
     /* 1.75.3 บรรทัดลงชื่อเป็น flex (ไม่ตัดบรรทัดเมื่อมีผู้ลงนาม 4 คนขึ้นไป) ยศอยู่เหนือคำว่า "ลงชื่อ" ทุกช่องสูงเท่ากัน เส้นอยู่ระดับเดียวกัน */
     return '<td style="width:' + w + '%;text-align:center;vertical-align:top;padding:0 6px">' +
       '<div style="height:' + (20 - (rk ? 15 : 0)) + 'px"></div><div style="max-width:210px;margin:0 auto">' + (rk ? '<div style="text-align:left;line-height:15px;height:15px;white-space:nowrap">' + esc(rk) + '</div>' : '') +
-      '<div style="display:flex;align-items:flex-end;white-space:nowrap"><span>ลงชื่อ</span><span style="flex:1;border-bottom:1px dotted #000;height:1.15em;margin-left:3px"></span></div></div>( ' +
+      '<div style="display:flex;align-items:flex-end;white-space:nowrap"><span>ลงชื่อ</span><span style="flex:1;border-bottom:1px dotted #000;height:1.15em;margin-left:3px"></span></div></div><div style="height:6px"></div>( ' +
       (pr.name ? esc(pr.name) : '.............................................') + ' )<br>' + esc(x.pos || x.role || '') + '</td>';
   };
   var pad = function (w) { return '<td style="width:' + w + '%"></td>'; };
@@ -8630,8 +8630,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.86.0', SA_VERSION_DATE = '11 ธ.ค. 2569';
+var SA_VERSION = '1.87.0', SA_VERSION_DATE = '11 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.87.0', '11 ธ.ค. 2569', '<b>ชื่อผู้ลงนามไม่ชิดเส้นอีกแล้ว — ทั้งระบบ</b> เดิมวงเล็บชื่อนั่งติดเส้นประพอดี (ระยะ 0) ทุกใบ ตอนนี้เว้นระยะใต้เส้นให้ทุกช่องลงนาม ทั้งใบเช็คชื่อ ตาราง ปพ. รายงานสรุป สถิติการมาเรียน ใบพฤติกรรม ใบรายบุคคล เอกสาร กจ.นร. ทุกฉบับ บันทึกข้อความ หนังสือถึง ผอ. หนังสือเชิญผู้ปกครอง ใบแจ้ง และฟอร์มกรอกมือ (แก้ที่ตัวกลาง 2 ตัว ระยะจึงเท่ากันหมด ไม่เหลื่อมกัน)<br><b>สถิติการมาเรียน</b> — (1) <b>ปุ่ม “พิมพ์รายวันทุกวัน”</b> พิมพ์ใบสถิติรายวันทั้งเดือนหรือทั้งเทอมในครั้งเดียว วันละ 1 แผ่น ข้ามวันหยุดและวันที่ยังไม่ได้เช็คชื่อให้เอง ปุ่มบอกจำนวนแผ่นล่วงหน้า • (2) <b>แถวรวมระดับที่ทุกห้องยังไม่เช็คชื่อ ขึ้นว่า “ยังไม่บันทึกการมาเรียน”</b> แทนการโชว์ 0 ทั้งแถว ซึ่งอ่านแล้วเหมือนไม่มีใครมาเรียน • (3) <b>รายเดือน/รายเทอม เลือกได้ว่าจะแสดงเป็น “คนจริง (เฉลี่ย/วัน)” หรือ “คน-วัน”</b> ค่าเริ่มต้นเป็นคนจริง เช่น นักเรียนเต็ม 86 มาเรียนเฉลี่ย 78 (เดิมขึ้น 1,720) ร้อยละเท่ากันทุกประการเพราะคิดจากยอดจริง • (4) ช่องลงชื่อขยับขึ้นมาใกล้ตารางกว่าเดิม'],
   ['1.86.0', '11 ธ.ค. 2569', '<b>แท็บใหม่ “สถิติการมาเรียน”</b> (รายงานสรุป) — ตารางแบบทางการ แยก <b>ชาย/หญิง</b> ช่อง นักเรียนเต็ม / มาเรียน / ไม่มาเรียน / มาเรียนคิดเป็นร้อยละ มีแถว <b>รวมระดับ</b> ทุกช่วงชั้นและ <b>รวมทั้งสิ้น</b> • เลือกช่วงเวลาได้ รายวัน / ช่วงวันที่ / รายเดือน / ภาคเรียน / ทั้งปี • สลับ <b>แบบย่อ</b> (เหมือนแบบที่ส่งเขต) กับ <b>แบบละเอียด</b> (มา สาย ลาป่วย ลากิจ ขาด หนี แยกช่อง) • <b>ห้องที่ยังไม่เช็คชื่อขึ้นว่า “ยังไม่บันทึกการมาเรียน”</b> ไม่ถูกนับเป็นขาดและไม่ถูกคิดในร้อยละ พร้อมแถบเตือนว่าเหลือห้องไหน (สำคัญกับห้อง ป.1–3 ที่เช็ครายสัปดาห์) • <b>เลือกผู้ลงนามได้</b> (ครูกิจการนักเรียน / รอง ผอ. / ผอ. ติ๊กกี่ช่องก็ได้ ไม่ติ๊กเลยคือไม่มีช่องลงชื่อ) เห็นช่องลงชื่อในตัวอย่างบนจอก่อนพิมพ์ • พิมพ์ A4 แนวตั้ง ติ๊ก “เอกสารส่งออก” เพื่อใส่ตราโรงเรียนกลางหัวกระดาษ (ไม่ติ๊ก = บันทึกภายใน ไม่มีตรา) • ส่งออก Excel ได้ • สั่งพิมพ์จากหน้า “พิมพ์รายงาน” ได้ด้วย'],
   ['1.85.6', '10 ธ.ค. 2569', '<b>หน้ารายชื่อนักเรียน แยกการ์ดชัดเจน</b> การ์ดหัวข้อ (ชื่อหน้า + ปุ่มเพิ่ม/นำเข้า/ส่งออก/พิมพ์) แยกจากการ์ดรายชื่อ จัดปุ่มเป็นแถวเรียบร้อย'],
   ['1.85.5', '10 ธ.ค. 2569', '<b>ข้อมูลชนกัน บอกว่าอีกฝั่งมาจากเครื่องไหน</b> แสดงชื่อเครื่องและเวลาที่ส่งขึ้นข้อมูลกลาง พร้อมชื่อเครื่องนี้'],
@@ -10504,7 +10505,7 @@ function dkRow(label, val) { return '<div style="display:flex;align-items:flex-e
 function dkSig(role, name, o) {
   o = o || {};
   var dl = 'flex:1;border-bottom:1px dotted #000;height:1.15em;margin:0 3px', sp = Math.round(20 * (DK_W ? Math.min(1.8, DK_W.hm) : 1));
-  return '<div style="text-align:center;line-height:1.55;min-width:150px;flex:1;margin-top:' + (o.top == null ? 14 : o.top) + 'px">' + (o.label ? '<div style="text-align:left;font-size:15px">' + o.label + '</div>' : '') + '<div style="height:' + sp + 'px"></div><div style="display:flex;align-items:flex-end;max-width:210px;margin:0 auto"><span>(ลงชื่อ)</span><span style="' + dl + '"></span></div>' + (name ? '<div>( ' + (/ครูประจำชั้น/.test(role) ? esc(name).split(', ').join('<br>') : esc(name)) + ' )</div>' : '<div style="display:flex;align-items:flex-end;max-width:210px;margin:0 auto"><span>(</span><span style="' + dl + '"></span><span>)</span></div>') + '<div>' + (role ? esc(role) : '<span style="display:inline-block;width:60%;border-bottom:1px dotted #000;height:1.15em"></span>') + '</div></div>';
+  return '<div style="text-align:center;line-height:1.55;min-width:150px;flex:1;margin-top:' + (o.top == null ? 14 : o.top) + 'px">' + (o.label ? '<div style="text-align:left;font-size:15px">' + o.label + '</div>' : '') + '<div style="height:' + sp + 'px"></div><div style="display:flex;align-items:flex-end;max-width:210px;margin:0 auto"><span>(ลงชื่อ)</span><span style="' + dl + '"></span></div><div style="height:9px"></div>' + (name ? '<div>( ' + (/ครูประจำชั้น/.test(role) ? esc(name).split(', ').join('<br>') : esc(name)) + ' )</div>' : '<div style="display:flex;align-items:flex-end;max-width:210px;margin:0 auto"><span>(</span><span style="' + dl + '"></span><span>)</span></div>') + '<div>' + (role ? esc(role) : '<span style="display:inline-block;width:60%;border-bottom:1px dotted #000;height:1.15em"></span>') + '</div></div>';
 }
 var DK_SG = null;
 function dkSigOpt(k, x, v) {
@@ -15374,7 +15375,7 @@ function saFlowPrint() {
   ]]);
   add('ลงผลดำเนินการ', ['แผนผังลำดับงาน (พิมพ์ติดโต๊ะได้)', 'fa-diagram-project', ['<div id="hp-flow"></div>']]);
   var rep = find('รายงานสรุป'); if (rep >= 0) SA_HELP[rep][2] = SA_HELP[rep][2].concat([
-    '<b>สถิติการมาเรียน</b> (แท็บแรกของรายงานสรุป): ตารางแบบที่ใช้ส่งเขต — ชั้นเรียน • นักเรียนเต็ม (ชาย/หญิง/รวม) • มาเรียน • ไม่มาเรียน • มาเรียนคิดเป็นร้อยละ มีแถวรวมระดับทุกช่วงชั้นและรวมทั้งสิ้น<br>เลือกช่วงเวลา <b>รายวัน / ช่วงวันที่ / รายเดือน / ภาคเรียน / ทั้งปี</b> (ช่วงยาวกว่า 1 วัน ตัวเลขเป็น "คน-วัน") • ปุ่ม <b>ย่อ / ละเอียด</b> สลับระหว่างแบบ 2 ช่อง กับแบบแยก มา สาย ลาป่วย ลากิจ ขาด หนี<br><b>มาเรียน = มา + สาย</b> / <b>ไม่มาเรียน = ลาป่วย + ลากิจ + ขาด + หนี</b> • ห้องที่ยังไม่เช็คชื่อขึ้นว่า <b>ยังไม่บันทึกการมาเรียน</b> และไม่ถูกคิดในยอดรวม/ร้อยละ (ไม่ถูกนับเป็นขาด) มีแถบเตือนบอกว่าเหลือห้องไหน<br><b>ช่องลงนาม</b>: ติ๊กเลือกได้ว่าจะให้ใครเซ็นบ้าง (ครูกิจการนักเรียน / รอง ผอ. / ผอ.) ไม่ติ๊กเลยคือไม่มีช่องลงชื่อ — ช่องลงชื่อจะขึ้นในตัวอย่างบนจอด้วย ไม่ต้องสั่งพิมพ์ก่อนถึงจะเห็น<br>พิมพ์ A4 แนวตั้ง • ติ๊ก <b>เอกสารส่งออก</b> ถ้าต้องการตราโรงเรียนกลางหัวกระดาษ ไม่ติ๊กคือบันทึกภายใน • ส่งออก Excel ได้ • สั่งพิมพ์จากแท็บ <b>พิมพ์รายงาน</b> ได้เช่นกัน (เลือกผู้ลงนามก่อนพิมพ์)',
+    '<b>สถิติการมาเรียน</b> (แท็บแรกของรายงานสรุป): ตารางแบบที่ใช้ส่งเขต — ชั้นเรียน • นักเรียนเต็ม (ชาย/หญิง/รวม) • มาเรียน • ไม่มาเรียน • มาเรียนคิดเป็นร้อยละ มีแถวรวมระดับทุกช่วงชั้นและรวมทั้งสิ้น<br>เลือกช่วงเวลา <b>รายวัน / ช่วงวันที่ / รายเดือน / ภาคเรียน / ทั้งปี</b> (ช่วงยาวกว่า 1 วัน ตัวเลขเป็น "คน-วัน") • ปุ่ม <b>ย่อ / ละเอียด</b> สลับระหว่างแบบ 2 ช่อง กับแบบแยก มา สาย ลาป่วย ลากิจ ขาด หนี<br><b>มาเรียน = มา + สาย</b> / <b>ไม่มาเรียน = ลาป่วย + ลากิจ + ขาด + หนี</b> • ห้องที่ยังไม่เช็คชื่อขึ้นว่า <b>ยังไม่บันทึกการมาเรียน</b> และไม่ถูกคิดในยอดรวม/ร้อยละ (ไม่ถูกนับเป็นขาด) มีแถบเตือนบอกว่าเหลือห้องไหน<br><b>พิมพ์รายวันทุกวัน</b>: เลือก รายเดือน (หรือภาคเรียน) แล้วกดปุ่ม <b>พิมพ์รายวันทุกวัน</b> ระบบพิมพ์ใบสถิติรายวันทุกวันของช่วงนั้นรวดเดียว วันละ 1 แผ่น ข้ามวันหยุดและวันที่ยังไม่ได้เช็คชื่อให้เอง (ปุ่มบอกจำนวนแผ่นไว้ก่อนกด)<br><b>รายเดือน/รายเทอม</b> เลือกได้ว่าตัวเลขจะเป็น <b>คนจริง (เฉลี่ย/วัน)</b> ค่าเริ่มต้น เช่น นักเรียนเต็ม 86 มาเรียนเฉลี่ย 78 หรือ <b>คน-วัน</b> (นักเรียน × วันเรียน) ร้อยละได้เท่ากันทั้งสองแบบ<br><b>ช่องลงนาม</b>: ติ๊กเลือกได้ว่าจะให้ใครเซ็นบ้าง (ครูกิจการนักเรียน / รอง ผอ. / ผอ.) ไม่ติ๊กเลยคือไม่มีช่องลงชื่อ — ช่องลงชื่อจะขึ้นในตัวอย่างบนจอด้วย ไม่ต้องสั่งพิมพ์ก่อนถึงจะเห็น<br>พิมพ์ A4 แนวตั้ง • ติ๊ก <b>เอกสารส่งออก</b> ถ้าต้องการตราโรงเรียนกลางหัวกระดาษ ไม่ติ๊กคือบันทึกภายใน • ส่งออก Excel ได้ • สั่งพิมพ์จากแท็บ <b>พิมพ์รายงาน</b> ได้เช่นกัน (เลือกผู้ลงนามก่อนพิมพ์)',
     '<b>ขาดเรียนรายบุคคล (ความเสี่ยง)</b> (รายงานสรุป): ดูทั้งโรงเรียน / ช่วงชั้น / ห้อง ว่าใครขาดกี่วัน หนีกี่ครั้ง ติดต่อกันกี่วัน มาเรียนกี่ % และระดับ <b>ปกติ / เฝ้าระวัง / เสี่ยง / เสี่ยงสูง</b> พิมพ์เป็นรายงานได้ กดชื่อเพื่อไปที่เคสขาดเรียน',
     '<b>พิมพ์ทีละช่วงชั้น</b>: ใบเช็คชื่อรายวันและรายเดือนเลือก "ช่วงชั้นที่ 2 (ป.4–6)" ฯลฯ ได้ (แสดงเฉพาะช่วงชั้นที่โรงเรียนมี) พิมพ์ห้องละ 1 หน้า',
     '<b>ห้องที่มีครูประจำชั้นหลายคน</b>: ช่อง (ลงชื่อ) ในทุกเอกสารจะขึ้น <b>ชื่อเดียว</b> เสมอ — เลือกได้ว่าให้ใครเซ็นที่ ตั้งค่า สิ่งที่ต้องรู้ → เกณฑ์และระบบ → กล่อง "ช่องลงนาม" เลือก ครูประจำชั้น (คนที่ 1) หรือ (คนที่ 2) • แบบรับรองพฤติกรรม เลือกครูเป็นรายใบได้จากช่อง "ผู้รับรอง" • ส่วนบรรทัดข้อมูล "ครูประจำชั้น: ..." ยังคงแสดงครูทุกคนตามเดิม',
@@ -20809,7 +20810,7 @@ function saStSigBlock() {
   try { return saSignBlock(''); } finally { window.SA_SIG_OVR = o || null; }
 }
 function saStBlank() { return { fm: 0, ff: 0, cm: 0, cf: 0, nm: 0, nf: 0, present: 0, late: 0, sick: 0, leave: 0, absent: 0, truant: 0, chk: 0, sched: 0, rooms: 0 }; }
-function saStAdd(T, o) { ['fm', 'ff', 'cm', 'cf', 'nm', 'nf', 'present', 'late', 'sick', 'leave', 'absent', 'truant', 'chk', 'sched'].forEach(function (f) { T[f] += o[f] || 0; }); T.rooms++; }
+function saStAdd(T, o) { ['fm', 'ff', 'cm', 'cf', 'nm', 'nf', 'present', 'late', 'sick', 'leave', 'absent', 'truant', 'chk', 'sched'].forEach(function (f) { T[f] += o[f] || 0; }); T.dayN = Math.max(T.dayN || 0, o.dayN || 0); T.rooms++; }
 function saStData() {
   var per = saStPeriod(), rows = [], t = todayKey();
   var b = (per.b && per.b > t) ? t : per.b, days = (per.a && b && per.a <= b) ? schoolDayKeys(per.a, b) : [];
@@ -20823,7 +20824,7 @@ function saStData() {
       o['f' + g] += k.days; o['c' + g] += come; o['n' + g] += not;
       o.present += k.present - k.late; o.late += k.late; o.sick += k.sick; o.leave += k.leave; o.absent += k.absent; o.truant += k.truant;
     });
-    o.none = (o.fm + o.ff) === 0; rows.push(o);
+    o.dayN = o.chk; o.none = (o.fm + o.ff) === 0; rows.push(o);
   });
   /* รวมระดับ (ช่วงชั้น) + รวม ป.1–ม.3 + รวมทั้งสิ้น */
   var BL = { k: 'รวมระดับอนุบาล', p1: 'รวมระดับประถมต้น', p2: 'รวมระดับประถมปลาย', m1: 'รวมระดับมัธยมต้น', m2: 'รวมระดับมัธยมปลาย' };
@@ -20847,21 +20848,24 @@ function saStHtml(d, school, opt) {
   opt = opt || {};
   var mode = opt.mode || (document.querySelector('input[name="st-mode"]:checked') || {}).value || 'brief';
   var det = mode === 'detail', one = d.per.day;
+  var unit = one ? 'head' : (opt.unit || (document.querySelector('input[name="st-unit"]:checked') || {}).value || 'avg');
+  var AV = !one && unit === 'avg';
+  var fx = function (v, o2) { if (!AV) return v || 0; var n = o2 && o2.dayN ? v / o2.dayN : 0; return n ? (Math.abs(n - Math.round(n)) < 0.05 ? Math.round(n) : n.toFixed(1)) : 0; };
   var c = 'border:1px solid #333;padding:2px 5px;text-align:center;';
   var th = function (t, sp, rs, w) { return '<th style="' + c + 'background:#dbeafe;font-weight:700;' + (w ? 'width:' + w + ';' : '') + '"' + (sp ? ' colspan="' + sp + '"' : '') + (rs ? ' rowspan="' + rs + '"' : '') + '>' + t + '</th>'; };
-  var num = function (v, col, bold) { return '<td style="' + c + (v ? (bold ? 'font-weight:700;' : '') + 'color:' + (col || '#000') : 'color:#9ca3af') + '">' + (v || 0) + '</td>'; };
+  var num = function (v, col, bold, o2) { var t = fx(v, o2); return '<td style="' + c + (v ? (bold ? 'font-weight:700;' : '') + 'color:' + (col || '#000') : 'color:#9ca3af') + '">' + t + '</td>'; };
   var pct = function (o) { var f = o.fm + o.ff; return f ? (((o.cm + o.cf) / f) * 100).toFixed(2) : '-'; };
   var head = det
     ? '<tr>' + th('ชั้นเรียน', 0, 2) + th('นักเรียนเต็ม', 0, 2) + th('การมาเรียน', 6) + th('มาเรียน', 0, 2) + th('ไม่มาเรียน', 0, 2) + th('มาเรียนคิดเป็นร้อยละ', 0, 2) + '</tr><tr>' + ['มา', 'สาย', 'ลาป่วย', 'ลากิจ', 'ขาด', 'หนี'].map(function (x) { return th(x); }).join('') + '</tr>'
     : '<tr>' + th('ชั้นเรียน', 0, 2) + th('นักเรียนเต็ม', 3) + th('มาเรียน', 3) + th('ไม่มาเรียน', 3) + th('มาเรียนคิดเป็นร้อยละ', 0, 2) + '</tr><tr>' + ['ชาย', 'หญิง', 'รวม', 'ชาย', 'หญิง', 'รวม', 'ชาย', 'หญิง', 'รวม'].map(function (x) { return th(x); }).join('') + '</tr>';
   var line = function (o, label, kind) {
     var bg = kind === 3 ? 'background:#fed7aa;font-weight:800;' : kind === 2 ? 'background:#ffedd5;font-weight:800;' : kind ? 'background:#e2e8f0;font-weight:800;' : '';
-    if (!kind && o.none) return '<tr><td style="' + c + 'text-align:left">' + esc(label) + '</td><td colspan="' + (det ? 9 : 10) + '" style="' + c + 'color:#b45309;background:#fffbeb">ยังไม่บันทึกการมาเรียน</td></tr>';
     var f = o.fm + o.ff, cc = o.cm + o.cf, nn = o.nm + o.nf;
+    if (!f) return '<tr style="' + bg + '"><td style="' + c + 'text-align:' + (kind ? 'center' : 'left') + '">' + esc(label) + '</td><td colspan="' + (det ? 9 : 10) + '" style="' + c + 'color:#b45309;background:#fffbeb;font-weight:400">ยังไม่บันทึกการมาเรียน</td></tr>';
     var cells = det
-      ? num(o.present, '#047857') + num(o.late, '#b45309') + num(o.sick, '#0369a1') + num(o.leave, '#7e22ce') + num(o.absent, '#dc2626') + num(o.truant, '#991b1b') + num(cc, '#047857', 1) + num(nn, '#dc2626', 1)
-      : num(o.cm) + num(o.cf) + num(cc, '#1d4ed8', 1) + num(o.nm, '#dc2626') + num(o.nf, '#dc2626') + num(nn, '#dc2626', 1);
-    var fcol = det ? num(f, '#1d4ed8', 1) : num(o.fm) + num(o.ff) + num(f, '#1d4ed8', 1);
+      ? num(o.present, '#047857', 0, o) + num(o.late, '#b45309', 0, o) + num(o.sick, '#0369a1', 0, o) + num(o.leave, '#7e22ce', 0, o) + num(o.absent, '#dc2626', 0, o) + num(o.truant, '#991b1b', 0, o) + num(cc, '#047857', 1, o) + num(nn, '#dc2626', 1, o)
+      : num(o.cm, 0, 0, o) + num(o.cf, 0, 0, o) + num(cc, '#1d4ed8', 1, o) + num(o.nm, '#dc2626', 0, o) + num(o.nf, '#dc2626', 0, o) + num(nn, '#dc2626', 1, o);
+    var fcol = det ? num(f, '#1d4ed8', 1, o) : num(o.fm, 0, 0, o) + num(o.ff, 0, 0, o) + num(f, '#1d4ed8', 1, o);
     return '<tr style="' + bg + '"><td style="' + c + 'text-align:' + (kind ? 'center' : 'left') + '">' + esc(label) + '</td>' + fcol + cells + '<td style="' + c + 'font-weight:700;color:#1d4ed8">' + pct(o) + '</td></tr>';
   };
   var body = d.list.map(function (x) { return line(x.o, x.sum ? x.label : x.o.room, x.sum || 0); }).join('');
@@ -20869,20 +20873,23 @@ function saStHtml(d, school, opt) {
   var inc = d.rows.filter(function (o) { return o.chk < o.sched; });
   var warn = (inc.length && !opt.official) ? '<div style="margin:0 0 5px;padding:5px 8px;border:1px solid #fdba74;background:#fff7ed;color:#9a3412;border-radius:5px;font-size:11px">⚠ ยังเช็คชื่อไม่ครบ ' + inc.length + ' ห้อง: ' + inc.map(function (o) { return esc(o.room) + (o.sched - o.chk > 1 ? ' (ขาด ' + (o.sched - o.chk) + ' วัน)' : ''); }).join(', ') + ' — ห้องที่ยังไม่บันทึกจะไม่ถูกนำไปคิดในยอดรวมและร้อยละ</div>' : '';
   var lg = opt.official && appData.config.schoolLogo ? '<div style="text-align:center;margin-bottom:2px"><img src="' + appData.config.schoolLogo + '" style="height:20mm;width:20mm;object-fit:contain"></div>' : '';
-  var unit = one ? '' : '<div style="text-align:center;font-size:11px;color:#444">หน่วยเป็น "คน-วัน" (นักเรียน × วันที่เช็คชื่อแล้ว) • วันเรียนที่ผ่านมาแล้ว ' + d.days + ' วัน</div>';
+  var ulab = one ? '' : '<div style="text-align:center;font-size:11px;color:#444">' + (AV ? 'ตัวเลขเป็น <b>ค่าเฉลี่ยต่อวัน (คน)</b> — ร้อยละคำนวณจากยอดจริง' : 'หน่วยเป็น "คน-วัน" (นักเรียน × วันที่เช็คชื่อแล้ว)') + ' • วันเรียนที่ผ่านมาแล้ว ' + d.days + ' วัน</div>';
   var note = 'มาเรียน = มา + สาย | ไม่มาเรียน = ลาป่วย + ลากิจ + ขาด + หนี | ร้อยละ = มาเรียน ÷ นักเรียนเต็ม × 100 | นับเฉพาะวันที่เช็คชื่อแล้ว วันที่ยังไม่เช็คและวันที่ยังไม่ถึงไม่ถูกนำมาคิด';
   return '<div class="print-page-break"' + (opt.print ? ' data-portrait="1"' : '') + ' style="font-size:13px;font-family:SaraTH,Sarabun,Prompt,sans-serif">' + lg +
     '<div style="text-align:center;font-weight:800;font-size:16px">สถิติการมาเรียนของนักเรียน' + school + '</div>' +
-    '<div style="text-align:center;margin-bottom:6px">' + esc(d.per.label) + '</div>' + unit + warn +
+    '<div style="text-align:center;margin-bottom:6px">' + esc(d.per.label) + '</div>' + ulab + warn +
     '<table style="border-collapse:collapse;width:100%;margin-top:4px;table-layout:fixed">' + cg + '<thead>' + head + '</thead><tbody>' + body + '</tbody></table>' +
     '<div style="margin-top:5px;font-size:10.5px;color:#333">' + note + '</div>' +
-    saStSigBlock() + '</div>';
+    (saStSigBlock() ? '<div style="margin-top:-10px">' + saStSigBlock() + '</div>' : '') + '</div>';
 }
 function saStRender() {
   var el = document.getElementById('st-out'); if (!el) return;
   var p = (document.querySelector('input[name="st-per"]:checked') || {}).value || 'day';
   var sh = function (id, on) { var e = document.getElementById(id); if (e) e.style.display = on ? '' : 'none'; };
   sh('st-day', p === 'day'); sh('st-rangebox', p === 'range'); sh('st-month', p === 'month');
+  sh('st-unitbox', p !== 'day');
+  var pd = document.getElementById('st-pdays');
+  if (pd) { pd.style.display = p === 'day' ? 'none' : ''; var nd = saStDayKeys().length; pd.lastChild.textContent = 'พิมพ์รายวันทุกวัน' + (nd ? ' (' + nd + ' แผ่น)' : ''); }
   var d = saStData();
   if (!d.rows.length) { el.innerHTML = '<div class="p-6 text-center text-slate-400">ยังไม่มีนักเรียนในช่วงเวลานี้</div>'; return; }
   if (d.per.day && typeof dayOffReason === 'function' && dayOffReason(d.per.day)) el.innerHTML = '<div class="p-3 mb-2 text-center text-amber-700 bg-amber-50 border border-amber-200 rounded-lg text-sm font-bold">วันนี้เป็นวันหยุด (' + esc(dayOffReason(d.per.day)) + ') จึงไม่มีการเช็คชื่อ</div>';
@@ -20890,6 +20897,26 @@ function saStRender() {
   el.insertAdjacentHTML('beforeend', saStHtml(d, esc(appData.config.schoolName || ''), {}).replace('print-page-break', ''));
   try { saXlAddBtn(el, 'สถิติการมาเรียน', function (h) { return h.querySelector('table'); }); } catch (e) {}
   try { var sg = document.getElementById('st-sig'); if (sg && !sg.innerHTML) saStSigUI(); } catch (e) {}
+}
+function saStDayKeys() {
+  var per = saStPeriod(), t = todayKey(), b = (per.b && per.b > t) ? t : per.b;
+  if (!per.a || !b || per.a > b) return [];
+  return schoolDayKeys(per.a, b);
+}
+function saStPrintDays() {
+  var keys = saStDayKeys();
+  if (!keys.length) return showMessageBox('แจ้งเตือน', 'ไม่มีวันเรียนในช่วงที่เลือก');
+  var off = (document.getElementById('st-official') || {}).checked, keep = saStPeriod, out = [];
+  try {
+    keys.forEach(function (k) {
+      saStPeriod = function () { return { a: k, b: k, day: k, label: saStThaiDate(k) }; };
+      var d = saStData();
+      if (!d.rows.length || d.T.fm + d.T.ff === 0) return;
+      out.push(saStHtml(d, esc(appData.config.schoolName || ''), { official: off, print: 1 }));
+    });
+  } finally { saStPeriod = keep; }
+  if (!out.length) return showMessageBox('แจ้งเตือน', 'ช่วงที่เลือกยังไม่มีวันไหนบันทึกการมาเรียนเลย');
+  saDirectPrint(out.join(''));
 }
 function saStPrint() {
   var d = saStData(); if (!d.rows.length) return showMessageBox('แจ้งเตือน', 'ไม่มีข้อมูลให้พิมพ์');
@@ -20911,15 +20938,22 @@ function saStInit() {
     '<span class="text-xs text-slate-500 ml-2">แบบ:</span>' +
     '<label class="pc-chip df-chip"><input type="radio" name="st-mode" value="brief" checked onchange="saStRender()"><span>ย่อ (ชาย/หญิง)</span></label>' +
     '<label class="pc-chip df-chip"><input type="radio" name="st-mode" value="detail" onchange="saStRender()"><span>ละเอียด (6 ประเภท)</span></label>' +
+    '<span id="st-unitbox" style="display:none"><span class="text-xs text-slate-500 ml-2">ตัวเลข:</span>' +
+    '<label class="pc-chip df-chip"><input type="radio" name="st-unit" value="avg" checked onchange="saStRender()"><span>คนจริง (เฉลี่ย/วัน)</span></label>' +
+    '<label class="pc-chip df-chip"><input type="radio" name="st-unit" value="slot" onchange="saStRender()"><span>คน-วัน</span></label></span>' +
     '<label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 ml-2"><input type="checkbox" id="st-official" onchange="saStCfg().official=this.checked;saveData();saStRender()"> เอกสารส่งออก (ใส่ตราโรงเรียน)</label>' +
-    '<button type="button" onclick="saStPrint()" class="ml-auto px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg font-bold text-sm shadow"><i class="fa-solid fa-print mr-1.5"></i>พิมพ์สถิติ</button>' +
+    '<span class="ml-auto flex gap-2">' +
+    '<button type="button" id="st-pdays" onclick="saStPrintDays()" title="พิมพ์ใบสถิติรายวัน ทุกวันของช่วงที่เลือก วันละ 1 แผ่น" class="px-4 py-2 bg-white border border-amber-400 text-amber-700 hover:bg-amber-50 rounded-lg font-bold text-sm shadow-sm"><i class="fa-solid fa-copy mr-1.5"></i>พิมพ์รายวันทุกวัน</button>' +
+    '<button type="button" onclick="saStPrint()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg font-bold text-sm shadow"><i class="fa-solid fa-print mr-1.5"></i>พิมพ์สถิติ</button></span>' +
     '</div><div id="st-sig" class="flex flex-wrap items-center gap-2 text-xs"></div>' +
     '<div id="st-out" class="overflow-x-auto bg-white rounded-lg border p-3"></div>';
   anchor.parentNode.insertBefore(sec, anchor);
   var btn = document.createElement('button'); btn.id = 'btn-rep-tab-attStat'; btn.type = 'button'; btn.textContent = 'สถิติการมาเรียน'; tabs.insertBefore(btn, tabs.firstChild);
   btn.onclick = function () { saStShow(); };
   var t = todayKey(); ['st-day', 'st-a', 'st-b'].forEach(function (id) { var e = document.getElementById(id); if (e && !e.value) e.value = t; });
-  document.getElementById('st-month').innerHTML = getAcademicMonthsList().map(function (x) { return '<option value="' + x.key + '">' + esc(x.label) + '</option>'; }).join('');
+  var ml = getAcademicMonthsList(), ms = document.getElementById('st-month');
+  ms.innerHTML = ml.map(function (x) { return '<option value="' + x.key + '">' + esc(x.label) + '</option>'; }).join('');
+  var cm = t.slice(0, 7); if (ml.some(function (x) { return x.key === cm; })) ms.value = cm; else if (ml.length) ms.value = ml[ml.length - 1].key;
   var o = document.getElementById('st-official'); if (o) o.checked = !!saStCfg().official;
   saStSigUI();
 }
