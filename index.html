@@ -7726,7 +7726,7 @@ var SA_HELP = [
     '<b>ย้ายห้อง / ขึ้นชั้น</b> ระบบจำว่านักเรียนอยู่ห้องไหนช่วงไหน เพื่อให้รายงานย้อนหลังตรงความจริง ควรทำเมื่อขึ้นปีการศึกษาใหม่และ <b>สำรองข้อมูลก่อนทำ</b>'
   ]],
   ['รายงานสรุป และการพิมพ์เอกสาร', 'fa-chart-pie', [
-    '<b>รายงานสรุป</b> มีแท็บ: สรุปรวมทุกห้อง • ตารางการมาเรียนรายเดือน • สรุปเวลาเรียนรายเทอม (%) • คะแนนพฤติกรรมรายห้อง/รายบุคคล • <b>พิมพ์รายงาน</b>',
+    '<b>รายงานสรุป</b> มีแท็บ: สถิติการมาเรียน (แยกชาย/หญิง) • สรุปรวมทุกห้อง • ตารางการมาเรียนรายเดือน • สรุปเวลาเรียนรายเทอม (%) • คะแนนพฤติกรรมรายห้อง/รายบุคคล • <b>พิมพ์รายงาน</b>',
     '<b>ศูนย์สั่งพิมพ์เอกสาร</b> (แท็บพิมพ์รายงาน): เลือก 1) เอกสาร 2) ห้อง 3) ช่วงเวลา 4) ผู้ลงนาม → ดูตัวอย่าง → <b>พิมพ์เลย</b>',
     '<b>ใบบันทึกพฤติกรรมรายบุคคล:</b> เลือก "ช่วงเวลาเรียน" (ภาคเรียนปัจจุบัน/1/2/ทั้งปี) และ "นับถึงวันที่" ได้ ถ้าไม่อยากให้นับวันที่ยังมาไม่ถึง ให้ใส่วันที่พิมพ์ • เบอร์ที่แสดงคือเบอร์ครูประจำชั้น (กรอกที่ข้อมูลโรงเรียน)',
     '<b>พิมพ์แบบฟอร์ม</b> รวมใบเช็คชื่อ ใบออกนอก/กลับบ้าน ใบตัดคะแนน และเอกสารกิจการนักเรียน เลือกผู้ลงนามได้ในหน้าตัวอย่าง',
@@ -8630,8 +8630,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.85.6', SA_VERSION_DATE = '10 ธ.ค. 2569';
+var SA_VERSION = '1.86.0', SA_VERSION_DATE = '11 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.86.0', '11 ธ.ค. 2569', '<b>แท็บใหม่ “สถิติการมาเรียน”</b> (รายงานสรุป) — ตารางแบบทางการ แยก <b>ชาย/หญิง</b> ช่อง นักเรียนเต็ม / มาเรียน / ไม่มาเรียน / มาเรียนคิดเป็นร้อยละ มีแถว <b>รวมระดับ</b> ทุกช่วงชั้นและ <b>รวมทั้งสิ้น</b> • เลือกช่วงเวลาได้ รายวัน / ช่วงวันที่ / รายเดือน / ภาคเรียน / ทั้งปี • สลับ <b>แบบย่อ</b> (เหมือนแบบที่ส่งเขต) กับ <b>แบบละเอียด</b> (มา สาย ลาป่วย ลากิจ ขาด หนี แยกช่อง) • <b>ห้องที่ยังไม่เช็คชื่อขึ้นว่า “ยังไม่บันทึกการมาเรียน”</b> ไม่ถูกนับเป็นขาดและไม่ถูกคิดในร้อยละ พร้อมแถบเตือนว่าเหลือห้องไหน (สำคัญกับห้อง ป.1–3 ที่เช็ครายสัปดาห์) • <b>เลือกผู้ลงนามได้</b> (ครูกิจการนักเรียน / รอง ผอ. / ผอ. ติ๊กกี่ช่องก็ได้ ไม่ติ๊กเลยคือไม่มีช่องลงชื่อ) เห็นช่องลงชื่อในตัวอย่างบนจอก่อนพิมพ์ • พิมพ์ A4 แนวตั้ง ติ๊ก “เอกสารส่งออก” เพื่อใส่ตราโรงเรียนกลางหัวกระดาษ (ไม่ติ๊ก = บันทึกภายใน ไม่มีตรา) • ส่งออก Excel ได้ • สั่งพิมพ์จากหน้า “พิมพ์รายงาน” ได้ด้วย'],
   ['1.85.6', '10 ธ.ค. 2569', '<b>หน้ารายชื่อนักเรียน แยกการ์ดชัดเจน</b> การ์ดหัวข้อ (ชื่อหน้า + ปุ่มเพิ่ม/นำเข้า/ส่งออก/พิมพ์) แยกจากการ์ดรายชื่อ จัดปุ่มเป็นแถวเรียบร้อย'],
   ['1.85.5', '10 ธ.ค. 2569', '<b>ข้อมูลชนกัน บอกว่าอีกฝั่งมาจากเครื่องไหน</b> แสดงชื่อเครื่องและเวลาที่ส่งขึ้นข้อมูลกลาง พร้อมชื่อเครื่องนี้'],
   ['1.85.4', '10 ธ.ค. 2569', '<b>หน้าต่างข้อมูลชนกัน บอกว่าชนที่ค่าไหน</b> แสดงชื่อค่าที่ต่างกัน พร้อมค่าของเครื่องนี้และของข้อมูลกลาง เพื่อหาต้นเหตุที่ขึ้นทุกครั้ง'],
@@ -15373,6 +15374,7 @@ function saFlowPrint() {
   ]]);
   add('ลงผลดำเนินการ', ['แผนผังลำดับงาน (พิมพ์ติดโต๊ะได้)', 'fa-diagram-project', ['<div id="hp-flow"></div>']]);
   var rep = find('รายงานสรุป'); if (rep >= 0) SA_HELP[rep][2] = SA_HELP[rep][2].concat([
+    '<b>สถิติการมาเรียน</b> (แท็บแรกของรายงานสรุป): ตารางแบบที่ใช้ส่งเขต — ชั้นเรียน • นักเรียนเต็ม (ชาย/หญิง/รวม) • มาเรียน • ไม่มาเรียน • มาเรียนคิดเป็นร้อยละ มีแถวรวมระดับทุกช่วงชั้นและรวมทั้งสิ้น<br>เลือกช่วงเวลา <b>รายวัน / ช่วงวันที่ / รายเดือน / ภาคเรียน / ทั้งปี</b> (ช่วงยาวกว่า 1 วัน ตัวเลขเป็น "คน-วัน") • ปุ่ม <b>ย่อ / ละเอียด</b> สลับระหว่างแบบ 2 ช่อง กับแบบแยก มา สาย ลาป่วย ลากิจ ขาด หนี<br><b>มาเรียน = มา + สาย</b> / <b>ไม่มาเรียน = ลาป่วย + ลากิจ + ขาด + หนี</b> • ห้องที่ยังไม่เช็คชื่อขึ้นว่า <b>ยังไม่บันทึกการมาเรียน</b> และไม่ถูกคิดในยอดรวม/ร้อยละ (ไม่ถูกนับเป็นขาด) มีแถบเตือนบอกว่าเหลือห้องไหน<br><b>ช่องลงนาม</b>: ติ๊กเลือกได้ว่าจะให้ใครเซ็นบ้าง (ครูกิจการนักเรียน / รอง ผอ. / ผอ.) ไม่ติ๊กเลยคือไม่มีช่องลงชื่อ — ช่องลงชื่อจะขึ้นในตัวอย่างบนจอด้วย ไม่ต้องสั่งพิมพ์ก่อนถึงจะเห็น<br>พิมพ์ A4 แนวตั้ง • ติ๊ก <b>เอกสารส่งออก</b> ถ้าต้องการตราโรงเรียนกลางหัวกระดาษ ไม่ติ๊กคือบันทึกภายใน • ส่งออก Excel ได้ • สั่งพิมพ์จากแท็บ <b>พิมพ์รายงาน</b> ได้เช่นกัน (เลือกผู้ลงนามก่อนพิมพ์)',
     '<b>ขาดเรียนรายบุคคล (ความเสี่ยง)</b> (รายงานสรุป): ดูทั้งโรงเรียน / ช่วงชั้น / ห้อง ว่าใครขาดกี่วัน หนีกี่ครั้ง ติดต่อกันกี่วัน มาเรียนกี่ % และระดับ <b>ปกติ / เฝ้าระวัง / เสี่ยง / เสี่ยงสูง</b> พิมพ์เป็นรายงานได้ กดชื่อเพื่อไปที่เคสขาดเรียน',
     '<b>พิมพ์ทีละช่วงชั้น</b>: ใบเช็คชื่อรายวันและรายเดือนเลือก "ช่วงชั้นที่ 2 (ป.4–6)" ฯลฯ ได้ (แสดงเฉพาะช่วงชั้นที่โรงเรียนมี) พิมพ์ห้องละ 1 หน้า',
     '<b>ห้องที่มีครูประจำชั้นหลายคน</b>: ช่อง (ลงชื่อ) ในทุกเอกสารจะขึ้น <b>ชื่อเดียว</b> เสมอ — เลือกได้ว่าให้ใครเซ็นที่ ตั้งค่า สิ่งที่ต้องรู้ → เกณฑ์และระบบ → กล่อง "ช่องลงนาม" เลือก ครูประจำชั้น (คนที่ 1) หรือ (คนที่ 2) • แบบรับรองพฤติกรรม เลือกครูเป็นรายใบได้จากช่อง "ผู้รับรอง" • ส่วนบรรทัดข้อมูล "ครูประจำชั้น: ..." ยังคงแสดงครูทุกคนตามเดิม',
@@ -20758,6 +20760,211 @@ window.saSyncRefetch = function () {
   var _sv2 = window.switchView || switchView;
   window.switchView = switchView = function (v) { var r = _sv2.apply(this, arguments); if (v === 'students') { split(); setTimeout(split, 300); } return r; };
   setTimeout(split, 1500);
+})();
+
+
+/* ===== สถิติการมาเรียน (แบบทางการ: แยกชาย/หญิง + รวมระดับ + รวมทั้งสิ้น) — 1.86.0 ===== */
+var SA_ST = { per: 'day', mode: 'brief' };
+function saStCfg() { var c = appData.config; c.attStat = c.attStat || {}; return c.attStat; }
+function saStSex(s) { return /^\s*(เด็กชาย|ด\.ช\.|นาย)/.test(String((s && s.name) || '')) ? 'm' : 'f'; }
+function saStBandOrder(r) { var o = { k: 0, p1: 1, p2: 2, m1: 3, m2: 4 }, b = saBandOf(r); return b in o ? o[b] : 9; }
+function saStRooms() {
+  return saPcRooms().slice().sort(function (a, b) {
+    var x = saStBandOrder(a) - saStBandOrder(b); if (x) return x;
+    return String(a).localeCompare(String(b), 'th', { numeric: true });
+  });
+}
+function saStThaiDate(k) {
+  if (!k) return '';
+  var d = new Date(k + 'T00:00:00'), DN = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+  var TH = ['', 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  return 'วัน' + DN[d.getDay()] + 'ที่ ' + d.getDate() + ' เดือน' + TH[d.getMonth() + 1] + ' พ.ศ. ' + (d.getFullYear() + 543);
+}
+function saStPeriod() {
+  var c = appData.config, p = (document.querySelector('input[name="st-per"]:checked') || {}).value || 'day';
+  var yr = new Date(c.term1Start).getFullYear() + 543, v = function (id) { return (document.getElementById(id) || {}).value || ''; };
+  if (p === 'day') { var k = v('st-day') || todayKey(); return { a: k, b: k, day: k, label: saStThaiDate(k) }; }
+  if (p === 'range') { var a = v('st-a') || todayKey(), b = v('st-b') || todayKey(); if (a > b) { var t = a; a = b; b = t; } return { a: a, b: b, label: 'ระหว่าง ' + saStThaiDate(a) + ' ถึง ' + saStThaiDate(b) }; }
+  if (p === 'term1') return { a: c.term1Start, b: c.term1End, label: 'ภาคเรียนที่ 1 ปีการศึกษา ' + yr };
+  if (p === 'term2') return { a: c.term2Start, b: c.term2End, label: 'ภาคเรียนที่ 2 ปีการศึกษา ' + yr };
+  if (p === 'year') return { a: c.term1Start, b: c.term2End, label: 'ทั้งปีการศึกษา ' + yr };
+  var mk = v('st-month'), ms = getAcademicMonthsList().filter(function (m) { return m.key === mk; })[0];
+  return { a: mk + '-01', b: mk + '-31', label: ms ? ms.label : mk };
+}
+function saStSigDefs() { return saSignDefs().filter(function (d) { return /^aff\d+$/.test(d.k) || d.k === 'deputy' || d.k === 'director'; }); }
+function saStSig() {
+  var g = saStCfg();
+  if (!Array.isArray(g.sig)) {
+    var a = saStSigDefs().filter(function (d) { return /^aff/.test(d.k); })[0];
+    g.sig = (a ? [a.k] : []).concat(['director']);
+  }
+  return g.sig;
+}
+function saStSigToggle(k, on) { var l = saStSig(), i = l.indexOf(k); if (on && i < 0) l.push(k); if (!on && i >= 0) l.splice(i, 1); saveData(); saStRender(); }
+function saStSigBlock() {
+  var sel = saStSig().slice(); if (!sel.length) return '';
+  var ord = saStSigDefs().map(function (d) { return d.k; });
+  sel.sort(function (a, b) { return ord.indexOf(a) - ord.indexOf(b); });
+  var o = window.SA_SIG_OVR; window.SA_SIG_OVR = sel;
+  try { return saSignBlock(''); } finally { window.SA_SIG_OVR = o || null; }
+}
+function saStBlank() { return { fm: 0, ff: 0, cm: 0, cf: 0, nm: 0, nf: 0, present: 0, late: 0, sick: 0, leave: 0, absent: 0, truant: 0, chk: 0, sched: 0, rooms: 0 }; }
+function saStAdd(T, o) { ['fm', 'ff', 'cm', 'cf', 'nm', 'nf', 'present', 'late', 'sick', 'leave', 'absent', 'truant', 'chk', 'sched'].forEach(function (f) { T[f] += o[f] || 0; }); T.rooms++; }
+function saStData() {
+  var per = saStPeriod(), rows = [], t = todayKey();
+  var b = (per.b && per.b > t) ? t : per.b, days = (per.a && b && per.a <= b) ? schoolDayKeys(per.a, b) : [];
+  saStRooms().forEach(function (r) {
+    var list = roomStudentsDuring(r, per.a, per.b); if (!list.length) return;
+    var o = saStBlank(); o.room = r; o.band = saBandOf(r); o.n = list.length; o.rooms = 0;
+    o.chk = days.filter(function (k) { return saRoomChecked(r, k); }).length; o.sched = days.length;
+    list.forEach(function (s) {
+      var k = attCounts(s.id, per.a, per.b), g = saStSex(s) === 'm' ? 'm' : 'f';
+      var come = k.present, not = k.sick + k.leave + k.absent + k.truant;
+      o['f' + g] += k.days; o['c' + g] += come; o['n' + g] += not;
+      o.present += k.present - k.late; o.late += k.late; o.sick += k.sick; o.leave += k.leave; o.absent += k.absent; o.truant += k.truant;
+    });
+    o.none = (o.fm + o.ff) === 0; rows.push(o);
+  });
+  /* รวมระดับ (ช่วงชั้น) + รวม ป.1–ม.3 + รวมทั้งสิ้น */
+  var BL = { k: 'รวมระดับอนุบาล', p1: 'รวมระดับประถมต้น', p2: 'รวมระดับประถมปลาย', m1: 'รวมระดับมัธยมต้น', m2: 'รวมระดับมัธยมปลาย' };
+  var out = [], T = saStBlank(), S = saStBlank(), cur = null, curB = null;
+  rows.forEach(function (o, i) {
+    if (curB !== null && o.band !== curB) { out.push({ sum: 1, label: BL[curB] || 'รวมระดับ', o: cur }); cur = null; }
+    if (!cur) { cur = saStBlank(); curB = o.band; }
+    out.push({ o: o });
+    saStAdd(cur, o); saStAdd(T, o); if (o.band !== 'k') saStAdd(S, o);
+  });
+  if (cur) out.push({ sum: 1, label: BL[curB] || 'รวมระดับ', o: cur });
+  var nk = rows.filter(function (o) { return o.band !== 'k'; }), hasK = rows.length > nk.length;
+  if (hasK && nk.length) {
+    var g1 = String(nk[0].room).split('/')[0], g2 = String(nk[nk.length - 1].room).split('/')[0];
+    out.push({ sum: 2, label: 'รวม ' + g1 + '–' + g2, o: S });
+  }
+  out.push({ sum: 3, label: 'รวมทั้งสิ้น', o: T });
+  return { per: per, rows: rows, list: out, T: T, days: days.length };
+}
+function saStHtml(d, school, opt) {
+  opt = opt || {};
+  var mode = opt.mode || (document.querySelector('input[name="st-mode"]:checked') || {}).value || 'brief';
+  var det = mode === 'detail', one = d.per.day;
+  var c = 'border:1px solid #333;padding:2px 5px;text-align:center;';
+  var th = function (t, sp, rs, w) { return '<th style="' + c + 'background:#dbeafe;font-weight:700;' + (w ? 'width:' + w + ';' : '') + '"' + (sp ? ' colspan="' + sp + '"' : '') + (rs ? ' rowspan="' + rs + '"' : '') + '>' + t + '</th>'; };
+  var num = function (v, col, bold) { return '<td style="' + c + (v ? (bold ? 'font-weight:700;' : '') + 'color:' + (col || '#000') : 'color:#9ca3af') + '">' + (v || 0) + '</td>'; };
+  var pct = function (o) { var f = o.fm + o.ff; return f ? (((o.cm + o.cf) / f) * 100).toFixed(2) : '-'; };
+  var head = det
+    ? '<tr>' + th('ชั้นเรียน', 0, 2) + th('นักเรียนเต็ม', 0, 2) + th('การมาเรียน', 6) + th('มาเรียน', 0, 2) + th('ไม่มาเรียน', 0, 2) + th('มาเรียนคิดเป็นร้อยละ', 0, 2) + '</tr><tr>' + ['มา', 'สาย', 'ลาป่วย', 'ลากิจ', 'ขาด', 'หนี'].map(function (x) { return th(x); }).join('') + '</tr>'
+    : '<tr>' + th('ชั้นเรียน', 0, 2) + th('นักเรียนเต็ม', 3) + th('มาเรียน', 3) + th('ไม่มาเรียน', 3) + th('มาเรียนคิดเป็นร้อยละ', 0, 2) + '</tr><tr>' + ['ชาย', 'หญิง', 'รวม', 'ชาย', 'หญิง', 'รวม', 'ชาย', 'หญิง', 'รวม'].map(function (x) { return th(x); }).join('') + '</tr>';
+  var line = function (o, label, kind) {
+    var bg = kind === 3 ? 'background:#fed7aa;font-weight:800;' : kind === 2 ? 'background:#ffedd5;font-weight:800;' : kind ? 'background:#e2e8f0;font-weight:800;' : '';
+    if (!kind && o.none) return '<tr><td style="' + c + 'text-align:left">' + esc(label) + '</td><td colspan="' + (det ? 9 : 10) + '" style="' + c + 'color:#b45309;background:#fffbeb">ยังไม่บันทึกการมาเรียน</td></tr>';
+    var f = o.fm + o.ff, cc = o.cm + o.cf, nn = o.nm + o.nf;
+    var cells = det
+      ? num(o.present, '#047857') + num(o.late, '#b45309') + num(o.sick, '#0369a1') + num(o.leave, '#7e22ce') + num(o.absent, '#dc2626') + num(o.truant, '#991b1b') + num(cc, '#047857', 1) + num(nn, '#dc2626', 1)
+      : num(o.cm) + num(o.cf) + num(cc, '#1d4ed8', 1) + num(o.nm, '#dc2626') + num(o.nf, '#dc2626') + num(nn, '#dc2626', 1);
+    var fcol = det ? num(f, '#1d4ed8', 1) : num(o.fm) + num(o.ff) + num(f, '#1d4ed8', 1);
+    return '<tr style="' + bg + '"><td style="' + c + 'text-align:' + (kind ? 'center' : 'left') + '">' + esc(label) + '</td>' + fcol + cells + '<td style="' + c + 'font-weight:700;color:#1d4ed8">' + pct(o) + '</td></tr>';
+  };
+  var body = d.list.map(function (x) { return line(x.o, x.sum ? x.label : x.o.room, x.sum || 0); }).join('');
+  var nw = det ? 7 : 7.4, cg = '<colgroup><col style="width:17%">' + Array(det ? 9 : 10).join('<col style="width:' + nw + '%">') + '<col style="width:' + (det ? 18 : 9) + '%"></colgroup>';
+  var inc = d.rows.filter(function (o) { return o.chk < o.sched; });
+  var warn = (inc.length && !opt.official) ? '<div style="margin:0 0 5px;padding:5px 8px;border:1px solid #fdba74;background:#fff7ed;color:#9a3412;border-radius:5px;font-size:11px">⚠ ยังเช็คชื่อไม่ครบ ' + inc.length + ' ห้อง: ' + inc.map(function (o) { return esc(o.room) + (o.sched - o.chk > 1 ? ' (ขาด ' + (o.sched - o.chk) + ' วัน)' : ''); }).join(', ') + ' — ห้องที่ยังไม่บันทึกจะไม่ถูกนำไปคิดในยอดรวมและร้อยละ</div>' : '';
+  var lg = opt.official && appData.config.schoolLogo ? '<div style="text-align:center;margin-bottom:2px"><img src="' + appData.config.schoolLogo + '" style="height:20mm;width:20mm;object-fit:contain"></div>' : '';
+  var unit = one ? '' : '<div style="text-align:center;font-size:11px;color:#444">หน่วยเป็น "คน-วัน" (นักเรียน × วันที่เช็คชื่อแล้ว) • วันเรียนที่ผ่านมาแล้ว ' + d.days + ' วัน</div>';
+  var note = 'มาเรียน = มา + สาย | ไม่มาเรียน = ลาป่วย + ลากิจ + ขาด + หนี | ร้อยละ = มาเรียน ÷ นักเรียนเต็ม × 100 | นับเฉพาะวันที่เช็คชื่อแล้ว วันที่ยังไม่เช็คและวันที่ยังไม่ถึงไม่ถูกนำมาคิด';
+  return '<div class="print-page-break"' + (opt.print ? ' data-portrait="1"' : '') + ' style="font-size:13px;font-family:SaraTH,Sarabun,Prompt,sans-serif">' + lg +
+    '<div style="text-align:center;font-weight:800;font-size:16px">สถิติการมาเรียนของนักเรียน' + school + '</div>' +
+    '<div style="text-align:center;margin-bottom:6px">' + esc(d.per.label) + '</div>' + unit + warn +
+    '<table style="border-collapse:collapse;width:100%;margin-top:4px;table-layout:fixed">' + cg + '<thead>' + head + '</thead><tbody>' + body + '</tbody></table>' +
+    '<div style="margin-top:5px;font-size:10.5px;color:#333">' + note + '</div>' +
+    saStSigBlock() + '</div>';
+}
+function saStRender() {
+  var el = document.getElementById('st-out'); if (!el) return;
+  var p = (document.querySelector('input[name="st-per"]:checked') || {}).value || 'day';
+  var sh = function (id, on) { var e = document.getElementById(id); if (e) e.style.display = on ? '' : 'none'; };
+  sh('st-day', p === 'day'); sh('st-rangebox', p === 'range'); sh('st-month', p === 'month');
+  var d = saStData();
+  if (!d.rows.length) { el.innerHTML = '<div class="p-6 text-center text-slate-400">ยังไม่มีนักเรียนในช่วงเวลานี้</div>'; return; }
+  if (d.per.day && typeof dayOffReason === 'function' && dayOffReason(d.per.day)) el.innerHTML = '<div class="p-3 mb-2 text-center text-amber-700 bg-amber-50 border border-amber-200 rounded-lg text-sm font-bold">วันนี้เป็นวันหยุด (' + esc(dayOffReason(d.per.day)) + ') จึงไม่มีการเช็คชื่อ</div>';
+  else el.innerHTML = '';
+  el.insertAdjacentHTML('beforeend', saStHtml(d, esc(appData.config.schoolName || ''), {}).replace('print-page-break', ''));
+  try { saXlAddBtn(el, 'สถิติการมาเรียน', function (h) { return h.querySelector('table'); }); } catch (e) {}
+  try { var sg = document.getElementById('st-sig'); if (sg && !sg.innerHTML) saStSigUI(); } catch (e) {}
+}
+function saStPrint() {
+  var d = saStData(); if (!d.rows.length) return showMessageBox('แจ้งเตือน', 'ไม่มีข้อมูลให้พิมพ์');
+  var off = (document.getElementById('st-official') || {}).checked;
+  saDirectPrint(saStHtml(d, esc(appData.config.schoolName || ''), { official: off, print: 1 }));
+}
+function saStInit() {
+  var tabs = document.getElementById('sa-rep-tabs') || document.querySelector('#view-reports .flex.flex-wrap.gap-2.border-b');
+  var anchor = document.getElementById('rep-content-summaryAll') || document.getElementById('rep-content-monthGridPdf');
+  if (!tabs || !anchor || document.getElementById('rep-content-attStat')) return;
+  var chip = function (v, t, c) { return '<label class="pc-chip df-chip"><input type="radio" name="st-per" value="' + v + '"' + (c ? ' checked' : '') + ' onchange="saStRender()"><span>' + t + '</span></label>'; };
+  var I = 'border rounded px-2 py-1 text-xs font-bold';
+  var sec = document.createElement('div'); sec.id = 'rep-content-attStat'; sec.className = 'space-y-3 hidden';
+  sec.innerHTML = '<div class="flex flex-wrap items-center gap-2">' +
+    chip('day', 'รายวัน', true) + chip('range', 'ช่วงวันที่') + chip('month', 'รายเดือน') + chip('term1', 'ภาคเรียนที่ 1') + chip('term2', 'ภาคเรียนที่ 2') + chip('year', 'ทั้งปี') +
+    '<input type="date" id="st-day" class="' + I + '" onchange="saStRender()">' +
+    '<span id="st-rangebox" style="display:none"><input type="date" id="st-a" class="' + I + '" onchange="saStRender()"> ถึง <input type="date" id="st-b" class="' + I + '" onchange="saStRender()"></span>' +
+    '<select id="st-month" class="' + I + '" style="display:none" onchange="saStRender()"></select>' +
+    '<span class="text-xs text-slate-500 ml-2">แบบ:</span>' +
+    '<label class="pc-chip df-chip"><input type="radio" name="st-mode" value="brief" checked onchange="saStRender()"><span>ย่อ (ชาย/หญิง)</span></label>' +
+    '<label class="pc-chip df-chip"><input type="radio" name="st-mode" value="detail" onchange="saStRender()"><span>ละเอียด (6 ประเภท)</span></label>' +
+    '<label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 ml-2"><input type="checkbox" id="st-official" onchange="saStCfg().official=this.checked;saveData();saStRender()"> เอกสารส่งออก (ใส่ตราโรงเรียน)</label>' +
+    '<button type="button" onclick="saStPrint()" class="ml-auto px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg font-bold text-sm shadow"><i class="fa-solid fa-print mr-1.5"></i>พิมพ์สถิติ</button>' +
+    '</div><div id="st-sig" class="flex flex-wrap items-center gap-2 text-xs"></div>' +
+    '<div id="st-out" class="overflow-x-auto bg-white rounded-lg border p-3"></div>';
+  anchor.parentNode.insertBefore(sec, anchor);
+  var btn = document.createElement('button'); btn.id = 'btn-rep-tab-attStat'; btn.type = 'button'; btn.textContent = 'สถิติการมาเรียน'; tabs.insertBefore(btn, tabs.firstChild);
+  btn.onclick = function () { saStShow(); };
+  var t = todayKey(); ['st-day', 'st-a', 'st-b'].forEach(function (id) { var e = document.getElementById(id); if (e && !e.value) e.value = t; });
+  document.getElementById('st-month').innerHTML = getAcademicMonthsList().map(function (x) { return '<option value="' + x.key + '">' + esc(x.label) + '</option>'; }).join('');
+  var o = document.getElementById('st-official'); if (o) o.checked = !!saStCfg().official;
+  saStSigUI();
+}
+function saStSigUI() {
+  var box = document.getElementById('st-sig'); if (!box) return;
+  var sel = saStSig(), defs = saStSigDefs();
+  box.innerHTML = '<span class="font-bold text-slate-500">ช่องลงนาม:</span>' + (defs.length ? defs.map(function (d) {
+    return '<label class="pc-chip df-chip"><input type="checkbox" value="' + d.k + '"' + (sel.indexOf(d.k) >= 0 ? ' checked' : '') +
+      ' onchange="saStSigToggle(this.value,this.checked)"><span>' + esc(d.label) + '</span></label>';
+  }).join('') : '<span class="text-slate-400">ยังไม่ได้ตั้งครูกิจการนักเรียน / ผู้อำนวยการ ที่หน้าข้อมูลโรงเรียน</span>') +
+    '<span class="text-slate-400">ไม่ติ๊กเลย = ไม่มีช่องลงชื่อ</span>';
+}
+function saStShow() {
+  ['monthGridPdf', 'monthTermAtt', 'behaviorClass', 'absRisk', 'summaryAll'].forEach(function (t) {
+    var e = document.getElementById('rep-content-' + t); if (e) e.classList.add('hidden');
+    var b = document.getElementById('btn-rep-tab-' + t); if (b) b.className = 'px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition';
+  });
+  var s = document.getElementById('rep-content-attStat'); if (!s) return;
+  s.classList.remove('hidden');
+  document.getElementById('btn-rep-tab-attStat').className = 'px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold shadow transition';
+  saStRender();
+}
+(function () {
+  var hide = function () { var s = document.getElementById('rep-content-attStat'); if (s) { s.classList.add('hidden'); var b = document.getElementById('btn-rep-tab-attStat'); if (b) b.className = 'px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition'; } };
+  var _t = switchReportTab; switchReportTab = function (id) { hide(); return _t.apply(this, arguments); };
+  if (typeof saSumShow === 'function') { var _ss = saSumShow; saSumShow = function () { hide(); return _ss.apply(this, arguments); }; }
+  var _sv = switchView; switchView = function (v) { var r = _sv.apply(this, arguments); if (v === 'reports') setTimeout(function () { try { saStInit(); } catch (e) { console.error(e); } }, 160); return r; };
+})();
+/* พิมพ์สถิติการมาเรียนจากศูนย์สั่งพิมพ์ (หน้า "พิมพ์รายงาน") ด้วย */
+(function () {
+  var host = document.querySelector('input[name="pc-doc"][value="summary"]') || document.querySelector('input[name="pc-doc"][value="stats"]'); if (!host) return;
+  var l = host.closest('label'), x = l.cloneNode(true);
+  x.querySelector('input').value = 'attstat'; x.querySelector('input').checked = false;
+  x.querySelector('span').textContent = 'สถิติการมาเรียน (แยกชาย/หญิง + รวมระดับ)';
+  l.parentNode.insertBefore(x, l);
+  var _p = saPcPrint, _u = saPcUpdate;
+  saPcUpdate = function () { _u(); if (saPcVal('pc-doc') === 'attstat') document.getElementById('pc-sum').innerHTML = 'จะพิมพ์: <b>สถิติการมาเรียน</b> • ' + saPcPeriod().label + ' → รวม <b>1 หน้า</b> (A4 แนวตั้ง)'; };
+  saPcPrint = function () {
+    if (saPcVal('pc-doc') !== 'attstat') return _p.apply(this, arguments);
+    var per = saPcPeriod(), keep = saStPeriod; saStPeriod = function () { return per; };
+    try {
+      var d = saStData(); if (!d.rows.length) return showMessageBox('แจ้งเตือน', 'ไม่มีข้อมูลให้พิมพ์');
+      saDirectPrint(saStHtml(d, esc(appData.config.schoolName || ''), { official: !!saStCfg().official, print: 1, mode: 'brief' }));
+    } finally { saStPeriod = keep; }
+  };
 })();
 
 </script>
