@@ -379,9 +379,9 @@
                     </button>
                 </div>
 
-                <!-- ข้อที่ 1: ข้อมูลสถานศึกษาและตราโรงเรียน -->
+                <!-- ข้อมูลสถานศึกษาและตราโรงเรียน -->
                 <div class="bg-slate-50 p-4 rounded-lg border space-y-3">
-                    <h3 class="font-bold text-slate-700 text-sm border-b pb-1">1. ข้อมูลสถานศึกษาและตราโรงเรียน</h3>
+                    <h3 class="font-bold text-slate-700 text-sm border-b pb-1">ข้อมูลสถานศึกษาและตราโรงเรียน</h3>
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                         <div class="md:col-span-3 flex flex-col items-center">
                             <label class="block text-slate-600 mb-1.5 font-bold text-center">ตราสัญลักษณ์โรงเรียน</label>
@@ -423,7 +423,7 @@
                 <!-- ข้อที่ 2: บุคลากรฝ่ายกิจการนักเรียน -->
                 <div class="bg-slate-50 p-4 rounded-lg border space-y-3">
                     <div class="flex justify-between items-center border-b pb-1">
-                        <h3 class="font-bold text-slate-700 text-sm">2. ข้อมูลครูและบุคลากรฝ่ายกิจการนักเรียน</h3>
+                        <h3 class="font-bold text-slate-700 text-sm">ข้อมูลครูและบุคลากรฝ่ายกิจการนักเรียน</h3>
                         <button type="button" onclick="addStudentAffairsRow()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded text-[11px] font-semibold transition">
                             <i class="fa-solid fa-plus mr-1"></i> + เพิ่มผู้รับผิดชอบ
                         </button>
@@ -444,7 +444,7 @@
                 <!-- ข้อที่ 3: กำหนดภาคเรียนและระบบนับวันเรียนจริง -->
                 <div class="bg-slate-50 p-4 rounded-lg border space-y-3">
                     <div class="flex justify-between items-center border-b pb-1">
-                        <h3 class="font-bold text-slate-700 text-sm">3. กำหนดภาคเรียนและปีการศึกษา (คำนวณวันเรียนจริงอัตโนมัติ)</h3>
+                        <h3 class="font-bold text-slate-700 text-sm">กำหนดภาคเรียนและปีการศึกษา (คำนวณวันเรียนจริงอัตโนมัติ)</h3>
                         <span class="text-xs font-bold text-indigo-900 bg-indigo-100 px-2.5 py-1 rounded" id="cfg-total-year-days-badge">
                             วันเรียนตลอดปี: 200 วัน
                         </span>
@@ -502,7 +502,7 @@
                 <!-- ข้อที่ 4: กำหนดห้องเรียนและครูประจำชั้น -->
                 <div class="bg-slate-50 p-4 rounded-lg border space-y-3">
                     <div class="flex justify-between items-center border-b pb-1">
-                        <h3 class="font-bold text-slate-700 text-sm">4. กำหนดห้องเรียนและครูประจำชั้น</h3>
+                        <h3 class="font-bold text-slate-700 text-sm">กำหนดห้องเรียนและครูประจำชั้น</h3>
                         <button type="button" onclick="addClassroomConfigRow()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded text-[11px] font-semibold transition">
                             <i class="fa-solid fa-plus mr-1"></i> + เพิ่มห้องเรียน
                         </button>
@@ -525,7 +525,7 @@
                 <div class="bg-slate-50 p-4 rounded-lg border space-y-3">
                     <div class="flex flex-wrap justify-between items-center border-b pb-1 gap-2">
                         <div>
-                            <h3 class="font-bold text-slate-700 text-sm">5. วันหยุดสถานศึกษา & วันหยุดตามปฏิทินราชการ</h3>
+                            <h3 class="font-bold text-slate-700 text-sm">วันหยุดสถานศึกษา & วันหยุดตามปฏิทินราชการ</h3>
                             <p class="text-[11px] text-slate-500">สามารถแก้ไข/ย้ายวันหยุด หรือสลับเป็นเปิดเรียนตามปกติได้</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
@@ -8296,7 +8296,7 @@ function saDocInfo() {
   var v = document.getElementById('view-config'); if (!v || document.getElementById('sa-docinfo')) return; var c = appData.config;
   var d = document.createElement('div'); d.id = 'sa-docinfo'; d.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4';
   var f = 'class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white"', lb = 'class="block text-[11px] font-bold text-slate-600 mb-0.5"';
-  d.innerHTML = '<div><div class="font-bold text-slate-800 text-base">6. ข้อมูลสำหรับหนังสือราชการ</div><div class="text-xs text-slate-500">ใช้ในหัวและท้ายของใบรับรองพฤติกรรม (บันทึกอัตโนมัติ)</div></div>' +
+  d.innerHTML = '<div><div class="font-bold text-slate-800 text-base">ข้อมูลสำหรับหนังสือราชการ</div><div class="text-xs text-slate-500">ใช้ในหัวและท้ายของใบรับรองพฤติกรรม (บันทึกอัตโนมัติ)</div></div>' +
     '<div class="grid md:grid-cols-2 gap-3"><div class="md:col-span-2"><label ' + lb + '>ที่อยู่โรงเรียน</label><input value="' + esc(c.schoolAddress || '') + '" onchange="saSetCfg(\'schoolAddress\',this.value)" ' + f + ' placeholder="เช่น 123 หมู่ 4 ต.… อ.… จ.… 00000"></div>' +
     '<div><label ' + lb + '>เบอร์โทรโรงเรียน</label><input value="' + esc(c.schoolPhone || '') + '" onchange="saSetCfg(\'schoolPhone\',this.value)" ' + f + '></div>' +
     '<div><label ' + lb + '>รูปแบบเลขที่หนังสือ (ส่วนหน้า)</label><input value="' + esc(c.docPrefix || '') + '" onchange="saSetCfg(\'docPrefix\',this.value)" ' + f + ' placeholder="เช่น ที่ ศธ 04000/ (เว้นว่าง = เขียนเลขเอง)"></div>' +
@@ -8697,8 +8697,17 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.94.2', SA_VERSION_DATE = '14 ธ.ค. 2569';
+var SA_VERSION = '1.96.3', SA_VERSION_DATE = '14 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.96.3', '14 ธ.ค. 2569', '<b>ปุ่มคัดลอกโค้ดข้อมูลกลาง เคยให้โค้ดรุ่นเก่ามากตั้งแต่ 0.1.0</b> โรงเรียนที่ติดตั้งใหม่โดยคัดลอกจากในโปรแกรม จะได้ข้อมูลกลางรุ่นแรกสุด ซึ่งไม่มีการแบ่งก้อนดึงข้อมูล ไม่แยกไฟล์รูป ไม่มีทะเบียนเครื่อง และไม่มีคำสั่งถามเลขรุ่นที่ทำให้ซิงก์ไว ตอนนี้ปรับเป็นรุ่น 0.7.0 ตัวล่าสุดแล้ว และรหัสจับคู่ในโค้ดนั้นเป็น CHANGE-ME ให้แต่ละโรงเรียนตั้งของตัวเองก่อนใช้'],
+  ['1.96.2', '14 ธ.ค. 2569', '<b>แถบเตือนหน้าแรก กดซิงก์แล้วเห็นข้อมูลวิ่งจริง</b> เดิมกดแล้วมีแต่ตัวเลขวินาทีเดิน ดูไม่ออกว่าระบบทำงานอยู่หรือค้างไปแล้ว ตอนนี้มีแถบความคืบหน้าวิ่งให้เห็น พร้อมบรรทัดบอกว่ากำลังดึงลงหรือกำลังส่งขึ้น ก้อนที่เท่าไหร่ เหลืออีกกี่รายการ พอดึงเสร็จตัวเลขหน้าแรกอัปเดตตามทันทีโดยไม่ต้องกดรีเฟรช แล้วแถบเตือนก็หายไปเองตามปกติ'],
+  ['1.96.1', '14 ธ.ค. 2569', '<b>แตะป้ายสถานะมุมบนเพื่อซิงก์ได้เลย ทุกหน้าและทุกสิทธิ์ พร้อมบอกว่าทำถึงขั้นไหน</b> เดิมปุ่มซิงก์ตัวจริงอยู่ในหน้าเกณฑ์และระบบ ซึ่งครูประจำชั้นเข้าไม่ได้ ส่วนปุ่มที่ครูประจำชั้นเห็นจะโผล่เฉพาะตอนเครื่องมีปัญหาแล้ว เวลาปกติจึงไม่มีปุ่มให้กดเลย และเดิมกดแล้วขึ้นแค่ว่าซิงก์เรียบร้อย ไม่บอกว่ากำลังส่งขึ้นหรือกำลังดึงลง คนจึงกดย้ำ ๆ เพราะนึกว่าไม่ติด ตอนนี้ใต้ป้ายจะมีบรรทัดบอกตลอดว่ากำลังส่งขึ้น กำลังดึงลง ดึงถึงก้อนที่เท่าไหร่ และจบด้วยผลว่าเรียบร้อยหรือไม่สำเร็จเพราะอะไร กดซ้ำระหว่างที่ยังทำงานอยู่ก็ไม่เริ่มใหม่ซ้อนกัน'],
+  ['1.96.0', '14 ธ.ค. 2569', '<b>แก้นักเรียนที่ลบแล้วโผล่กลับมาทุกครั้งที่ซิงก์</b> เดิมเวลาลบรายการหักคะแนนหรือบัญชีผู้ใช้ โปรแกรมจะบอกข้อมูลกลางให้ลบตามด้วย แต่<b>ตกกรณีนักเรียนไป</b> ลบเด็กในเครื่องจึงหายแค่เครื่องนั้น ข้อมูลกลางยังเก็บไว้เหมือนเดิม พอซิงก์รอบถัดไปก็ดึงกลับลงมาใหม่ ลบกี่รอบก็กลับมา ตอนนี้ลบที่เครื่องไหน เครื่องอื่นจะลบตามภายในไม่กี่นาที และกันพลาดไว้ด้วยว่า ถ้าในเครื่องไม่เหลือนักเรียนเลยจะไม่ส่งป้ายลบ เพราะนั่นแปลว่าข้อมูลในเครื่องถูกล้าง ไม่ใช่ครูตั้งใจลบเด็ก'],
+  ['1.95.3', '14 ธ.ค. 2569', '<b>ป้ายสถานะบอกชัดเมื่อเครื่องถูกลบออกจากทะเบียน</b> เดิมเครื่องที่ถูกผู้ดูแลระบบลบออกแต่เน็ตยังดี ป้ายมุมบนยังขึ้นเขียวว่าออนไลน์พร้อมเวลาซิงก์เดิมค้างไว้ ซึ่งหลอกตา เพราะงานไม่ได้ส่งขึ้นข้อมูลกลางเลยสักรายการ ตอนนี้ป้ายจะเป็นสีแดงว่า ถูกลบออกจากทะเบียน เห็นได้ทุกหน้าทั้งบนคอมและโทรศัพท์ แตะที่ป้ายแล้วพาไปหน้าข้อมูลกลางเพื่อจับคู่ใหม่ได้ทันที เครื่องที่ไม่เคยจับคู่ คือใช้เครื่องเดียวไม่ได้ต่อข้อมูลกลาง จะไม่ได้รับผลกระทบ ยังขึ้นฟ้าอ่อนว่า ใช้ในเครื่องนี้ ตามเดิม'],
+  ['1.95.2', '14 ธ.ค. 2569', '<b>รองรับโรงเรียนที่มีเครื่องเยอะขึ้น และบอกชัดเมื่อเครื่องถูกลบออกจากทะเบียน</b> ถ้าข้อมูลกลางรับไม่ไหวชั่วคราวเพราะหลายเครื่องยิงพร้อมกัน เครื่องจะถอยไปถามห่างขึ้นเองเป็นเท่าตัว สูงสุด 8 เท่า แล้วกลับมาถี่เหมือนเดิมทันทีที่ว่าง ครูจะไม่เห็นข้อความผิดพลาดเลย และถ้าผู้ดูแลระบบลบเครื่องไหนออกจากทะเบียน เครื่องนั้นจะหยุดซิงก์แล้วขึ้นข้อความบอกชัดเจนว่าถูกลบแล้ว งานในเครื่องยังอยู่ครบและใช้งานต่อได้ตามปกติ เพียงแต่จะไม่รับส่งกับเครื่องอื่นจนกว่าจะจับคู่ใหม่'],
+  ['1.95.1', '14 ธ.ค. 2569', '<b>เอาเลขข้อในหน้าข้อมูลโรงเรียนออก</b> เลขเดิม 1 ถึง 6 มาจากตอนที่หน้านี้ยังเป็นหน้ายาวหน้าเดียว พอแยกเป็นแท็บแล้วหัวข้อกระจายไปคนละแท็บ เปิดแท็บไหนก็เห็นเลขกระโดด เช่น แท็บโรงเรียนขึ้น 1 แล้วข้ามไป 6 แท็บภาคเรียนขึ้น 3 แล้วข้ามไป 5 ตอนนี้เหลือแต่ชื่อหัวข้อ อ่านง่ายขึ้นและไม่ต้องไล่แก้เลขใหม่เวลาเพิ่มหัวข้อ'],
+  ['1.95.0', '14 ธ.ค. 2569', '<b>ซิงก์ไวขึ้นมาก เช็คชื่อที่เครื่องหนึ่ง อีกเครื่องขึ้นภายในราวครึ่งนาที</b> เดิมเครื่องต้องรอถึงรอบดึงข้อมูลถึงจะรู้ว่ามีของใหม่ ตอนนี้แยกการถามเป็นสองชั้น ชั้นแรกถามข้อมูลกลางสั้น ๆ ว่าข้อมูลอยู่รุ่นที่เท่าไหร่ ถี่ทุกครึ่งนาทีช่วงที่กำลังทำงานอยู่ และห่างขึ้นเมื่อเริ่มนิ่ง ได้คำตอบเป็นตัวเลขตัวเดียว ถ้าไม่มีใครแก้อะไรก็จบ ไม่ดึงข้อมูลเลย จะดึงของจริงลงมาก็ต่อเมื่อตัวเลขขยับ จึงไวขึ้นโดยไม่เปลืองโควตาของ Google และเวลากลับมาเปิดหน้านี้หรือสลับแท็บกลับมา ระบบจะเช็คให้ทันทีไม่ต้องรอรอบ <b>ต้องอัปเดตข้อมูลกลางเป็นรุ่น 0.7.0 ด้วย</b> ถ้ายังเป็นรุ่นเก่าระบบจะใช้รอบปกติเหมือนเดิม ไม่มีอะไรเสียหาย'],
+  ['1.94.3', '14 ธ.ค. 2569', '<b>กลับมารับข้อมูลจากเครื่องอื่นไวเหมือนเดิม</b> ตอนนั่งใช้งานอยู่ เครื่องจะดึงข้อมูลลงทุก 3 นาที เช็คชื่อที่เครื่องหนึ่ง อีกเครื่องจะขึ้นว่าเช็คแล้วภายในไม่กี่นาที ก่อนหน้านี้ผมยืดเป็น 10 นาทีตอนไล่หาสาเหตุเครื่องค้าง ซึ่งภายหลังพบว่าไม่เกี่ยวกับความถี่ ถ้าเปิดหน้าทิ้งไว้โดยไม่แตะเลยเกิน 15 นาที ระบบจะถอยไปดึงทุก 10 นาทีเอง เพื่อไม่ให้เปลืองโควตาของ Google'],
   ['1.94.2', '14 ธ.ค. 2569', '<b>เลือกเองได้ว่าจะล้างประวัติหักคะแนนหรือเก็บไว้</b> ในกล่อง "ปิดปีการศึกษา" เพิ่มช่องติ๊ก "ล้างรายการหักคะแนน/ความดีของปีเก่า" แยกจากช่องรีเซ็ตคะแนนเป็น 100 เดิม ไม่ติ๊ก = ประวัติติดตัวเด็กไปจนจบ (ค่าตั้งต้น) ติ๊ก = ล้างออกจากหน้าใช้งาน แต่ยังอยู่ในคลังปีเก่าและไฟล์สำรอง ย้อนกลับได้ด้วยปุ่มย้อนกลับปีล่าสุด และตอนกดเก็บข้อมูลปีเก่าเข้าคลังที่ข้อมูลกลาง ระบบจะถามด้วยว่าจะเก็บรายการหักคะแนนเข้าคลังไปพร้อมกันไหม'],
   ['1.94.1', '14 ธ.ค. 2569', '<b>ประวัติหักคะแนนติดตัวเด็กไปจนจบ ไม่ถูกตัดรายปีอีกแล้ว</b> เดิมตอนขึ้นปีการศึกษาใหม่ ระบบล้างประวัติหักคะแนนและความดีทิ้งทั้งก้อน เหลือไว้แค่ยอดคะแนน และตอนซิงก์ เครื่องที่ไม่ใช่เครื่องหลักก็ตัดประวัติปีเก่าทิ้ง แถมยังปฏิเสธไม่รับกลับเข้ามา ครูประจำชั้นจึงดูย้อนไม่ได้ว่าปีก่อนเด็กโดนอะไรมาบ้าง ซึ่งขัดกับกฎโรงเรียนที่ว่าคะแนนไม่รีเซ็ตรายปี รีเซ็ตเมื่อย้ายออกหรือจบเท่านั้น ตอนนี้ขึ้นปีใหม่ล้างเฉพาะข้อมูลเช็คชื่อ ประวัติคะแนนอยู่ต่อและซิงก์ครบทุกเครื่อง และการเก็บเข้าคลังที่ข้อมูลกลางก็เก็บเฉพาะเช็คชื่อเช่นกัน'],
   ['1.94.0', '14 ธ.ค. 2569', '<b>เก็บข้อมูลปีเก่าเข้าคลังที่ข้อมูลกลางได้แล้ว</b> เครื่องของครูมีระบบตัดปีอยู่แล้ว พอขึ้นปีใหม่จะล้างข้อมูลเช็คชื่อและพฤติกรรมของปีเก่าทิ้ง และปฏิเสธไม่รับกลับเข้ามา เครื่องจึงเบาเสมอ แต่ข้อมูลกลางไม่เคยรู้เรื่องนี้ ของทุกปีจึงกองรวมในไฟล์เดียวแล้วถูกอ่านซ้ำทุกคำขอตลอดไป ปีละราว 3.4 เมกะไบต์ เพิ่มปุ่ม <b>เก็บข้อมูลปีเก่าเข้าคลัง</b> ที่หน้าข้อมูลกลาง ตั้งวันตัดปีเองได้ ย้ายของก่อนวันนั้นไปไฟล์ของปีนั้น ข้อมูลยังอยู่ครบ เปิดย้อนดูได้ แต่ไม่ถ่วงการใช้งานประจำวัน ไฟล์หลักจึงมีขนาดคงที่ตลอดไปไม่ว่าใช้กี่ปี (ต้องใช้ข้อมูลกลางรุ่น 0.6.0 ขึ้นไป และต้องทำจากเครื่องที่เป็นแอดมิน)'],
@@ -18066,7 +18075,7 @@ window.saCardBackExtraUI = function (k) {
 /* ===== โค้ดข้อมูลกลาง (ฝังมากับโปรแกรม) =====
    เหตุผล: โรงเรียนอื่นที่เอาโปรแกรมนี้ไปใช้ ต้องติดตั้งข้อมูลกลางของตัวเองได้โดยไม่ต้องขอไฟล์จากใคร
    โค้ดนี้ไม่ผูกกับโรงเรียนใด ข้อมูลไปอยู่ใน Google Drive ของบัญชีที่ติดตั้งเท่านั้น */
-window.SA_SYNC_CODE = "/*  ข้อมูลกลางระบบบริหารกิจการนักเรียน (ใช้ได้กับทุกโรงเรียน)\n *  โค้ดนี้ไม่ผูกกับโรงเรียนใดโรงเรียนหนึ่ง แต่ละโรงเรียนติดตั้งของตัวเอง\n *  ข้อมูลจะไปอยู่ใน Google Drive ของบัญชีที่ติดตั้ง ไม่ปนกับโรงเรียนอื่น\n *\n *  วิธีใช้: วางไฟล์นี้ใน Google Apps Script ของบัญชีที่โรงเรียนใช้เก็บข้อมูล\n *  เผยแพร่เป็น Web App:  Execute as = Me  /  Who has access = Anyone\n *  (ต้องเป็น Anyone เพราะโปรแกรมเปิดจากไฟล์ในเครื่อง ไม่มีการล็อกอิน Google)\n *  ความปลอดภัยอยู่ที่ deviceToken และรหัสจับคู่ ไม่ใช่ที่ลิงก์\n */\n\nvar FOLDER_NAME = 'SA_DATA';          /* โฟลเดอร์เก็บข้อมูลใน Drive (สร้างเองอัตโนมัติ) */\nvar ADMIN_PAIR_CODE = 'CHANGE-ME';    /* รหัสจับคู่เครื่อง เปลี่ยนก่อนใช้จริง และเปลี่ยนเป็นระยะ */\nvar SRV_VERSION = '0.1.0';\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    var req = JSON.parse(raw);\n    var act = req.action || '';\n\n    if (act === 'ping') {\n      return out_({ ok: true, action: 'ping', serverNow: Date.now(), version: SRV_VERSION });\n    }\n\n    if (act === 'pair') {\n      if (String(req.pairCode || '') !== ADMIN_PAIR_CODE) {\n        return out_({ ok: false, code: 'BAD_PAIR_CODE' });\n      }\n      lock.waitLock(20000);\n      var devs = readJson_('devices.json', { list: [] });\n      var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');\n      devs.list.push({\n        deviceId: String(req.deviceId || '').slice(0, 64),\n        name: String(req.deviceName || '').slice(0, 60),\n        role: String(req.role || 'teacher').slice(0, 20),\n        allowedRooms: req.allowedRooms || null,   /* null = ทุกห้อง */\n        token: token,\n        status: 'active',\n        pairedAt: Date.now()\n      });\n      writeJson_('devices.json', devs);\n      return out_({ ok: true, action: 'pair', deviceToken: token, serverNow: Date.now() });\n    }\n\n    var au = auth_(req);\n    if (!au.ok) return out_({ ok: false, code: au.code, serverNow: Date.now() });\n\n    if (act === 'whoami') {\n      return out_({ ok: true, action: 'whoami', device: { name: au.dev.name, role: au.dev.role, allowedRooms: au.dev.allowedRooms }, serverNow: Date.now() });\n    }\n\n    if (act === 'pull') {\n      var since = +req.sinceSeq || 0;\n      var st = readJson_('state.json', { seq: 0, items: {} });\n      var outItems = [], k;\n      for (k in st.items) {\n        if (st.items[k].rev > since && allowed_(au.dev, st.items[k])) outItems.push(st.items[k]);\n      }\n      return out_({ ok: true, action: 'pull', seq: st.seq, items: outItems, serverNow: Date.now() });\n    }\n\n    if (act === 'push') {\n      lock.waitLock(25000);\n      var st2 = readJson_('state.json', { seq: 0, items: {} });\n      var list = req.items || [], saved = 0, rejected = [];\n      for (var i = 0; i < list.length; i++) {\n        var it = list[i];\n        if (!it || !it.key) continue;\n        if (!allowed_(au.dev, it)) { rejected.push({ key: it.key, code: 'NOT_ALLOWED' }); continue; }\n        var cur = st2.items[it.key];\n        if (cur && +it.baseRev < cur.rev) { rejected.push({ key: it.key, code: 'STALE', serverRev: cur.rev }); continue; }\n        st2.seq++;\n        st2.items[it.key] = {\n          key: it.key, kind: it.kind || '', room: it.room || '', data: it.data,\n          deleted: !!it.deleted, rev: st2.seq, by: au.dev.name || au.dev.deviceId, at: Date.now()\n        };\n        saved++;\n      }\n      writeJson_('state.json', st2);\n      return out_({ ok: true, action: 'push', saved: saved, rejected: rejected, seq: st2.seq, serverNow: Date.now() });\n    }\n\n    return out_({ ok: false, code: 'UNKNOWN_ACTION' });\n  } catch (err) {\n    return out_({ ok: false, code: 'SERVER_ERROR', message: String((err && err.message) || err) });\n  } finally {\n    try { lock.releaseLock(); } catch (ig) {}\n  }\n}\n\n/* เปิดลิงก์ด้วยเบราว์เซอร์เฉย ๆ จะเห็นข้อความนี้ ใช้เช็กว่าเผยแพร่สำเร็จแล้ว */\nfunction doGet() {\n  return out_({ ok: true, action: 'get', message: 'SA central store is running', version: SRV_VERSION, serverNow: Date.now() });\n}\n\nfunction auth_(req) {\n  var devs = readJson_('devices.json', { list: [] });\n  for (var i = 0; i < devs.list.length; i++) {\n    var d = devs.list[i];\n    if (d.deviceId === req.deviceId && d.token === req.deviceToken) {\n      if (d.status !== 'active') return { ok: false, code: 'REVOKED' };\n      return { ok: true, dev: d };\n    }\n  }\n  return { ok: false, code: 'UNAUTHORIZED' };\n}\n\n/* กรองสิทธิ์ฝั่งเซิร์ฟเวอร์เสมอ ห้ามส่งทั้งโรงเรียนไปให้เบราว์เซอร์กรองเอง */\nfunction allowed_(dev, item) {\n  if (!dev.allowedRooms || !dev.allowedRooms.length) return true;\n  if (!item.room) return true;\n  return dev.allowedRooms.indexOf(item.room) > -1;\n}\n\nfunction folder_() {\n  var it = DriveApp.getFoldersByName(FOLDER_NAME);\n  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);\n}\nfunction readJson_(name, def) {\n  var f = folder_().getFilesByName(name);\n  if (!f.hasNext()) return def;\n  try { return JSON.parse(f.next().getBlob().getDataAsString('UTF-8')); } catch (e) { return def; }\n}\nfunction writeJson_(name, obj) {\n  var fo = folder_(), it = fo.getFilesByName(name), s = JSON.stringify(obj);\n  if (it.hasNext()) it.next().setContent(s); else fo.createFile(name, s, 'application/json');\n}\nfunction out_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n";
+window.SA_SYNC_CODE = "/*  ข้อมูลกลางระบบบริหารกิจการนักเรียน (ใช้ได้กับทุกโรงเรียน)\n *  โค้ดนี้ไม่ผูกกับโรงเรียนใดโรงเรียนหนึ่ง แต่ละโรงเรียนติดตั้งของตัวเอง\n *  ข้อมูลจะไปอยู่ใน Google Drive ของบัญชีที่ติดตั้ง ไม่ปนกับโรงเรียนอื่น\n *\n *  วิธีใช้: วางไฟล์นี้ใน Google Apps Script ของบัญชีที่โรงเรียนใช้เก็บข้อมูล\n *  เผยแพร่เป็น Web App:  Execute as = Me  /  Who has access = Anyone\n *  (ต้องเป็น Anyone เพราะโปรแกรมเปิดจากไฟล์ในเครื่อง ไม่มีการล็อกอิน Google)\n *  ความปลอดภัยอยู่ที่ deviceToken และรหัสจับคู่ ไม่ใช่ที่ลิงก์\n */\n\nvar FOLDER_NAME = 'SA_DATA';          /* โฟลเดอร์เก็บข้อมูลใน Drive (สร้างเองอัตโนมัติ) */\nvar ADMIN_PAIR_CODE = 'CHANGE-ME';    /* รหัสจับคู่เครื่อง เปลี่ยนก่อนใช้จริง และเปลี่ยนเป็นระยะ */\nvar HEAVY_BYTES_ = 20000;   /* 0.5.0 เกิน 20 KB ถือว่าเป็นของหนัก แยกไปเก็บไฟล์ต่างหาก */\nvar MAX_HEAVY_ = 8;         /* ของหนักสูงสุดต่อก้อนที่ส่งกลับ */\nvar SRV_VERSION = '0.7.0';   /* 0.7.0: คำสั่ง head ถามเลขรุ่นข้อมูลแบบเบา ๆ ให้ซิงก์ไวขึ้น · 0.6.1: เก็บคลังเฉพาะเช็คชื่อ ประวัติคะแนนไม่เก็บ · 0.6.0: เก็บข้อมูลปีเก่าเข้าคลังแยกไฟล์ · 0.5.0: แยกของหนัก (รูป) ออกเป็นไฟล์ต่างหาก · 0.4.0: ดึงข้อมูลลงทีละก้อน (แบ่งหน้า) · 0.2.0: จัดการเครื่องที่ลงทะเบียน + เวลาซิงก์ล่าสุด */\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';\n    var req = JSON.parse(raw);\n    var act = req.action || '';\n\n    /* 0.7.0 คำสั่ง head ตอบกลับแค่ \"ตอนนี้ข้อมูลอยู่รุ่นที่เท่าไหร่\" เพื่อให้เครื่องลูกถามถี่ ๆ ได้\n       โดยไม่เปลืองเวลาประมวลผลของ Google เครื่องจะดึงของจริงก็ต่อเมื่อเลขนี้ขยับเท่านั้น\n       เก็บเลขไว้ในไฟล์เล็ก seq.json ต่างหาก จะได้ไม่ต้องเปิดไฟล์ข้อมูลหลักที่ใหญ่หลายเมกะไบต์ */\n    if (act === 'head') {\n      var au0 = auth_(req);\n      if (!au0.ok) return out_({ ok: false, code: au0.code, serverNow: Date.now() });\n      var hq = readJson_('seq.json', null);\n      var hseq = (hq && typeof hq.seq === 'number') ? hq.seq : (readJson_('state.json', { seq: 0 }).seq || 0);\n      return out_({ ok: true, action: 'head', seq: hseq, serverNow: Date.now(), version: SRV_VERSION });\n    }\n\n    if (act === 'ping') {\n      return out_({ ok: true, action: 'ping', serverNow: Date.now(), version: SRV_VERSION });\n    }\n\n    if (act === 'pair') {\n      if (String(req.pairCode || '') !== ADMIN_PAIR_CODE) {\n        return out_({ ok: false, code: 'BAD_PAIR_CODE' });\n      }\n      lock.waitLock(20000);\n      var devs = readJson_('devices.json', { list: [] });\n      var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');\n      var did = String(req.deviceId || '').slice(0, 64);\n      devs.list = devs.list.filter(function (d) { return d.deviceId !== did; });\n      var firstDev = !devs.list.some(function (d) { return d.role === 'admin' && d.status === 'active'; });   /* 0.3.1 ถ้ายังไม่มีแอดมินที่ใช้งานอยู่ เครื่องที่จับคู่ถัดไปเป็นแอดมิน (กู้กรณีแอดมินหลุด) */   /* 0.3.0 จับคู่ซ้ำด้วยรหัสเครื่องเดิม = แทนที่แถวเก่า ไม่เพิ่มแถวใหม่ */\n      devs.list.push({\n        deviceId: did,\n        name: String(req.deviceName || '').slice(0, 60),\n        role: firstDev ? 'admin' : (String(req.role || 'teacher') === 'admin' ? 'teacher' : String(req.role || 'teacher').slice(0, 20)),   /* 0.3.0 เครื่องแรกเป็นแอดมิน เครื่องถัดไปเป็นครู (แอดมินเลื่อนสิทธิ์ให้ในหน้าเครื่องที่เชื่อมอยู่) */\n        allowedRooms: req.allowedRooms || null,   /* null = ทุกห้อง */\n        token: token,\n        status: 'active',\n        pairedAt: Date.now()\n      });\n      writeJson_('devices.json', devs);\n      return out_({ ok: true, action: 'pair', deviceToken: token, serverNow: Date.now() });\n    }\n\n    var au = auth_(req);\n    if (!au.ok) return out_({ ok: false, code: au.code, serverNow: Date.now() });\n\n    /* ---- 0.2.0 จัดการเครื่อง: เฉพาะเครื่องที่ role = admin ---- */\n    if (act === 'devices' || act === 'deviceUpdate' || act === 'deviceRevoke' || act === 'deviceDelete') {\n      /* 0.3.2 ผู้ดูแลระบบในแอปจัดการเครื่องได้จากเครื่องไหนก็ได้ โดยยืนยันด้วยรหัสจับคู่ (ไม่ต้องพึ่งสิทธิ์แอดมินของตัวเครื่อง) */\n      if (au.dev.role !== 'admin' && String(req.pairCode || '') !== ADMIN_PAIR_CODE) return out_({ ok: false, code: String(req.pairCode || '') ? 'BAD_PAIR_CODE' : 'NEED_CODE', serverNow: Date.now() });\n      lock.waitLock(20000);\n      var dv = readJson_('devices.json', { list: [] }), di, tg = null;\n      if (act !== 'devices') {\n        for (di = 0; di < dv.list.length; di++) if (dv.list[di].deviceId === req.targetId) tg = { i: di, d: dv.list[di] };\n        if (!tg) return out_({ ok: false, code: 'NOT_FOUND' });\n        if (tg.d.deviceId === au.dev.deviceId && act !== 'deviceUpdate') return out_({ ok: false, code: 'SELF' });   /* กันระงับ/ลบเครื่องตัวเอง */\n        if (act === 'deviceUpdate') {\n          if (req.name != null) tg.d.name = String(req.name).slice(0, 60);\n          if (req.allowedRooms !== undefined) tg.d.allowedRooms = req.allowedRooms;\n          if (req.role === 'admin' || req.role === 'teacher') {\n            var nAdm = dv.list.filter(function (d) { return d.role === 'admin' && d.status === 'active'; }).length;\n            if (!(tg.d.role === 'admin' && req.role !== 'admin' && nAdm < 2)) tg.d.role = req.role;   /* กันลดสิทธิ์แอดมินคนสุดท้าย */\n          }\n          if (req.status === 'active' || req.status === 'revoked') { if (tg.d.deviceId !== au.dev.deviceId) tg.d.status = req.status; }\n        } else if (act === 'deviceRevoke') { tg.d.status = 'revoked'; }\n        else { dv.list.splice(tg.i, 1); }\n        writeJson_('devices.json', dv);\n      }\n      return out_({ ok: true, action: act, me: au.dev.deviceId, serverNow: Date.now(), list: dv.list.map(function (d) {\n        return { deviceId: d.deviceId, name: d.name, role: d.role, allowedRooms: d.allowedRooms, status: d.status, pairedAt: d.pairedAt, lastSeen: d.lastSeen || 0 };\n      }) });\n    }\n\n    /* ---- 0.6.0 เก็บข้อมูลปีเก่าเข้าคลัง ----\n       ฝั่งโปรแกรมมีระบบตัดปีอยู่แล้ว เครื่องของครูจะล้างข้อมูลปีเก่าทิ้งและปฏิเสธไม่รับกลับ\n       แต่ข้อมูลกลางไม่เคยรู้เรื่องนี้ ของทุกปีจึงกองรวมในไฟล์เดียวแล้วถูกอ่านซ้ำทุกคำขอตลอดไป\n       คำสั่งนี้ย้ายของก่อนวันตัดปีไปไว้ไฟล์ของปีนั้น ข้อมูลยังอยู่ครบ เปิดย้อนดูได้ แต่ไม่ถ่วงการใช้งานประจำวัน */\n    if (act === 'archive') {\n      if (au.dev.role !== 'admin' && String(req.pairCode || '') !== ADMIN_PAIR_CODE) {\n        return out_({ ok: false, code: String(req.pairCode || '') ? 'BAD_PAIR_CODE' : 'NEED_CODE', serverNow: Date.now() });\n      }\n      var before = String(req.before || '');\n      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(before)) return out_({ ok: false, code: 'BAD_DATE', serverNow: Date.now() });\n      var label = String(req.label || before.slice(0, 4)).replace(/[^0-9A-Za-z_-]/g, '').slice(0, 20) || 'old';\n      lock.waitLock(25000);\n      var sA = readJson_('state.json', { seq: 0, items: {} });\n      var arcName = 'archive-' + label + '.json';\n      var arc = readJson_(arcName, { items: {} });\n      var moved = 0, kA, dt;\n      for (kA in sA.items) {\n        dt = '';\n        /* 0.6.1 เก็บเฉพาะข้อมูลเช็คชื่อ — ประวัติหักคะแนนต้องติดตัวเด็กไปจนจบ ไม่เก็บเข้าคลังตามปี\n           เว้นแต่สั่งมาชัดเจนว่า withBeh (เช่น ตอนเด็กจบแล้วต้องการเก็บกวาดจริง ๆ) */\n        if (kA.indexOf('att:') === 0) dt = String(kA.split(':')[1] || '');\n        else if (req.withBeh && kA.indexOf('beh:') === 0) dt = String((sA.items[kA].data && sA.items[kA].data.date) || '');\n        else continue;\n        if (dt && dt < before) { arc.items[kA] = sA.items[kA]; delete sA.items[kA]; moved++; }\n      }\n      if (moved) { writeJson_(arcName, arc); writeJson_('state.json', sA); writeJson_('seq.json', { seq: sA.seq || 0 }); }\n      return out_({ ok: true, action: 'archive', moved: moved, label: label, file: arcName, left: Object.keys(sA.items).length, serverNow: Date.now() });\n    }\n\n    if (act === 'whoami') {\n      return out_({ ok: true, action: 'whoami', device: { name: au.dev.name, role: au.dev.role, allowedRooms: au.dev.allowedRooms }, serverNow: Date.now() });\n    }\n\n    if (act === 'pull') {\n      /* 0.4.0 ส่งทีละก้อน (เดิมส่งทั้งหมดในคำขอเดียว เครื่องที่หายไปหลายวันจึงดึงไม่เคยจบ)\n         - ไม่ส่ง limit มา (โปรแกรมรุ่นเก่า) = ทำงานเหมือนเดิมทุกประการ\n         - ส่ง limit มา = ตัดเป็นก้อน เรียงตาม rev แล้วคืน seq เป็น rev ของรายการสุดท้ายที่ส่งจริง\n           เครื่องจะเอาค่านั้นมาขอก้อนถัดไป ไม่มีรายการตกหล่นและไม่ซ้ำ\n         - จำกัดด้วยขนาดไบต์ด้วย เพราะรูปนักเรียนใบเดียวใหญ่กว่าข้อความเป็นร้อยเท่า\n           นับจำนวนรายการอย่างเดียวไม่พอ ก้อนที่มีรูปเยอะ ๆ จะใหญ่เกินจนส่งไม่ไหว */\n      var since = +req.sinceSeq || 0;\n      var wantPage = !!req.limit;\n      var lim = Math.max(1, Math.min(+req.limit || 250, 2000));\n      var MAXB = 4000000;   /* ~4 MB ต่อก้อน */\n      var st = readJson_('state.json', { seq: 0, items: {} });\n      var pool = [], k;\n      for (k in st.items) {\n        if (st.items[k].rev > since && allowed_(au.dev, st.items[k])) pool.push(st.items[k]);\n      }\n      pool.sort(function (a, b) { return a.rev - b.rev; });\n      if (!wantPage) {\n        return out_({ ok: true, action: 'pull', seq: st.seq, items: pool, more: false, left: 0, serverNow: Date.now() });\n      }\n      /* 0.5.0 จำกัดจำนวน \"ของหนัก\" ต่อก้อนด้วย เพราะแต่ละชิ้นต้องเปิดไฟล์เพิ่มอีกหนึ่งไฟล์\n         ถ้าปล่อยให้ก้อนหนึ่งมีรูป 250 ใบ จะต้องเปิดไฟล์ 250 ครั้งในคำขอเดียว ช้าจนหมดเวลา */\n      var page = [], bytes = 0, heavy = 0, i;\n      for (i = 0; i < pool.length; i++) {\n        var itm = pool[i], isBig = !!itm.big;\n        var sz = isBig ? (+itm.size || 60000) : 0;\n        if (!isBig) { try { sz = JSON.stringify(itm).length; } catch (e) { sz = 1000; } }\n        if (page.length >= lim) break;\n        if (isBig && heavy >= MAX_HEAVY_) break;\n        if (page.length > 0 && bytes + sz > MAXB) break;   /* อย่างน้อยต้องได้ 1 รายการเสมอ ไม่งั้นค้างวนไม่จบ */\n        page.push(itm); bytes += sz; if (isBig) heavy++;\n      }\n      /* เติมเนื้อกลับเข้าไปเฉพาะชิ้นที่อยู่ในก้อนนี้ */\n      page = page.map(function (x) {\n        if (!x.big) return x;\n        var full = {};\n        for (var kk in x) full[kk] = x[kk];\n        full.data = readBlob_(x.key);\n        delete full.big; delete full.size;\n        return full;\n      });\n      var more = page.length < pool.length;\n      var cursor = more ? page[page.length - 1].rev : st.seq;\n      return out_({\n        ok: true, action: 'pull', seq: cursor, items: page,\n        more: more, left: pool.length - page.length, serverNow: Date.now()\n      });\n    }\n\n    if (act === 'push') {\n      lock.waitLock(25000);\n      var st2 = readJson_('state.json', { seq: 0, items: {} });\n      var list = req.items || [], saved = 0, rejected = [];\n      for (var i = 0; i < list.length; i++) {\n        var it = list[i];\n        if (!it || !it.key) continue;\n        if (!allowed_(au.dev, it)) { rejected.push({ key: it.key, code: 'NOT_ALLOWED' }); continue; }\n        var cur = st2.items[it.key];\n        if (cur && +it.baseRev < cur.rev) { rejected.push({ key: it.key, code: 'STALE', serverRev: cur.rev }); continue; }\n        st2.seq++;\n        /* 0.5.0 ของหนัก (รูปนักเรียน รูปเอกสาร) แยกไปเก็บเป็นไฟล์ของใครของมัน\n           state.json เก็บไว้แค่ป้ายบอกว่าของอยู่ไฟล์ไหน ไฟล์หลักจึงเล็กเท่าเดิมตลอดไป\n           เดิมทุกอย่างกองรวมในไฟล์เดียว พอมีรูปครบทั้งโรงเรียนไฟล์จะโตเป็นสิบเมกะไบต์\n           แล้วทุกคำขอ แม้แต่ส่งเช็คชื่อห้องเดียว ก็ต้องอ่านทั้งสิบเมกะไบต์นั้นใหม่ทุกครั้ง */\n        var body = it.data, sz = 0;\n        try { sz = JSON.stringify(body === undefined ? null : body).length; } catch (e) { sz = 0; }\n        var rec = {\n          key: it.key, kind: it.kind || '', room: it.room || '',\n          deleted: !!it.deleted, rev: st2.seq, by: au.dev.name || au.dev.deviceId, at: Date.now()\n        };\n        if (!it.deleted && sz > HEAVY_BYTES_) {\n          writeBlob_(it.key, body);\n          rec.big = 1; rec.size = sz;\n        } else {\n          rec.data = body;\n          if (st2.items[it.key] && st2.items[it.key].big) deleteBlob_(it.key);   /* เคยหนัก ตอนนี้เบาหรือถูกลบ เก็บกวาดไฟล์เก่าทิ้ง */\n        }\n        st2.items[it.key] = rec;\n        saved++;\n      }\n      writeJson_('state.json', st2);\n      writeJson_('seq.json', { seq: st2.seq || 0 });   /* 0.7.0 ให้คำสั่ง head อ่านเลขนี้ได้เร็ว ๆ */\n      return out_({ ok: true, action: 'push', saved: saved, rejected: rejected, seq: st2.seq, serverNow: Date.now() });\n    }\n\n    return out_({ ok: false, code: 'UNKNOWN_ACTION' });\n  } catch (err) {\n    return out_({ ok: false, code: 'SERVER_ERROR', message: String((err && err.message) || err) });\n  } finally {\n    try { lock.releaseLock(); } catch (ig) {}\n  }\n}\n\n/* เปิดลิงก์ด้วยเบราว์เซอร์เฉย ๆ จะเห็นข้อความนี้ ใช้เช็กว่าเผยแพร่สำเร็จแล้ว */\nfunction doGet() {\n  return out_({ ok: true, action: 'get', message: 'SA central store is running', version: SRV_VERSION, serverNow: Date.now() });\n}\n\nfunction auth_(req) {\n  var devs = readJson_('devices.json', { list: [] });\n  for (var i = 0; i < devs.list.length; i++) {\n    var d = devs.list[i];\n    if (d.deviceId === req.deviceId && d.token === req.deviceToken) {\n      if (d.status !== 'active') return { ok: false, code: 'REVOKED' };\n      if (Date.now() - (d.lastSeen || 0) > 300000) {   /* บันทึกเวลาใช้งานล่าสุด ไม่เกินทุก 5 นาที */\n        try { var lk = LockService.getScriptLock(); lk.waitLock(5000); var dd = readJson_('devices.json', { list: [] });\n          for (var j = 0; j < dd.list.length; j++) if (dd.list[j].deviceId === d.deviceId) dd.list[j].lastSeen = Date.now();\n          writeJson_('devices.json', dd); lk.releaseLock(); } catch (x) {}\n      }\n      return { ok: true, dev: d };\n    }\n  }\n  return { ok: false, code: 'UNAUTHORIZED' };\n}\n\n/* กรองสิทธิ์ฝั่งเซิร์ฟเวอร์เสมอ ห้ามส่งทั้งโรงเรียนไปให้เบราว์เซอร์กรองเอง */\nfunction allowed_(dev, item) {\n  if (!dev.allowedRooms || !dev.allowedRooms.length) return true;\n  if (!item.room) return true;\n  return dev.allowedRooms.indexOf(item.room) > -1;\n}\n\n/* ---------- 0.5.0 ที่เก็บของหนัก (หนึ่งรายการหนึ่งไฟล์) ---------- */\nfunction blobName_(key) {\n  return 'b_' + Utilities.base64EncodeWebSafe(String(key)).replace(/=+$/, '') + '.json';\n}\nfunction writeBlob_(key, data) {\n  try { writeJson_(blobName_(key), { d: data }); } catch (e) {}\n}\nfunction readBlob_(key) {\n  try { var o = readJson_(blobName_(key), null); return o ? o.d : null; } catch (e) { return null; }\n}\nfunction deleteBlob_(key) {\n  try {\n    var it = folder_().getFilesByName(blobName_(key));\n    while (it.hasNext()) it.next().setTrashed(true);\n  } catch (e) {}\n}\n\nvar FOLDER_CACHE_ = null;   /* 0.5.0 เดิมทุกครั้งที่อ่านหรือเขียนไฟล์ต้องไปค้นหาโฟลเดอร์ใหม่ ตอนนี้จำไว้ใช้ซ้ำในคำขอเดียวกัน */\nfunction folder_() {\n  if (FOLDER_CACHE_) return FOLDER_CACHE_;\n  var it = DriveApp.getFoldersByName(FOLDER_NAME);\n  FOLDER_CACHE_ = it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);\n  return FOLDER_CACHE_;\n}\nfunction readJson_(name, def) {\n  var f = folder_().getFilesByName(name);\n  if (!f.hasNext()) return def;\n  try { return JSON.parse(f.next().getBlob().getDataAsString('UTF-8')); } catch (e) { return def; }\n}\nfunction writeJson_(name, obj) {\n  var fo = folder_(), it = fo.getFilesByName(name), s = JSON.stringify(obj);\n  if (it.hasNext()) it.next().setContent(s); else fo.createFile(name, s, 'application/json');\n}\nfunction out_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}";
 window.saSyncCodeShow = function () {
   var c = window.SA_SYNC_CODE || '';
   var d = document.createElement('div');
@@ -18536,6 +18545,14 @@ window.saSyncPairGo = function () {
     });
     var sendN = items.length;
     for (k in s.hash) if (k.indexOf('beh:') === 0 && !snap[k] && !/^beh:[^:]*:[^:]*:\d+$/.test(k) && items.length < 300) items.push({ key: k, kind: 'behavior', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });
+    /* 1.96.0 เดิมลบนักเรียนในเครื่องแล้ว "ไม่เคยบอกข้อมูลกลาง" เลย ข้อมูลกลางจึงยังเก็บคนนั้นไว้
+       พอซิงก์รอบถัดไปก็ดึงกลับลงมาใหม่ ลบกี่รอบก็กลับมา (เด็กตัวอย่างที่ลบแล้วโผล่ทุกครั้ง)
+       ฝั่งรับรองรับป้ายลบนักเรียนไว้อยู่แล้ว ขาดแค่ฝั่งส่งที่ไม่เคยส่งออกไป
+       กันพลาด: ถ้าในเครื่องไม่เหลือนักเรียนเลย จะไม่ส่งป้ายลบ เพราะนั่นแปลว่าข้อมูลในเครื่องถูกล้าง
+       ไม่ใช่ครูตั้งใจลบเด็ก ถ้าส่งไปจะกลายเป็นลบนักเรียนทั้งโรงเรียนให้ทุกเครื่อง */
+    if ((appData.students || []).length) {
+      for (k in s.hash) if (k.indexOf('stu:') === 0 && !snap[k] && items.length < 300) items.push({ key: k, kind: 'student', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });
+    }
     for (k in s.hash) if (k.indexOf('act:') === 0 && !snap[k] && items.length < 300) items.push({ key: k, kind: 'conductact', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });
     for (k in s.hash) if (k.indexOf('usr:') === 0 && k !== USR_KEY && !snap[k] && items.length < 300) items.push({ key: k, kind: 'user', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });   /* 1.89.1 ลบบัญชีผู้ใช้ให้ไปถึงเครื่องอื่นด้วย */   /* 1.76.0 รายการที่ลบแล้ว ส่งป้ายลบให้เครื่องอื่น */
     if (!items.length) return done && done(null, { sent: 0, pending: 0, left: 0 });
@@ -18758,11 +18775,81 @@ window.saSyncPairGo = function () {
     var _s = saveData;
     saveData = function () { var r = _s.apply(this, arguments); try { memoDrop(); if (!busy && Date.now() - syncEndAt > 2500) saSyncTouch(); } catch (e) {} return r; };   /* 1.89.1 ล้างแคชทุกครั้งที่บันทึก ไม่งั้นข้อมูลที่แก้ภายใน 2.5 วินาทีหลังซิงก์จะไม่ถูกส่งขึ้นรอบถัดไป */
   })();
-  /* 1.92.2 โรงเรียนนี้มี 18 เครื่องจับคู่ไว้ ถ้าทุกเครื่องยิงเข้าข้อมูลกลางทุก 3 นาทีพร้อม ๆ กัน
-     Google Apps Script จะจัดคิวให้ทีละคำขอ เครื่องท้ายแถวจึงรอจนหมดเวลาแล้วค้างที่ "กำลังซิงก์..."
-     แก้ 3 ทาง: ยืดรอบเป็น 10 นาที · สุ่มเวลาเหลื่อมกันไม่ให้ยิงพร้อมกัน · ไม่ยิงตอนที่หน้าต่างถูกซ่อนอยู่ */
+  /* 1.94.3 เมื่อก่อนดึงทุก 3 นาที ครูเช็คชื่อที่เครื่องหนึ่ง อีกเครื่องขึ้นว่าเช็คแล้วในเวลาไม่นาน
+     ผมเคยยืดเป็น 10 นาทีตอนไล่หาสาเหตุเครื่องค้าง เพราะคิดว่า 18 เครื่องยิงถี่เกินไปจะชนกันที่ Google
+     แต่ครูยืนยันแล้วว่าเครื่องอื่นปกติหมด และต้นเหตุจริงอยู่ที่ข้อมูลในเครื่องนั้น ไม่ใช่ความถี่
+     จึงกลับมาเป็น 3 นาทีตอนนั่งใช้งานจริง ส่วนตอนเปิดหน้าทิ้งไว้ไม่แตะเลยเกิน 15 นาที
+     ค่อยถอยไปเป็น 10 นาที เพื่อไม่ให้กินโควตา Google ฟรี ๆ ทั้งวัน
+     ยังคงสุ่มเวลาเหลื่อมกัน และไม่ยิงตอนหน้าต่างถูกซ่อนอยู่เหมือนเดิม */
+  var ACT_MS = 180000, IDLE_AFTER = 900000, lastAct = Date.now();
+  try {
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true, capture: true });
+    });
+  } catch (e) {}
+  /* 1.95.0 ถามแบบ 2 ชั้น เพื่อให้ไวเท่าที่ Google ยอมให้ไว
+     ชั้นที่ 1 ถามข้อมูลกลางสั้น ๆ ทุกครึ่งนาทีว่า "ตอนนี้ข้อมูลอยู่รุ่นที่เท่าไหร่" คำตอบเป็นตัวเลขตัวเดียว
+     ถ้าเท่าเดิมแปลว่าไม่มีใครแก้อะไร จบรอบนั้นทันที ไม่ดึงข้อมูลสักรายการ แทบไม่กินโควตา
+     ชั้นที่ 2 ดึงของจริงลงมา ทำก็ต่อเมื่อตัวเลขขยับเท่านั้น
+     ผลคือเช็คชื่อที่เครื่องหนึ่ง อีกเครื่องที่เปิดค้างไว้จะขึ้นให้เห็นภายในไม่เกินราวครึ่งนาที
+     ถ้าข้อมูลกลางยังเป็นรุ่นเก่าที่ไม่รู้จักคำสั่งนี้ ระบบจะปิดชั้นที่ 1 ไปเอง แล้วใช้รอบปกติเหมือนเดิม */
+  var headOK = 1, headBusy = 0, headBack = 1, headGone = 0;
+  function headCheck() {
+    try {
+      if (!headOK || headBusy || busy) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (!ready() || !S().auto) return;
+      headBusy = 1;
+      saSyncCall({ action: 'head', __tmo: 20000 }, function (err, r) {
+        headBusy = 0;
+        /* 1.95.2 ถ้าข้อมูลกลางรับไม่ไหวชั่วคราว เช่น โรงเรียนขยายเป็น 30 กว่าเครื่องแล้วยิงพร้อมกันเกิน
+           Google จะตอบว่ามีงานรันพร้อมกันมากเกินไป ให้ถอยไปถามห่างขึ้นเองเป็นเท่าตัว สูงสุด 8 เท่า
+           พอข้อมูลกลางว่างแล้วก็กลับมาถี่เหมือนเดิมทันที ครูจะไม่เห็นข้อความผิดพลาดเลย */
+        if (err) { headBack = Math.min(headBack * 2, 8); return; }
+        if (!r || !r.ok) {
+          var c0 = r && r.code;
+          if (c0 === 'UNKNOWN_ACTION') { headOK = 0; return; }
+          if (c0 === 'REVOKED' || c0 === 'UNAUTHORIZED') {
+            /* เครื่องนี้ถูกลบออกจากทะเบียนที่ข้อมูลกลางแล้ว หยุดถามและบอกครูให้ชัด ไม่ต้องเดาเอง */
+            headGone = 1; headOK = 0;
+            try { window.SA_SYNC_GONE = 1; if (typeof saNetPaint === 'function') saNetPaint(); } catch (e2) {}
+            try {
+              if (typeof saSyncMsg === 'function') saSyncMsg('✕ เครื่องนี้ถูกลบออกจากทะเบียนที่ข้อมูลกลางแล้ว จึงหยุดซิงก์ · งานในเครื่องยังอยู่ครบ ใช้งานต่อได้ตามปกติ · ถ้าต้องการใช้ร่วมกับเครื่องอื่นอีก ให้ขอรหัสจับคู่จากผู้ดูแลระบบแล้วกด "จับคู่เครื่องนี้" ใหม่', 'text-rose-700 font-bold');
+            } catch (e) {}
+            return;
+          }
+          headBack = Math.min(headBack * 2, 8); return;
+        }
+        headBack = 1;
+        if (window.SA_SYNC_GONE) { try { window.SA_SYNC_GONE = 0; if (typeof saNetPaint === 'function') saNetPaint(); } catch (e3) {} }
+        var mine = 0; try { mine = +st().seq || 0; } catch (e) {}
+        if ((+r.seq || 0) > mine) saSyncNow(1);
+      });
+    } catch (e) { headBusy = 0; }
+  }
+  /* บัญชี Google ฟรีมีเพดานเวลาประมวลผลราววันละ 90 นาที ถ้า 18 เครื่องถามทุกครึ่งนาทีตลอดวันจะเกิน
+     แล้วข้อมูลกลางจะหยุดทำงานทั้งโรงเรียนจนถึงเที่ยงคืน ซึ่งแย่กว่าช้าไปหน่อยมาก
+     จึงถามถี่ครึ่งนาทีเฉพาะ 3 นาทีแรกหลังเพิ่งแตะหน้าจอ ซึ่งเป็นช่วงที่ครูกำลังทำงานจริงและอยากเห็นผลไว
+     ถ้าเริ่มนิ่งก็ลดเป็นทุก 2 นาที และถ้านิ่งเกิน 15 นาทีก็หยุดถาม ปล่อยให้รอบปกติทำงานแทน */
+  (function headLoop() {
+    var q = Date.now() - lastAct;
+    var wait = ((q <= 180000) ? 30000 : (q <= IDLE_AFTER ? 120000 : 60000)) * headBack;
+    setTimeout(function () {
+      try { if ((Date.now() - lastAct) <= IDLE_AFTER) headCheck(); } catch (e) {}
+      headLoop();
+    }, wait);
+  })();
+  try {
+    /* กลับมาเปิดหน้านี้อีกครั้ง หรือสลับแท็บกลับมา ให้เช็คทันทีไม่ต้องรอรอบ */
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { lastAct = Date.now(); setTimeout(headCheck, 400); }
+    });
+    window.addEventListener('focus', function () { lastAct = Date.now(); setTimeout(headCheck, 400); });
+  } catch (e) {}
+
   (function autoPull() {
-    var wait = PULL_MS + Math.floor(Math.random() * 120000);
+    var idle = (Date.now() - lastAct) > IDLE_AFTER;
+    var wait = (idle ? PULL_MS : ACT_MS) + Math.floor(Math.random() * (idle ? 120000 : 30000));
     setTimeout(function () {
       try {
         var hidden = (typeof document !== 'undefined' && document.hidden);
@@ -21283,12 +21370,21 @@ window.saSyncRefetch = function () {
     if (!el) { el = document.createElement('div'); el.id = 'sa-net'; el.style.cssText = 'margin-top:3px;display:inline-flex;align-items:center;gap:5px;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:800;line-height:18px'; lb.parentNode.appendChild(el); }
     var on = navigator.onLine !== false, c = cfg(), paired = !!(c.url && c.token), col, bg, txt;
     if (!on) { col = '#fff'; bg = '#dc2626'; txt = 'ออฟไลน์'; }
+    /* 1.95.3 เครื่องที่เคยจับคู่แล้วถูกลบออกจากทะเบียน เดิมป้ายยังขึ้นเขียวว่าออนไลน์พร้อมเวลาซิงก์เดิมค้างไว้
+       ซึ่งหลอกตา ครูเห็นเขียวก็นึกว่าปกติ ทั้งที่งานไม่ได้ส่งขึ้นข้อมูลกลางเลย
+       เครื่องเดี่ยวที่ไม่เคยจับคู่จะไม่เข้าเงื่อนไขนี้ เพราะไม่มีลิงก์และรหัสเครื่อง ยังขึ้นฟ้าอ่อนว่าใช้ในเครื่องนี้ตามเดิม */
+    else if (paired && window.SA_SYNC_GONE) { col = '#fff'; bg = '#b91c1c'; txt = 'ถูกลบออกจากทะเบียน'; }
     else if (!paired) { col = '#e0f2fe'; bg = 'rgba(255,255,255,.15)'; txt = 'ออนไลน์ · ใช้ในเครื่องนี้'; }
     else if (ERR) { col = '#422006'; bg = '#fbbf24'; txt = 'ออนไลน์ · ซิงก์ไม่สำเร็จ'; }
     else if (c.lastSync && typeof saSyncClockOff === 'function' && saSyncClockOff(c.lastSync)) { col = '#422006'; bg = '#fbbf24'; txt = 'ออนไลน์ · เวลาเครื่องเพี้ยน'; }
     else { col = '#064e3b'; bg = '#6ee7b7'; txt = 'ออนไลน์' + (c.lastSync ? ' · ซิงก์ ' + (typeof saSyncWhen === 'function' ? saSyncWhen(c.lastSync) : hm(c.lastSync)) : ' · ยังไม่ซิงก์'); }
     el.style.color = col; el.style.background = bg;
-    el.innerHTML = '<span style="width:8px;height:8px;border-radius:99px;background:' + (!on ? '#fecaca' : ERR && paired ? '#92400e' : paired ? '#059669' : '#7dd3fc') + '"></span>' + txt;
+    el.innerHTML = '<span style="width:8px;height:8px;border-radius:99px;background:' + ((!on || window.SA_SYNC_GONE) ? '#fecaca' : ERR && paired ? '#92400e' : paired ? '#059669' : '#7dd3fc') + '"></span>' + txt;
+    /* กดที่ป้ายแดงแล้วพาไปหน้าข้อมูลกลางเพื่อจับคู่ใหม่ได้เลย ไม่ต้องไล่หาเอง */
+    if (paired && window.SA_SYNC_GONE) {
+      el.style.cursor = 'pointer'; el.title = 'แตะเพื่อไปหน้าข้อมูลกลาง แล้วจับคู่เครื่องนี้ใหม่';
+      el.onclick = function () { try { switchView('settings'); setTimeout(function () { var c0 = document.getElementById('sa-sync-card'); if (c0 && c0.scrollIntoView) c0.scrollIntoView({ block: 'center' }); }, 350); } catch (e) {} };
+    } else { el.style.cursor = ''; el.title = ''; el.onclick = null; }
     var st = document.getElementById('sa-offbar'), hd = document.querySelector('header');
     if (!on && !st && hd) { st = document.createElement('div'); st.id = 'sa-offbar'; st.className = 'no-print'; st.style.cssText = 'background:#dc2626;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:4px 10px'; st.textContent = 'ออฟไลน์ — ใช้งานได้ตามปกติ ข้อมูลจะซิงก์เมื่อมีอินเทอร์เน็ต'; (window.innerWidth > 900 ? document.body : hd).appendChild(st); if (!document.getElementById('sa-offbar-css')) { var cs = document.createElement('style'); cs.id = 'sa-offbar-css'; cs.textContent = '@media (min-width:901px){#sa-offbar{position:fixed;top:0;left:0;right:0;z-index:100002;padding:3px 10px!important;display:block}}'; document.head.appendChild(cs); } }
     if (on && st) st.remove();
@@ -22042,17 +22138,28 @@ document.addEventListener('click', function (e) {
         + '<div class="flex-1 min-w-[200px]"><div class="font-bold text-amber-900 text-sm">⚠ ' + head + '</div>'
         + '<div class="text-xs text-amber-800 mt-0.5">' + sub + '</div></div>'
         + '<button type="button" id="sa-sync-warn-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-sm font-bold">ซิงก์เดี๋ยวนี้</button></div>'
+        + '<div id="sa-sync-warn-bar" style="display:none;height:6px;border-radius:99px;background:#fde68a;overflow:hidden;margin-top:8px"><div style="height:100%;width:38%;border-radius:99px;background:#d97706;animation:saRun 1.1s linear infinite"></div></div>'
         + '<div id="sa-sync-warn-out" class="text-xs text-amber-900 mt-1.5"></div>' + rescue;
+      if (!document.getElementById('sa-run-css')) {
+        /* 1.96.2 แถบวิ่งให้เห็นว่าข้อมูลกำลังเดินอยู่จริง ไม่ใช่ค้าง */
+        var rc = document.createElement('style'); rc.id = 'sa-run-css';
+        rc.textContent = '@keyframes saRun{0%{margin-left:-40%}100%{margin-left:100%}}';
+        document.head.appendChild(rc);
+      }
       var b = document.getElementById('sa-sync-warn-btn');
       if (b) b.onclick = function () {
         var out = document.getElementById('sa-sync-warn-out'); b.disabled = true; b.textContent = 'กำลังซิงก์…'; busyUI = 1;
+        var pb = document.getElementById('sa-sync-warn-bar'); if (pb) pb.style.display = '';
         var t0 = Date.now(), tk = setInterval(function () {
           if (out) out.textContent = 'กำลังซิงก์กับข้อมูลกลาง… ' + Math.round((Date.now() - t0) / 1000) + ' วินาที (เครื่องที่ตามหลังหลายวันอาจใช้เวลาหลายนาที อย่าเพิ่งปิด)';
         }, 1000);
         try {
           saSyncNow(0, function (err) {
             clearInterval(tk); b.disabled = false; b.textContent = 'ซิงก์เดี๋ยวนี้'; busyUI = 0;
+            var pb2 = document.getElementById('sa-sync-warn-bar'); if (pb2) pb2.style.display = 'none';
             if (out) out.textContent = err ? ('✕ ยังไม่สำเร็จ: ' + (err.message || '')) + ' — แจ้งครูผู้ดูแลระบบด้วย' : '✓ ซิงก์เรียบร้อยแล้ว';
+            /* ดึงเสร็จแล้วให้ตัวเลขหน้าแรกอัปเดตตามทันที ไม่ต้องกดรีเฟรชเอง แล้วแถบเตือนก็หายไปเอง */
+            if (!err) { try { if (typeof renderMainDashboard === 'function') renderMainDashboard(); } catch (e9) {} }
             setTimeout(paint, 1500);
           });
         } catch (e) { clearInterval(tk); b.disabled = false; b.textContent = 'ซิงก์เดี๋ยวนี้'; busyUI = 0; }
@@ -22082,6 +22189,68 @@ document.addEventListener('click', function (e) {
     } catch (e) {}
     if (typeof _msg === 'function') return _msg.apply(this, arguments);
   };
+})();
+
+
+/* ===== 1.96.1 แตะป้ายสถานะเพื่อซิงก์ได้ทุกสิทธิ์ พร้อมบอกว่าทำถึงขั้นไหนแล้ว =====
+   เดิมปุ่มซิงก์ตัวจริงอยู่ในหน้าเกณฑ์และระบบ ซึ่งครูประจำชั้นเข้าไม่ได้
+   ส่วนปุ่มที่ครูประจำชั้นเห็นจะโผล่เฉพาะตอนเครื่องมีปัญหาแล้วเท่านั้น เวลาปกติจึงไม่มีปุ่มให้กดเลย
+   และเดิมกดแล้วขึ้นแค่ว่าซิงก์เรียบร้อย ไม่บอกว่ากำลังส่งขึ้นหรือกำลังดึงลง คนจึงกดย้ำ ๆ เพราะนึกว่าไม่ติด
+   ตอนนี้แตะที่ป้ายมุมบนได้เลยทุกหน้าทุกสิทธิ์ และมีบรรทัดบอกขั้นตอนใต้ป้ายจนจบงาน */
+(function () {
+  var running = 0, hooked = 0, hideT = 0;
+  function badge() { return document.getElementById('sa-net'); }
+  function bar(make) {
+    var b = document.getElementById('sa-syncbar'), n = badge();
+    if (!b && make && n && n.parentNode) {
+      b = document.createElement('div'); b.id = 'sa-syncbar'; b.className = 'no-print';
+      b.style.cssText = 'margin-top:4px;font-size:11px;font-weight:700;line-height:15px;color:#e0f2fe;max-width:210px';
+      n.parentNode.insertBefore(b, n.nextSibling);
+    }
+    return b;
+  }
+  function say(t, keep) {
+    var b = bar(1); if (!b) return;
+    b.textContent = String(t || '').replace(/<[^>]*>/g, '');
+    if (hideT) { clearTimeout(hideT); hideT = 0; }
+    if (keep) hideT = setTimeout(function () { var x = document.getElementById('sa-syncbar'); if (x) x.remove(); }, 6000);
+  }
+  function hook() {
+    if (hooked || typeof window.saSyncMsg !== 'function') return;
+    hooked = 1;
+    var orig = window.saSyncMsg;
+    window.saSyncMsg = function (h, c) {
+      try { orig.apply(this, arguments); } catch (e) {}
+      if (running) try { say(h, 0); } catch (e) {}
+    };
+  }
+  function go() {
+    if (running) return;
+    var c = {}; try { c = (appData.config || {}).sync || {}; } catch (e) {}
+    if (!c.url || !c.token) return;                 /* เครื่องเดี่ยว ไม่มีอะไรให้ซิงก์ */
+    if (window.SA_SYNC_GONE) return;                /* ถูกลบออกจากทะเบียน ป้ายพาไปจับคู่ใหม่แทน */
+    hook(); running = 1; say('เริ่มซิงก์...', 0);
+    try {
+      window.saSyncNow(0, function () {
+        running = 0;
+        var s2 = {}; try { s2 = (appData.config || {}).sync || {}; } catch (e) {}
+        say(s2.lastErr ? ('✕ ' + s2.lastErr) : '✓ ซิงก์เรียบร้อยแล้ว', 1);
+        try { if (typeof saNetPaint === 'function') saNetPaint(); } catch (e) {}
+      });
+    } catch (e) { running = 0; say('✕ ซิงก์ไม่สำเร็จ', 1); }
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target; if (!t || !t.closest) return;
+    if (!t.closest('#sa-net')) return;
+    if (window.SA_SYNC_GONE) return;
+    ev.preventDefault(); go();
+  }, true);
+  function mark() {
+    var n = badge(); if (!n) return;
+    var c = {}; try { c = (appData.config || {}).sync || {}; } catch (e) {}
+    if (c.url && c.token && !window.SA_SYNC_GONE) { n.style.cursor = 'pointer'; if (!n.title) n.title = 'แตะเพื่อซิงก์กับข้อมูลกลางเดี๋ยวนี้'; }
+  }
+  setInterval(mark, 3000); setTimeout(mark, 2500); setTimeout(hook, 2500);
 })();
 
 </script>
