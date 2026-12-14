@@ -8662,8 +8662,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.90.0', SA_VERSION_DATE = '14 ธ.ค. 2569';
+var SA_VERSION = '1.90.1', SA_VERSION_DATE = '14 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.90.1', '14 ธ.ค. 2569', '<b>หน้า “บันทึกงานประจำวัน” แท็บ “ของที่เก็บได้” กับ “เกียรติบัตรปลายภาค” หายไป — แก้แล้ว</b> สองแท็บนี้ใช้แผงเดียวกับหน้า “พิมพ์แบบฟอร์ม” ซึ่งจะถูกสร้างตอนเปิดหน้านั้นเท่านั้น ถ้าเปิดหน้างานประจำวันก่อนโดยยังไม่เคยเข้าหน้าพิมพ์แบบฟอร์มเลย ระบบจะไม่เจอแผงจึงไม่สร้างปุ่มให้ และหน้างานประจำวันสร้างแค่ครั้งเดียว เปิดหน้าพิมพ์แบบฟอร์มทีหลังก็ไม่ย้อนมาเติมปุ่มอีก เหลือแค่ปุ่มทะเบียนคุมเลขหนังสือปุ่มเดียว ตอนนี้<b>ทุกครั้งที่เข้าหน้างานประจำวัน ระบบจะเตรียมแผงให้ครบแล้วเติมปุ่มที่ยังขาดให้เอง</b> เรียงตามลำดับเดิม<br><b>กล่อง “วิชาของครูทุกคน” ย้ายมาอยู่ใต้หัวข้อหน้า</b> จากเดิมแทรกไว้บนสุด เลยไปลอยอยู่เหนือหัวข้อ “เวลาเรียนรายวิชา” บนจอคอม'],
   ['1.90.0', '14 ธ.ค. 2569', '<b>แก้พิมพ์แล้วตารางไหลต่อกัน ไม่ขึ้นหน้าใหม่</b> เกิดตอนสั่งพิมพ์จาก<b>เบราว์เซอร์เอง (Ctrl/Cmd+P หรือเมนูไฟล์ → พิมพ์)</b> ไม่ใช่ปุ่มพิมพ์ในโปรแกรม ระบบจะเก็บตารางที่เห็นอยู่บนจอมาต่อกันเฉย ๆ โดยไม่สั่งขึ้นหน้าใหม่ ตาราง ปพ. หลายห้องจึงไหลต่อกันในหน้าเดียว และหัวตารางของห้องถัดไปไปโผล่ท้ายห้องก่อนหน้า ตอนนี้<b>แต่ละตารางขึ้นหน้าใหม่</b> และ<b>ห้ามตัดกลางตาราง</b> ตารางสุดท้ายไม่ขึ้นหน้าใหม่ จึงไม่มีหน้าว่างท้ายเล่ม (มีผลกับ ตาราง ปพ. รายเดือน · สรุปเวลาเรียนรายเทอม · คะแนนพฤติกรรมรายห้อง · ตารางในหน้าเช็คชื่อ)'],
   ['1.89.6', '11 ธ.ค. 2569', '<b>แก้หนังสือรับรองพฤติกรรมกลายเป็น 2 หน้า</b> เป็นผลพลอยเสียจาก 1.89.4 ที่ผมบังคับความสูงให้เต็มหน้า A4 พอรวมกับตราครุฑที่ระบบเติมให้ด้านบน ความสูงเลยเกินหนึ่งหน้า หน้า 2 มีแต่ช่องลงชื่อ และเบราว์เซอร์ก็เสนอให้ย่อเหลือ 69% ตอนนี้ถอดออกแล้ว กลับมาเป็นหน้าเดียวที่ 100% เหมือนเดิม — ส่วนต้นเหตุที่ตัวอักษรไม่เท่ากัน คือเรื่องฟอนต์ ซึ่งแก้ไปแล้วใน 1.89.5'],
   ['1.89.5', '11 ธ.ค. 2569', '<b>เอกสารที่พิมพ์ออกมา ตัวอักษรเหมือนกันทุกใบแล้ว (ทั้งแบบอักษร ความหนา และขนาด)</b> ต้นเหตุจริงคือถ้ากดพิมพ์ตอนที่ฟอนต์เอกสาร TH Sarabun ยังโหลดไม่เสร็จ (เช่น เพิ่งเปิดโปรแกรมหรือเพิ่งอัปไฟล์ใหม่) เบราว์เซอร์จะใช้ฟอนต์สำรองแทน ซึ่งรูปตัวอักษรหนากว่าและกว้างกว่า แถมฟอนต์เอกสารตั้ง size-adjust ไว้ 118% ตัวหนังสือจึงออกมาทั้งใหญ่กว่าและเข้มกว่าอีกใบ ทั้งที่โปรแกรมส่งขนาดเดียวกัน ตอนนี้<b>ระบบรอให้ฟอนต์พร้อมก่อนสั่งพิมพ์ทุกครั้ง</b> ทุกเอกสารในระบบ ไม่ใช่เฉพาะหนังสือรับรอง'],
@@ -21508,6 +21509,68 @@ function saSuspCfgRe() { var b = document.getElementById('sa-susp-cfg'); if (b) 
   if (typeof saSettingsExtra !== 'function') return;
   var _se = saSettingsExtra;
   saSettingsExtra = function () { var r = _se.apply(this, arguments); try { saSuspCfgUI(); } catch (e) { console.error(e); } return r; };
+})();
+
+
+/* ===== 1.90.1 แก้ 2 จุด =====
+   (1) หน้า "บันทึกงานประจำวัน" แท็บ "ของที่เก็บได้" กับ "เกียรติบัตรปลายภาค" หายไป
+       สาเหตุ: แผงของสองแท็บนี้ถูกสร้างตอนเปิดหน้า "พิมพ์แบบฟอร์ม" เท่านั้น ถ้ายังไม่เคยเปิดหน้านั้น
+       ตอนสร้างหน้างานประจำวันจึงไม่เจอแผง เลยไม่สร้างปุ่มให้ และ saWorkBuild ทำงานครั้งเดียว
+       พอเปิดหน้าพิมพ์แบบฟอร์มทีหลังก็ไม่ย้อนกลับมาเติมปุ่มให้อีก
+   (2) กล่อง "วิชาของครูทุกคน" ถูกแทรกไว้บนสุดของหน้า จึงไปอยู่เหนือหัวข้อ "เวลาเรียนรายวิชา" */
+(function () {
+  function sync() {
+    try {
+      if (typeof SA_WK === 'undefined' || typeof saWorkBuild !== 'function') return;
+      var missing = SA_WK.some(function (w) { return !document.getElementById('sa-p-' + w[0]); });
+      if (missing) {
+        /* หน้าพิมพ์แบบฟอร์มต้องถูกสร้างก่อน (saPanelTab ต้องมี .sf-tabs/.sf-main) แล้วค่อยเรียกตัวสร้างแผงของแต่ละแท็บ */
+        if (typeof openFormsView === 'function') { try { openFormsView(); } catch (e) {} }
+        ['saFdInit', 'saAwdInit', 'saDkRegInit', 'saGoodInit', 'saHistInit'].forEach(function (fn) {
+          try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+        });
+      }
+      saWorkBuild();
+      var v = document.getElementById('view-work'); if (!v) return;
+      var tabs = v.querySelector('#wk-tabs'), body = v.querySelector('#wk-body'); if (!tabs || !body) return;
+      SA_WK.forEach(function (w, idx) {
+        if (tabs.querySelector('button[data-w="' + w[0] + '"]')) return;
+        var p = document.getElementById('sa-p-' + w[0]); if (!p) return;
+        p.style.display = 'none'; p.removeAttribute('data-sa-panel'); body.appendChild(p);
+        var fb = document.querySelector('.sf-tabs button[data-id="' + w[0] + '"]'); if (fb) fb.style.display = 'none';
+        var b = document.createElement('button');
+        b.type = 'button'; b.dataset.w = w[0]; b.textContent = w[1];
+        b.className = 'px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white hover:bg-slate-50 transition';
+        b.onclick = function () { saWorkTab(w[0]); };
+        var after = null, j;
+        for (j = idx + 1; j < SA_WK.length; j++) { var nx = tabs.querySelector('button[data-w="' + SA_WK[j][0] + '"]'); if (nx) { after = nx; break; } }
+        if (after) tabs.insertBefore(b, after); else tabs.appendChild(b);
+      });
+      var ids = SA_WK.filter(function (w) { return !!document.getElementById('sa-p-' + w[0]); }).map(function (w) { return w[0]; });
+      if (ids.length) saWorkTab(ids.indexOf(SA_WK_CUR) >= 0 ? SA_WK_CUR : ids[0]);
+    } catch (e) { console.error(e); }
+  }
+  window.saWorkSync = sync;
+  if (typeof switchView === 'function') {
+    var _sv = switchView;
+    switchView = function (v) { var r = _sv.apply(this, arguments); if (v === 'work') setTimeout(sync, 60); return r; };
+  }
+})();
+(function () {
+  if (typeof saSjRender !== 'function') return;
+  var _r = saSjRender;
+  saSjRender = function () {
+    var r = _r.apply(this, arguments);
+    try {
+      var host = document.getElementById('view-subj'), box = document.getElementById('sa-sj-all');
+      if (host && box) {
+        /* ย้ายให้ไปอยู่ใต้หัวข้อของหน้า แทนที่จะลอยอยู่เหนือหัวข้อ */
+        var head = [].filter.call(host.children, function (e) { return e !== box; })[0];
+        if (head && box.previousElementSibling !== head) host.insertBefore(box, head.nextSibling);
+      }
+    } catch (e) { console.error(e); }
+    return r;
+  };
 })();
 
 </script>
