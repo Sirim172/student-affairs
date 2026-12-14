@@ -5441,6 +5441,11 @@ input[type=date],input[type=time],input[type=month]{max-width:100%;min-width:0!i
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-height:1.4em;margin:0}
 input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit{padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 1.90.5 กันหน้าขยับซ้าย-ขวาเวลากดเปลี่ยนหน้า/แท็บ
+   หน้าที่เนื้อหายาวจะมีแถบเลื่อนแนวตั้ง หน้าที่เนื้อหาสั้นไม่มี พอสลับไปมาความกว้างที่ใช้ได้จึงต่างกันราว 15 px
+   ทั้งหน้าเลยกระตุกไปซ้ายทีขวาที — จองที่แถบเลื่อนไว้ตลอดเวลา ทุกหน้าจะกว้างเท่ากันเสมอ */
+html{overflow-y:scroll}
+@media print{html{overflow:visible}}
 /* 1.68.0 iPad แนวตั้ง: ตารางในหน้าพฤติกรรมถูกบีบจนชื่อนักเรียนเหลือบรรทัดละตัว และคอลัมน์ขวาหลุดจอ
    ให้ตารางเลื่อนแนวนอนแทนการบีบ (ใช้กับทุกหน้าที่มีตารางกว้าง) */
 @media(max-width:1000px){
@@ -5470,7 +5475,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #sa-nav.sa-open{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;overflow-x:hidden;overflow-y:auto;position:fixed;left:8px;right:8px;max-height:calc(100vh - 150px);background:#1b365d;border-radius:14px;padding:8px!important;z-index:70;box-shadow:0 16px 40px rgba(0,0,0,.45);gap:2px!important}
  #sa-nav.sa-open button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 12px!important;border:0!important;background:transparent!important;border-radius:10px!important;font-size:14px!important;color:#cbd5e1!important;box-shadow:none!important}
  #sa-nav.sa-open button i{width:20px;text-align:center;margin:0!important}
- #sa-nav.sa-open button.bg-sky-600,#sa-nav.sa-open button.bg-purple-700,#sa-nav.sa-open button[class*="bg-white"]{background:rgba(255,255,255,.18)!important;color:#fff!important}
+ #sa-nav.sa-open button.bg-sky-600,#sa-nav.sa-open button.bg-purple-700,#sa-nav.sa-open button[class*="bg-white"]{background:#0284c7!important;color:#fff!important;font-weight:800!important;box-shadow:inset 4px 0 0 #7dd3fc!important}
  #sa-nav.sa-open .sa-navgrp{display:block;font-size:11px;font-weight:700;color:#7f9cc4;padding:8px 12px 2px}
 }
 @media(min-width:1024px){html{font-size:17px}}
@@ -6946,7 +6951,7 @@ function saPrintFontsReady(cb) {
   var _wp = window.print.bind(window);
   window.print = function () { if (!window._saFromDP) { window._saDirect = false; try { var o = document.getElementById('sa-pg'); if (o) o.remove(); } catch (e) {} } return _wp.apply(window, arguments); };
 })();
-window.addEventListener('beforeprint', function () { clearTimeout(window._paT); clearTimeout(window._saPT); if (window._saDirect) { var pa = document.getElementById('print-area'); pa.innerHTML = window._printHTML; document.body.classList.add('printing-area'); var o = document.getElementById('sa-pg'); if (o) o.remove(); var pm = /data-pgsize="([^"]+)"/.exec(window._printHTML); if (pm) { var sz = document.createElement('style'); sz.id = 'sa-pg'; sz.textContent = '@page{size:' + pm[1] + ';margin:0}#print-area table.sf-att{font-size:calc(10.5px*var(--k,1))!important}'; document.head.appendChild(sz); } else if (/data-portrait/.test(window._printHTML)) { var st = document.createElement('style'); st.id = 'sa-pg'; st.textContent = '@page{size:A4 portrait;margin:6mm 8mm}#print-area table{font-size:inherit}'; document.head.appendChild(st); } else if (/data-landscape/.test(window._printHTML)) { var sl = document.createElement('style'); sl.id = 'sa-pg'; sl.textContent = '@page{size:A4 landscape;margin:0}'; document.head.appendChild(sl); } } });
+window.addEventListener('beforeprint', function () { clearTimeout(window._paT); clearTimeout(window._saPT); if (window._saDirect) { var pa = document.getElementById('print-area'); pa.innerHTML = window._printHTML; document.body.classList.add('printing-area'); var o = document.getElementById('sa-pg'); if (o) o.remove(); var pm = /data-pgsize="([^"]+)"/.exec(window._printHTML); if (pm) { var mg = /data-pgmargin="([^"]+)"/.exec(window._printHTML); var sz = document.createElement('style'); sz.id = 'sa-pg'; sz.textContent = '@page{size:' + pm[1] + ';margin:' + (mg ? mg[1] : '0') + '}#print-area table.sf-att{font-size:calc(10.5px*var(--k,1))!important}'; document.head.appendChild(sz); } else if (/data-portrait/.test(window._printHTML)) { var st = document.createElement('style'); st.id = 'sa-pg'; st.textContent = '@page{size:A4 portrait;margin:6mm 8mm}#print-area table{font-size:inherit}'; document.head.appendChild(st); } else if (/data-landscape/.test(window._printHTML)) { var sl = document.createElement('style'); sl.id = 'sa-pg'; sl.textContent = '@page{size:A4 landscape;margin:0}'; document.head.appendChild(sl); } } });
 /* iPad/WebKit ยิง afterprint ทันทีที่เปิดหน้าตัวอย่างพิมพ์ → ห้ามล้างเนื้อหาทันที ไม่งั้นตัวอย่างพิมพ์เป็นหน้าจอทั้งหน้า */
 window.addEventListener('afterprint', function () { clearTimeout(window._saPT); window._saPT = setTimeout(function () { window._saDirect = false; var o = document.getElementById('sa-pg'); if (o) o.remove(); try { document.body.classList.remove('printing-area'); document.getElementById('print-area').innerHTML = ''; } catch (e) {} }, 300000); });
 
@@ -7199,14 +7204,17 @@ function saDailySheet(room, dk, school, rhO) {
   var T = [saRoomT1(room), saRoomT2(room), saRoomT3(room)].filter(Boolean), hl = ['ชั้น ' + room].concat(T), lh = Math.floor((CH - 4) / Math.max(3, hl.length));
   var head = hl.map(function (t, i) { var f = saFit(t, wP - 10, i === 0 ? F16 : (i === 1 ? F16 : F14)); f = Math.min(f, lh * 0.85); return '<div style="height:' + lh + 'px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:' + f + 'px;line-height:1">' + esc(t) + '</div>'; }).join('');
   var fill = '<span style="flex:1;border-bottom:1px dotted #000;margin:0 2px ' + Math.round(rh * 0.18) + 'px 3px"></span>';
-  var L = [['โฮมรูม', 1], ['', 0], ['ครูประจำชั้น', 1]];
-  for (var p = 1; p <= NP; p++) { L.push(['คาบที่ ' + p + ' วิชา', 1, 1]); L.push(['', 0]); L.push(['ครูผู้สอน', 1]); }
-  L.push(['เข้าแถวกลับบ้าน', 0]); L.push(['', 0]); L.push(['ครูประจำชั้น', 1]);
+  /* l[3]: 1 = บรรทัดสุดท้ายของกล่อง (ตีเส้นปิดใต้บรรทัด) · 2 = เส้นเปิดหัวตารางเกณฑ์
+     กล่องปิดทันทีที่จบบรรทัดครูเซ็น ที่ว่างที่เหลือจึงอยู่ "ใต้" กรอบ ไม่ดันครูประจำชั้นลงไปก้นกล่อง */
+  var L = [['โฮมรูม', 1], ['', 0], ['ครูประจำชั้น', 1, 0, 1]];
+  for (var p = 1; p <= NP; p++) { L.push(['คาบที่ ' + p + ' วิชา', 1, 1]); L.push(['', 0]); L.push(['ครูผู้สอน', 1, 0, 1]); }
+  L.push(['เข้าแถวกลับบ้าน', 0]); L.push(['', 0]); L.push(['ครูประจำชั้น', 1, 0, 1]);
   var LEG = [['/', 'มา'], ['ส', 'สาย ไม่เกิน ' + saLateMin() + ' นาที'], ['ป', 'ลาป่วย'], ['ก', 'ลากิจ'], ['ข', 'ขาด'], ['น', 'หนี']];
-  while (L.length < rows - LEG.length) L.push(['', 0]); LEG.forEach(function (x) { L.push([x, 2]); });
+  while (L.length < rows - LEG.length) L.push(['', 0]); LEG.forEach(function (x, i) { L.push([x, 2, 0, i === 0 ? 2 : 0]); });
   var pf = Math.min(F14, rh * 0.78);
   var panel = L.slice(0, rows).map(function (l) {
-    var st = 'display:flex;align-items:flex-end;height:' + rh + 'px;box-sizing:border-box;padding:0 5px;font-size:' + pf + 'px;' + (l[2] ? 'background:#eef0f3;' : '');
+    var bx = l[3] === 1 ? 'border-bottom:1px solid #000;' : l[3] === 2 ? 'border-top:1px solid #000;' : '';
+    var st = 'display:flex;align-items:flex-end;height:' + rh + 'px;box-sizing:border-box;padding:0 5px;font-size:' + pf + 'px;' + bx + (l[2] ? 'background:#eef0f3;' : '');
     if (l[1] === 2) return '<div style="' + st + 'align-items:center;white-space:nowrap"><span style="width:' + Math.round(wP * 0.22) + 'px;text-align:center;flex:none">' + l[0][0] + '</span><span style="font-size:' + saFit(l[0][1], wP * 0.74, pf) + 'px">' + esc(l[0][1]) + '</span></div>';
     return '<div style="' + st + '"><span style="white-space:nowrap;line-height:1.1">' + l[0] + '</span>' + (l[1] ? fill : '') + '</div>';
   }).join('');
@@ -8132,6 +8140,7 @@ function saSettingsExtra2() {
   var f = 'class="w-24 px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white text-center font-bold"', lb = 'class="block text-xs font-bold text-slate-600 mb-1"';
   c.innerHTML = '<div><div class="font-bold text-slate-800 text-base mb-1">ตารางเรียนและเวลา</div><div class="text-xs text-slate-500 mb-3">ใช้กับใบเช็คชื่อรายวัน/รายคาบที่พิมพ์</div><div class="grid md:grid-cols-2 gap-4">' +
     '<label class="block"><span ' + lb + '>จำนวนคาบเรียนต่อวัน</span><input type="number" min="1" max="10" value="' + saPeriods() + '" onchange="saSetNum(\'periodCount\',this.value,1,10)" ' + f + '> <span class="text-xs text-slate-500 ml-1">ค่าเริ่มต้น 6</span></label>' +
+    '<label class="block"><span ' + lb + '>ช่วงเช้าจบที่คาบที่</span><input type="number" min="1" max="' + Math.max(1, saPeriods() - 1) + '" value="' + saAmEnd() + '" onchange="saSetNum(\'amEnd\',this.value,1,Math.max(1,saPeriods()-1));renderSystemSettingsView&&renderSystemSettingsView()" ' + f + '> <span class="text-xs text-slate-500 ml-1">เช้า 1–' + saAmEnd() + ' · บ่าย ' + (saAmEnd() + 1) + '–' + saPeriods() + '</span></label>' +
     '<label class="block"><span ' + lb + '>นับว่า "สาย" เมื่อมาช้าไม่เกิน (นาที)</span><input type="number" min="1" max="120" value="' + saLateMin() + '" onchange="saSetNum(\'lateMinutes\',this.value,1,120)" ' + f + '> <span class="text-xs text-slate-500 ml-1">ค่าเริ่มต้น 30</span></label></div></div>' +
     '<div class="border-t pt-4"><div class="font-bold text-slate-800 text-base mb-1">การเรียกพบผู้ปกครอง</div><div class="text-xs text-slate-500 mb-3">ข้อความแจ้งผู้ปกครองจะเปลี่ยนตามครั้งที่แจ้ง ครั้งที่ 1 แจ้งเพื่อทราบ ครั้งที่ 2 ขอความร่วมมือ ครั้งที่ 3 ขึ้นไปหรือคะแนนต่ำกว่าเกณฑ์นี้ เชิญพบ</div>' +
     '<label class="block"><span ' + lb + '>เชิญพบผู้ปกครองเมื่อคะแนนพฤติกรรมต่ำกว่า</span><input type="number" min="1" max="100" value="' + saSummonScore() + '" onchange="saSetNum(\'summonScore\',this.value,1,100)" ' + f + '> <span class="text-xs text-slate-500 ml-1">ค่าเริ่มต้น 60</span></label></div>' +
@@ -8357,7 +8366,7 @@ function saStatRowsMax() { var S = window.saPrintRowsSet ? saPrintRowsSet() : 0;
 function saStatsPages(room, start, end, headHtml) {
   var months = saMonthsIn(start, end), m = Math.max(1, months.length), sub = m > 7 ? 2 : 6, list = roomStudentsDuring(room, start, end);
   var CODE = [['/', 'bg-emerald-100 text-emerald-800', 'text-emerald-700'], ['ส', 'bg-amber-100 text-amber-800', 'text-amber-700'], ['ป', 'bg-blue-100 text-blue-800', 'text-blue-700'], ['ก', 'bg-purple-100 text-purple-800', 'text-purple-700'], ['ข', 'bg-rose-100 text-rose-800', 'text-rose-700'], ['น', 'bg-red-100 text-red-800', 'text-red-700']];
-  var fixed = 22 + 34 + 165 + 30 + 6 * 22 + 42 + 46, cw = Math.max(10, Math.min(26, Math.floor((1040 - fixed) / (m * sub)))), fs = cw >= 20 ? 10 : cw >= 14 ? 9 : 8, totalW = fixed + m * sub * cw;
+  var fixed = 22 + 34 + 165 + 30 + 6 * 22 + 42 + 46, cw = Math.max(10, Math.min(26, Math.floor((1000 - fixed) / (m * sub)))), fs = cw >= 20 ? 10 : cw >= 14 ? 9 : 8, totalW = fixed + m * sub * cw;
   var bd = 'border:1px solid #94a3b8;padding:0 1px;text-align:center;', th = function (t, cls, extra) { return '<th class="' + cls + '" style="' + bd + 'font-size:11px;font-weight:700;line-height:1.1;' + (extra || '') + '">' + t + '</th>'; };
   var cg = '<colgroup><col style="width:22px"><col style="width:34px"><col style="width:165px">';
   for (var q = 0; q < m * sub; q++) cg += '<col style="width:' + cw + 'px">';
@@ -8385,7 +8394,7 @@ function saStatsPages(room, start, end, headHtml) {
   });
   var legend = '<div style="font-size:9.5px;margin-top:4px">รหัส: <b>/</b> มา · <b>ส</b> สาย · <b>ป</b> ลาป่วย · <b>ก</b> ลากิจ · <b>ข</b> ขาด · <b>น</b> หนี' + (sub === 2 ? ' · ช่อง "อื่น" ของแต่ละเดือน = ป+ก+ส+น+ข รวมกัน (ดูแยกรายรหัสได้ที่ช่อง "รวมทั้งช่วง")' : '') + ' · เกณฑ์เวลาเรียน: ไม่ต่ำกว่า ' + saExamPct() + '% (ครูประจำวิชาพิจารณาสิทธิ์สอบ)</div>';
   var out = '', pages = Math.max(1, Math.ceil(rows.length / saStatRowsMax())), per = Math.ceil(rows.length / pages) || 1;
-  var pageHtml = function (chunk, rh) { return '<div class="print-page-break mb-4 sa-stp" data-logo="1" data-pgsize="A4 landscape" style="padding:6mm 8mm;box-sizing:border-box"><style>.sa-stp tbody td{height:' + rh + 'px!important;line-height:1.05!important;padding-top:0!important;padding-bottom:0!important}</style>' + headHtml + '<table style="table-layout:fixed;border-collapse:collapse;width:' + totalW + 'px;margin:0 auto"><thead>' + cg + h1 + h2 + '</thead><tbody>' + chunk.join('') + '</tbody></table>' + legend + saSignBlock(room) + '</div>'; };
+  var pageHtml = function (chunk, rh) { return '<div class="print-page-break mb-4 sa-stp" data-logo="1" data-pgsize="A4 landscape" data-pgmargin="6mm" style="padding:2mm 3mm;box-sizing:border-box"><style>.sa-stp tbody td{height:' + rh + 'px!important;line-height:1.05!important;padding-top:0!important;padding-bottom:0!important}</style>' + headHtml + '<table style="table-layout:fixed;border-collapse:collapse;width:' + totalW + 'px;margin:0 auto"><thead>' + cg + h1 + h2 + '</thead><tbody>' + chunk.join('') + '</tbody></table>' + legend + saSignBlock(room) + '</div>'; };
   /* ขยายความสูงแถวให้เต็มหน้า A4 แนวนอนพอดี (วัดจริง) */
   var key = rows.length + '|' + m + '|' + sub + '|' + saSignList(room).length, rh = SA_STATC[key];
   if (rh == null) {
@@ -8668,8 +8677,13 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.90.3', SA_VERSION_DATE = '14 ธ.ค. 2569';
+var SA_VERSION = '1.91.1', SA_VERSION_DATE = '14 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.91.1', '14 ธ.ค. 2569', '<b>แก้ใบสรุปเวลาเรียน (ร้อยละ) พิมพ์แล้วขอบแหว่งและล้นไปหน้า 2</b> ใบนี้ถูกตั้งให้พิมพ์ชนขอบกระดาษ (ขอบ 0) แล้ววางตารางกว้างเกือบเต็ม 297 มม. แต่เครื่องพิมพ์ทุกรุ่นพิมพ์ชิดขอบจริงไม่ได้ มีพื้นที่พิมพ์ไม่ได้ราว 4–5 มม. รอบแผ่น ชื่อนักเรียนฝั่งซ้ายกับช่องสิทธิ์สอบฝั่งขวาจึงโดนตัด และส่วนที่ล้นถูกดันไปเป็นหน้า 2 <b>ตัวอย่างบนจอไม่ได้จำลองขอบที่พิมพ์ไม่ได้ จึงดูเหมือนพอดี</b> ทั้งที่ของจริงไม่พอดี — ไม่ใช่เรื่องขนาดตัวอักษรต่างกัน ตอนนี้ใบนี้เว้นขอบจริง 6 มม. และย่อความกว้างตารางให้อยู่ในพื้นที่พิมพ์ได้จริง เหลือที่ว่างกันชนขอบอีกราว 7 มม. ต่อข้าง พิมพ์ได้ 1 หน้าครบทุกคอลัมน์'],
+  ['1.91.0', '14 ธ.ค. 2569', '<b>มาสายรายคาบ + ตั้งเส้นแบ่งเช้า–บ่ายเองได้</b> เกณฑ์และระบบ → ตารางเรียนและเวลา เพิ่มช่อง <b>ช่วงเช้าจบที่คาบที่</b> เดิมระบบหารครึ่งเองตายตัว เทอมไหนโรงเรียนปรับเป็นเช้า 4 บ่าย 2 ปุ่มลาเช้าจะติ๊กผิด ตอนนี้แก้เลขเดียวแล้วปุ่มลาเช้า/ลาบ่ายและสายรายคาบเปลี่ยนตามทั้งระบบ • ใบเช็คชื่อรายวัน เมนู จัดการ ▾ เพิ่ม <b>มาสายรายคาบ</b> เลือกคาบที่มาไม่ทันได้หลายคาบ <b>ไม่หักคะแนน</b> และเลือกได้ว่าจะตั้งสถานะวันนี้เป็น สาย ด้วยไหม • คาบที่มาสายไปขึ้นในหน้า เวลาเรียนรายวิชา เป็นรหัส ส พร้อมรายละเอียด ครูประจำวิชาจึงเห็นว่าคาบตัวเองเด็กมาไม่ทัน แยกจากลาและหนีชัดเจน และไม่ตัดชั่วโมงเรียนทิ้ง • <b>มือถือ:</b> กดปุ่มที่แถบล่างแล้วแผงเมนูปิดตามแล้ว เดิมกดหน้าหลักแล้วแผงค้างทับหน้าอยู่ และหน้าที่กำลังเปิดอยู่ในแผงเมนูขึ้นสีฟ้าชัดเจนพร้อมขีดบอกด้านซ้าย จากเดิมเป็นสีเทาจางแทบแยกไม่ออก • <b>เปลี่ยนไอคอนแถบล่างบนมือถือ</b> จากอิโมจิ (🏠 ✅ ➖ ⭐ ☰) เป็นไอคอนชุดเดียวกับเมนูด้านข้าง หน้าตาเป็นชุดเดียวกันทั้งระบบ และปุ่มของหน้าที่เปิดอยู่ขึ้นสีฟ้า ปุ่มใหญ่ขึ้นให้กดง่ายบนไอโฟน (ไอคอน 22 จุด ตัวอักษร 12.5 จุด) พร้อมเว้นที่ท้ายหน้าเพิ่มไม่ให้แถบบังเนื้อหา'],
+  ['1.90.6', '14 ธ.ค. 2569', '<b>เมนูซ้าย: ทุกหน้าติดสีเหมือนกันหมดแล้ว</b> เดิม 5 หน้าคือ คัดกรองนักเรียน บันทึกงานประจำวัน เวลาเรียนรายวิชา บัตรนักเรียน และคู่มือการใช้งาน กดแล้วไม่ติดสี แถมปุ่มหน้าก่อนหน้าก็ไม่ถูกล้างสี เลยดูเหมือนยังอยู่หน้าเดิม เพราะหน้าเหล่านี้เพิ่มเข้ามาทีหลัง แต่ยังไม่มีชื่ออยู่ในรายการที่ระบบใช้ไล่เปลี่ยนสี ตอนนี้เลิกใช้รายชื่อตายตัวแล้ว ระบบไล่จากปุ่มที่มีจริงในเมนู หน้าใหม่ในอนาคตจะติดสีเองอัตโนมัติ'],
+  ['1.90.5', '14 ธ.ค. 2569', '<b>แก้ทั้งระบบขยับซ้าย-ขวาเวลากดปุ่ม</b> หน้าที่เนื้อหายาวจะมีแถบเลื่อนแนวตั้ง หน้าที่เนื้อหาสั้นไม่มี พอกดสลับหน้าหรือสลับแท็บ ความกว้างที่ใช้ได้ต่างกันราว 15 จุด ทั้งหน้าจึงกระตุกไปซ้ายทีขวาที เห็นชัดที่สุดตรงเมนูด้านข้างกับหัวการ์ด ตอนนี้ระบบจองที่แถบเลื่อนไว้ตลอด ทุกหน้ากว้างเท่ากันเสมอ กดอะไรก็ไม่ขยับ (ตอนพิมพ์ไม่ได้รับผลกระทบ)'],
+  ['1.90.4', '14 ธ.ค. 2569', '<b>ใบเช็คชื่อรายวัน: ตีกรอบช่องขวาตามฟอร์มเดิม</b> เดิมบรรทัด วิชา กับ ครูผู้สอน เรียงลอยต่อกันยาว ไม่มีเส้นคั่น ครูเซ็นแล้วแยกไม่ออกว่าเป็นของคาบไหน ตอนนี้แต่ละคาบเป็นกรอบของตัวเอง ปิดเส้นใต้บรรทัดครูผู้สอน เช่นเดียวกับกล่องโฮมรูมและกล่องเข้าแถวกลับบ้าน และตารางเกณฑ์มีเส้นเปิดหัว • กล่องเข้าแถวกลับบ้านปิดทันทีหลังบรรทัดครูประจำชั้น ที่ว่างที่เหลืออยู่ใต้กรอบ ครูประจำชั้นจึงไม่ถูกดันลงไปชิดก้นกล่อง'],
   ['1.90.3', '14 ธ.ค. 2569', '<b>แก้พิมพ์แล้วได้หน้าว่างเพิ่มมาอีกหนึ่งหน้า</b> ทุกเอกสารในระบบถูกสั่ง “ขึ้นหน้าใหม่หลังจบใบนี้” รวมถึงใบสุดท้ายด้วย เบราว์เซอร์จึงเปิดหน้าใหม่ทิ้งไว้เปล่า ๆ เห็นชัดตอนเนื้อหาสูงเกือบเต็มหน้าอย่างหนังสือรับรองพฤติกรรม ตอนนี้<b>ใบสุดท้ายไม่สั่งขึ้นหน้าใหม่แล้ว</b> พิมพ์ใบเดียวได้ 1 หน้า พิมพ์หลายใบได้เท่าจำนวนใบพอดี ไม่มีหน้าว่างท้ายเล่ม'],
   ['1.90.2', '14 ธ.ค. 2569', '<b>หนังสือรับรองพฤติกรรม: ตัวอักษรเนื้อหา = 16 พอยต์ ตามระเบียบงานสารบรรณพอดี</b> ของเดิมตั้งไว้ 19px ซึ่งออกมาราว 16.8 พอยต์ (ฟอนต์ตัวนี้ตั้ง size-adjust ไว้ 118% คือเรนเดอร์ใหญ่กว่าค่าที่ตั้ง 18%) ตอนนี้ตั้ง 18.1px = 16 พอยต์เป๊ะ<br><b>และแก้เหตุที่พิมพ์ออกมาตัวใหญ่กว่าในตัวอย่างมาก</b> — เนื้อหาเดิมสูงแค่ 796 จุด ขณะที่หน้า A4 มีที่ราว 1,027 จุด เบราว์เซอร์ที่ตั้งเป็น “พอดีหน้า/Scale to Fit” จึงยืดทั้งหน้าขึ้นประมาณ 1.3 เท่า ตัวอักษรบนกระดาษเลยกลายเป็นราว 20-21 พอยต์ ตอนนี้ให้เนื้อหาสูง 950 จุด ใกล้เต็มหน้า เบราว์เซอร์แทบไม่มีอะไรให้ยืด และยังไม่ถึงหนึ่งหน้าจึงไม่กลายเป็น 2 หน้า<br>แนะนำให้ตั้ง <b>มาตราส่วนในกล่องพิมพ์เป็น 100%</b> ด้วย จะได้ 16 พอยต์ตรงตามมาตรฐานจริง ๆ'],
   ['1.90.1', '14 ธ.ค. 2569', '<b>หน้า “บันทึกงานประจำวัน” แท็บ “ของที่เก็บได้” กับ “เกียรติบัตรปลายภาค” หายไป — แก้แล้ว</b> สองแท็บนี้ใช้แผงเดียวกับหน้า “พิมพ์แบบฟอร์ม” ซึ่งจะถูกสร้างตอนเปิดหน้านั้นเท่านั้น ถ้าเปิดหน้างานประจำวันก่อนโดยยังไม่เคยเข้าหน้าพิมพ์แบบฟอร์มเลย ระบบจะไม่เจอแผงจึงไม่สร้างปุ่มให้ และหน้างานประจำวันสร้างแค่ครั้งเดียว เปิดหน้าพิมพ์แบบฟอร์มทีหลังก็ไม่ย้อนมาเติมปุ่มอีก เหลือแค่ปุ่มทะเบียนคุมเลขหนังสือปุ่มเดียว ตอนนี้<b>ทุกครั้งที่เข้าหน้างานประจำวัน ระบบจะเตรียมแผงให้ครบแล้วเติมปุ่มที่ยังขาดให้เอง</b> เรียงตามลำดับเดิม<br><b>กล่อง “วิชาของครูทุกคน” ย้ายมาอยู่ใต้หัวข้อหน้า</b> จากเดิมแทรกไว้บนสุด เลยไปลอยอยู่เหนือหัวข้อ “เวลาเรียนรายวิชา” บนจอคอม'],
@@ -12921,6 +12935,8 @@ function saSjCalc() {
       if (pl.n > 0) { var m1 = Math.min(pl.n, left), pk = pl.k === 'ป่วย' ? 'ป' : 'ก'; left -= m1; if (pl.k === 'ป่วย') { r.sick += m1; d.s = m1; } else { r.lvk += m1; d.g = m1; } code.push(pk + m1 + '/' + n); r.miss.push([k, pl.name]); r.ev.push({ k: k, t: pk, n: m1, note: pl.name }); tips.push(pl.name + ' ' + m1 + ' จาก ' + n + ' คาบ'); if (SA_SJ.leave === 'pres') r.pres += m1; else r.leave += m1; }
       var tm = window.saTruMissed ? saTruMissed(s.id, k, per, SA_SJ.name) : { n: 0 };
       if (tm.n > 0) { var m2 = Math.min(tm.n, left), dt = tm.inf.map(function (x) { return saTruDetail(x.tp, x.ts); }).join(' / '); left -= m2; r.tru += m2; d.t = m2; code.push('น' + m2 + '/' + n); r.miss.push([k, 'หนีคาบ ' + dt]); r.ev.push({ k: k, t: 'น', n: m2, note: dt }); tips.push('หนีคาบ ' + dt); }
+      var lt = window.saLPMissed ? saLPMissed(s.id, k, per) : { n: 0 };
+      if (lt.n > 0) { var m3 = Math.min(lt.n, left); d.late = m3; code.push('ส' + m3 + '/' + n); tips.push(lt.name); }
       r.pres += left; d.p = left; r.cell[k] = code.length ? code.join('+') : '/';
       d.tip = tips.length ? tips.join(' • ') + (left ? ' • มา ' + left + ' คาบ' : '') : 'มาเรียน (' + n + ' คาบ)';
     });
@@ -20232,7 +20248,7 @@ window.saSyncRefetch = function () {
     'html body #sa-nav.sa-open button{max-width:100%!important;box-sizing:border-box!important}' +
     '#sa-mq-back{display:flex}' +
     '#sa-mq-bar{display:flex}' +
-    'body{padding-bottom:64px}' +
+    'body{padding-bottom:78px}' +
     'body:has(#attendance-sheet-view:not(.hidden)) #sa-mq-bar{display:none}' +
     'body:has(#attendance-sheet-view:not(.hidden)){padding-bottom:0}' +
             '#view-attendance .sa-print-hide,#view-attendance [onclick*="Timetable"]{display:none!important}' +
@@ -20351,8 +20367,9 @@ window.saSyncRefetch = function () {
     b.querySelector('#sa-mq-backbtn').onclick = function () { if (history.state && history.state.sa && (history.state.v !== 'main' || history.state.sheet)) history.back(); else switchView('main'); };
     var bar = document.createElement('div'); bar.id = 'sa-mq-bar'; bar.className = 'no-print sa-mq';
     bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid #cbd5e1;display:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:6px';
-    var it = [['🏠', 'หน้าหลัก', "switchView('main')"], ['✅', 'เช็คชื่อ', "switchView('attendance')"], ['➖', 'หักคะแนน', "saMobBeh('deduct')"], ['⭐', 'ความดี', "saMobBeh('good')"], ['☰', 'เมนู', "saMobMenu()"]];
-    bar.innerHTML = it.map(function (x) { return '<button type="button" onclick="' + x[2] + '" style="flex:1;border-radius:10px;padding:5px 0;font-size:11px;font-weight:800;color:#1e293b;background:#f1f5f9;line-height:1.2"><span style="display:block;font-size:20px">' + x[0] + '</span>' + x[1] + '</button>'; }).join('');
+    /* 1.91.0 เปลี่ยนจากอิโมจิเป็นไอคอนชุดเดียวกับเมนูด้านข้าง ให้หน้าตาเป็นชุดเดียวกันทั้งระบบ */
+    var it = [['fa-house', 'หน้าหลัก', "switchView('main')", 'main'], ['fa-clipboard-check', 'เช็คชื่อ', "switchView('attendance')", 'attendance'], ['fa-circle-minus', 'หักคะแนน', "saMobBeh('deduct')", ''], ['fa-star', 'ความดี', "saMobBeh('good')", ''], ['fa-bars', 'เมนู', "saMobMenu()", '']];
+    bar.innerHTML = it.map(function (x) { return '<button type="button" data-v="' + x[3] + '" onclick="' + x[2] + '" style="flex:1;border-radius:10px;padding:9px 0 8px;font-size:12.5px;font-weight:800;color:#475569;background:#f1f5f9;line-height:1.25;transition:background .12s"><span style="display:block;font-size:22px;margin-bottom:4px;line-height:1"><i class="fa-solid ' + x[0] + '"></i></span>' + x[1] + '</button>'; }).join('');
     document.body.appendChild(bar);
     var mq = window.matchMedia('(max-width:640px)');
     var on = function () { syncBack(); };
@@ -20515,9 +20532,9 @@ window.saSyncRefetch = function () {
     'html body #sa-mtog{display:none!important}' +
     'html body #view-main > .grid.grid-cols-2{order:5!important}' +
     'html body .sa-onb .w-40{display:none!important}' +
-    'html body #sa-nav.sa-open{top:auto!important;bottom:72px!important;max-height:calc(100vh - 150px)!important;overflow-y:auto!important;border-radius:18px!important;box-shadow:0 -8px 30px rgba(15,23,42,.35)!important}' +
+    'html body #sa-nav.sa-open{top:auto!important;bottom:86px!important;max-height:calc(100vh - 150px)!important;overflow-y:auto!important;border-radius:18px!important;box-shadow:0 -8px 30px rgba(15,23,42,.35)!important}' +
     'html body #sa-mq-back{top:0!important}' +
-    'html body{padding-bottom:78px}' +
+    'html body{padding-bottom:92px}' +
     '}';
   var st = document.createElement('style'); st.id = 'sa-theme'; st.textContent = css; document.head.appendChild(st);
 
@@ -21579,6 +21596,162 @@ function saSuspCfgRe() { var b = document.getElementById('sa-susp-cfg'); if (b) 
     } catch (e) { console.error(e); }
     return r;
   };
+})();
+
+
+/* ===== 1.90.6 เมนูซ้าย: ทำให้ทุกหน้าติดสีเหมือนกันหมด =====
+   switchView เดิมไล่เปลี่ยนสีปุ่มจากรายชื่อหน้าที่เขียนตายตัวไว้ตั้งแต่เวอร์ชันแรก ๆ
+   หน้าที่เพิ่มมาทีหลัง (คัดกรองนักเรียน / บันทึกงานประจำวัน / เวลาเรียนรายวิชา / บัตรนักเรียน / คู่มือ)
+   ไม่มีชื่ออยู่ในรายการนั้น กดแล้วจึงไม่ติดสี และปุ่มเดิมก็ไม่ถูกล้างสีด้วย
+   ตรงนี้เลิกใช้รายชื่อตายตัว เปลี่ยนเป็นไล่จากปุ่มที่มีอยู่จริงในเมนู หน้าใหม่ในอนาคตจึงติดสีเองอัตโนมัติ */
+(function () {
+  var ON = 'px-3 py-1.5 bg-sky-600 text-white rounded text-xs font-semibold shadow hover:bg-sky-500 transition';
+  var AI = 'px-3 py-1.5 bg-purple-700 text-white rounded text-xs font-semibold shadow hover:bg-purple-600 transition';
+  var OFF = 'px-3 py-1.5 bg-[#1b365d] text-slate-200 border border-white/20 rounded text-xs font-semibold hover:bg-white/10 transition';
+  function saNavPaint(v) {
+    [].forEach.call(document.querySelectorAll('button[id^="btn-view-"]'), function (b) {
+      var id = b.id.replace('btn-view-', '');
+      b.className = (id === v) ? (id === 'ai' ? AI : ON) : OFF;
+    });
+  }
+  window.saNavPaint = saNavPaint;
+  if (typeof switchView === 'function') {
+    var _sv = switchView;
+    switchView = function (v) { var r = _sv.apply(this, arguments); try { saNavPaint(v); } catch (e) {} return r; };
+  }
+  try { saNavPaint('main'); } catch (e) {}
+})();
+
+
+/* ===== 1.91.0 มาสายรายคาบ + เส้นแบ่งเช้า-บ่ายที่ตั้งเองได้ ===================
+   เดิม saPLHalf หารครึ่งตายตัว (6 คาบ = เช้า 1-3 บ่าย 4-6) โรงเรียนที่ปรับเป็น
+   เช้า 4 บ่าย 2 จะติ๊กผิดทันที ตรงนี้ให้ตั้งเลขเดียวที่หน้าเกณฑ์และระบบ แล้วทุกที่อ่านค่าเดียวกัน */
+function saAmEnd() {
+  var P = saPeriods(), d = Math.ceil(P / 2), v;
+  try { v = +appData.config.amEnd; } catch (e) { v = 0; }
+  if (!(v >= 1)) v = d;
+  return Math.min(Math.max(Math.round(v), 1), Math.max(1, P - 1));
+}
+saPLHalf = function () { var P = saPeriods(), h = saAmEnd(), a = [], b = []; for (var i = 1; i <= P; i++) (i <= h ? a : b).push(i); return { am: a, pm: b }; };
+
+/* ---------- ที่เก็บ: มาสายรายคาบ (คนละชุดกับ ลาบางคาบ และ หนีคาบ) ---------- */
+function saLPStore() { appData.lateP = appData.lateP || []; return appData.lateP; }
+function saLPRec(id, dk) { return saLPStore().filter(function (x) { return x.sid === id && x.d === dk; })[0] || null; }
+function saLPName(tp) {
+  var H = saPLHalf(), s = (tp || []).slice().sort(function (x, y) { return x - y; }).join(',');
+  if (s === H.am.join(',')) return 'สายทั้งเช้า';
+  if (s === String(H.am[0])) return 'สายคาบแรก';
+  return 'สายคาบ ' + saTruPtxt(tp);
+}
+function saLPChips(tp) {
+  var P = saPeriods(), on = {}, out = ''; (tp || []).forEach(function (n) { on[n] = 1; });
+  for (var i = 1; i <= P; i++) out += '<label class="cursor-pointer"><input type="checkbox" value="' + i + '" class="hidden peer"' + (on[i] ? ' checked' : '') +
+    '><span class="inline-block w-10 text-center py-1.5 rounded-lg border border-slate-300 text-sm font-bold bg-white peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500">' + i + '</span></label>';
+  return '<div><div class="text-xs font-bold text-slate-600 mb-1">มาสายคาบที่ (เลือกได้หลายคาบ) — วันนี้มี ' + P + ' คาบ</div>' +
+    '<div class="flex flex-wrap gap-1.5" id="lp-tp">' + out + '</div></div>';
+}
+function saLPSet(h) { var H = saPLHalf(), L = h === 'first' ? [H.am[0]] : H.am; [].forEach.call(document.querySelectorAll('#lp-tp input'), function (e) { e.checked = L.indexOf(+e.value) >= 0; }); }
+function saLP(id) {
+  var dk = (document.getElementById('attendance-date') || {}).value || todayKey(),
+      s = (appData.students || []).filter(function (x) { return x.id === id; })[0] || {},
+      r = saLPRec(id, dk), H = saPLHalf();
+  window._saLp = { id: id, dk: dk };
+  saLadMod(saLadBox('มาสายรายคาบ', esc(s.name || id) + ' • ' + esc(formatDateThaiShort(dk)) + ' — มาโรงเรียนแต่เข้าเรียนไม่ทันบางคาบ',
+    '<div class="flex gap-1.5 mb-2"><button type="button" onclick="saLPSet(\'first\')" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-bold">สายคาบแรก (คาบ ' + H.am[0] + ')</button>' +
+    '<button type="button" onclick="saLPSet(\'am\')" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-xs font-bold">สายทั้งเช้า (คาบ ' + saTruPtxt(H.am) + ')</button></div>' +
+    saLPChips(r ? r.tp : []) +
+    '<div class="mt-2"><div class="text-xs font-bold text-slate-600 mb-1">เหตุผล (ถ้ามี)</div><input id="lp-n" value="' + esc(r ? r.note || '' : '') + '" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white" placeholder="เช่น รอผู้ปกครองมาส่ง"></div>' +
+    '<label class="flex items-center gap-2 mt-3 text-sm font-bold text-slate-700"><input type="checkbox" id="lp-st"' + (!r || r.st !== 0 ? ' checked' : '') + '> ติ๊กปุ่มสถานะวันนี้เป็น "สาย" ให้ด้วย <span class="font-normal text-slate-500">(แล้วกดบันทึกผลเช็คชื่อตามปกติ)</span></label>' +
+    '<div class="text-[11px] text-slate-500 mt-2 leading-relaxed">ไม่หักคะแนน • คาบที่เลือกจะไปขึ้นในหน้า <b>เวลาเรียนรายวิชา</b> เป็นรหัส <b>ส</b> ให้ครูประจำวิชาเห็นว่าคาบของตัวเองเด็กมาไม่ทัน • ไม่ตัดชั่วโมงเรียนทิ้ง ต่างจาก ลา และ หนี</div>',
+    (r ? '<button type="button" onclick="saLPDel()" class="px-3 py-1.5 border border-rose-300 text-rose-700 rounded-lg text-sm bg-white mr-auto">ลบรายการนี้</button>' : '') +
+    '<button type="button" onclick="saModClose()" class="px-3 py-1.5 border rounded-lg text-sm bg-white">ยกเลิก</button>' +
+    '<button type="button" onclick="saLPOk()" class="px-4 py-1.5 rounded-lg text-sm bg-amber-500 text-white font-bold">บันทึก</button>'));
+}
+function saLPOk() {
+  var T = window._saLp; if (!T) return;
+  var tp = [].slice.call(document.querySelectorAll('#lp-tp input:checked')).map(function (e) { return +e.value; }),
+      n = ((document.getElementById('lp-n') || {}).value || '').trim(),
+      st = (document.getElementById('lp-st') || {}).checked ? 1 : 0;
+  if (!tp.length) return showMessageBox('แจ้งเตือน', 'เลือกคาบที่มาสาย (หรือกด สายคาบแรก / สายทั้งเช้า)');
+  var r = saLPRec(T.id, T.dk);
+  if (r) { r.tp = tp; r.note = n; r.st = st; } else saLPStore().push({ sid: T.id, d: T.dk, tp: tp, note: n, st: st });
+  if (st) { try { if (typeof setAttendanceStatus === 'function') setAttendanceStatus(T.id, 'สาย'); } catch (e) {} }
+  saveData(); saModClose(); saTruQChip(T.id); try { saAudit('มาสายรายคาบ', T.id); } catch (e) {}
+}
+function saLPDel() { var T = window._saLp; if (!T) return; var L = saLPStore(), r = saLPRec(T.id, T.dk); if (r) { L.splice(L.indexOf(r), 1); saveData(); } saModClose(); saTruQChip(T.id); }
+/* คาบที่มาสายซึ่งตรงกับคาบที่ครูคนนี้สอน */
+function saLPMissed(sid, dk, periods) {
+  var r = saLPRec(sid, dk); if (!r || !r.tp || !r.tp.length) return { n: 0 };
+  var n = (periods && periods.length && periods[0] > 0) ? r.tp.filter(function (p) { return periods.indexOf(p) >= 0; }).length : Math.min((periods || []).length, r.tp.length);
+  return { n: n, name: saLPName(r.tp) };
+}
+
+/* ---------- ต่อเข้าเมนู "จัดการ ▾" และปุ่มสรุปหน้าแถว ---------- */
+(function () {
+  var _chip = window.saTruQChip;
+  window.saTruQChip = function (id) {
+    var r = _chip.apply(this, arguments);
+    try {
+      var b = document.getElementById('att-mn-' + id); if (!b) return r;
+      var dk = (document.getElementById('attendance-date') || {}).value || todayKey(), lp = saLPRec(id, dk);
+      if (lp) {
+        var t = b.textContent.replace(/ ▾$/, '');
+        b.textContent = (t === 'จัดการ' ? saLPName(lp.tp) : t + ' · ' + saLPName(lp.tp)) + ' ▾';
+        if (/^(จัดการ|สาย)/.test(t) || t === 'จัดการ') b.className = 'px-2 py-1 rounded text-[11px] font-bold border whitespace-nowrap bg-amber-50 text-amber-800 border-amber-300';
+      }
+    } catch (e) {}
+    return r;
+  };
+  var _menu = window.saRowMenu;
+  window.saRowMenu = function (id, btn) {
+    var r = _menu.apply(this, arguments);
+    try {
+      var m = document.getElementById('sa-row-menu'); if (!m || m.dataset.id !== id) return r;
+      var dk = (document.getElementById('attendance-date') || {}).value || todayKey(), lp = saLPRec(id, dk);
+      var b = document.createElement('button'); b.type = 'button';
+      b.style.cssText = 'display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;padding:7px 8px;border-radius:8px;border:0;background:none;cursor:pointer';
+      b.onmouseover = function () { this.style.background = '#f1f5f9'; };
+      b.onmouseout = function () { this.style.background = 'none'; };
+      b.innerHTML = '<span style="flex:none">🕐</span><span><span style="display:block;font-weight:800;font-size:13px;color:#b45309">' +
+        (lp ? esc(saLPName(lp.tp)) + ' (แก้)' : 'มาสายรายคาบ') + '</span>' +
+        '<span style="display:block;font-size:11px;color:#64748b">เลือกคาบที่มาไม่ทัน — ไม่หักคะแนน</span></span>';
+      b.onclick = function (e) { e.stopPropagation(); var mm = document.getElementById('sa-row-menu'); if (mm) mm.remove(); saLP(id); };
+      m.appendChild(b);
+      var rect = btn.getBoundingClientRect();
+      m.style.top = Math.min(Math.max(8, window.innerHeight - m.offsetHeight - 12), rect.bottom + 4) + 'px';
+    } catch (e) {}
+    return r;
+  };
+})();
+
+
+/* 1.91.0 มือถือ: กดปุ่มที่แถบล่าง (หน้าหลัก / เช็คชื่อ / หักคะแนน / ความดี) แล้วแผงเมนูต้องปิดด้วย
+   เดิมตัวปิดแผงตั้งข้อยกเว้นไม่ให้แถบล่างปิดแผง กดหน้าหลักแล้วแผงจึงค้างทับหน้าอยู่อย่างนั้น */
+document.addEventListener('click', function (e) {
+  try {
+    if (!e.target.closest || !e.target.closest('#sa-mq-bar')) return;
+    var nav = document.getElementById('sa-nav');
+    if (nav && nav.classList.contains('sa-open')) setTimeout(function () { nav.classList.remove('sa-open'); }, 30);
+  } catch (err) {}
+}, true);
+
+
+/* 1.91.0 แถบล่างมือถือ: ปุ่มของหน้าที่กำลังเปิดอยู่ให้ขึ้นสีฟ้า จะได้รู้ว่าตอนนี้อยู่หน้าไหน */
+(function () {
+  function saMqPaint(v) {
+    var bar = document.getElementById('sa-mq-bar'); if (!bar) return;
+    [].forEach.call(bar.querySelectorAll('button'), function (b) {
+      var on = !!b.getAttribute('data-v') && b.getAttribute('data-v') === v;
+      b.style.background = on ? '#0284c7' : '#f1f5f9';
+      b.style.color = on ? '#ffffff' : '#475569';
+    });
+  }
+  window.saMqPaint = saMqPaint;
+  if (typeof switchView === 'function') {
+    var _s = switchView;
+    switchView = function (v) { var r = _s.apply(this, arguments); try { saMqPaint(v); } catch (e) {} return r; };
+  }
+  [500, 1500].forEach(function (t) { setTimeout(function () { try { saMqPaint('main'); } catch (e) {} }, t); });
 })();
 
 </script>
