@@ -8677,8 +8677,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.91.4', SA_VERSION_DATE = '14 ธ.ค. 2569';
+var SA_VERSION = '1.91.6', SA_VERSION_DATE = '14 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.91.6', '14 ธ.ค. 2569', '<b>ซิงก์ทันทีตอนเปิดโปรแกรม + เตือนเมื่อข้อมูลในเครื่องเก่า</b> เดิมซิงก์อัตโนมัติทำงาน 3 ทาง คือทุก 3 นาทีระหว่างเปิดค้างไว้ ตอนสลับกลับมาที่หน้าต่าง และตอนเน็ตหลุดแล้วกลับมา แต่ไม่มีตอน<b>เพิ่งเปิดโปรแกรม</b> เพราะเครื่องที่ออนไลน์อยู่แล้วจะไม่เกิดเหตุการณ์เน็ตกลับมา เครื่องที่เปิดมาใช้วันละครั้งจึงต้องรออีก 3 นาทีกว่าจะได้ข้อมูลใหม่ หรือไม่ได้เลยถ้าปิดก่อน ตอนนี้เปิดโปรแกรมปุ๊บซิงก์ให้เลย • และถ้าซิงก์ล่าสุดเกิน 1 วัน หน้าข้อมูลกลางจะขึ้นแถบเหลืองบอกตรง ๆ ว่าข้อมูลเก่ากี่วัน เพราะเครื่องหมายถูกสีเขียวบอกแค่ว่าตั้งค่าครบ ไม่ได้บอกว่าข้อมูลสด'],
+  ['1.91.5', '14 ธ.ค. 2569', '<b>บัตรแบบที่ 12 ออกแบบใหม่ทั้งหมด</b> เดิมคือ สองโทน เข้ม-อ่อน ซึ่งเอาสีเดียวกันมาทำเข้ม-อ่อน เลยแยกไม่ออกจากแบบข้างเคียง แบบใหม่ย้าย<b>แถบสีไปไว้ด้านล่าง</b> เป็นใบเดียวในชุดที่แถบไม่ได้อยู่หัวบัตร มองปราดเดียวรู้เลยว่าแบบไหน วันหมดอายุกับลายเซ็นอยู่บนแถบสีเป็นตัวอักษรขาว ใช้หน้าตาเดียวกันทั้งแนวนอนและแนวตั้ง เปลี่ยนชื่อแบบเป็น แถบสีด้านล่าง • <b>ตัวหนังสือในบัตรใหญ่ขึ้น 30%</b> โดยแถบเลื่อน ข้อความอื่น ยังอ่านว่า 100% เครื่องที่เคยตั้งไว้ 125% ระบบจะปรับกลับมาที่ 100% ให้เองครั้งเดียว ไม่ให้ตัวอักษรโตเกิน'],
   ['1.91.4', '14 ธ.ค. 2569', '<b>เพิ่มสีเหลืองทอง (#FFBC36) เป็นสีประจำโรงเรียนสำเร็จรูป</b> อยู่เป็นสีแรกในแถวสีประจำโรงเรียนของหน้าบัตรนักเรียน กดเลือกได้เลย ไม่ต้องเปิดวงล้อสีมาไล่หาเองทุกครั้ง'],
   ['1.91.3', '14 ธ.ค. 2569', '<b>บัตรนักเรียน: เลิกซ้ำกัน แบบไหนก็เป็นแบบนั้นจริง ๆ</b> เดิม 9 จาก 16 แบบในแนวนอนหน้าตาเหมือนกันสนิท (แถบหัวบัตร + รูปซ้าย + ชื่อขวา) ต่างกันแค่สีและลวดลายหัวบัตร เพราะแบบที่ออกแบบมาสำหรับแนวตั้งอย่าง แนวตั้งสมัยใหม่ แนวตั้งเน้นรูป สองโทน ไม่มีหน้าตาของตัวเองในแนวนอน เลยตกไปใช้โครงกลางร่วมกันหมด ตอนนี้แยกเป็นโครงจริง 5 แบบในแนวนอน (รูปซ้าย · รูปขวา · รูปสูงเต็มใบชื่อใหญ่ · แผงสีซ้ายวางรูป · ข้อมูลอยู่ในกรอบสี) และ 4 แบบในแนวตั้ง แล้วแจกไม่ให้ซ้ำกับแบบข้างเคียง'],
   ['1.91.2', '14 ธ.ค. 2569', '<b>บัตรนักเรียนแบบที่ 4: เอาเส้นตารางออก</b> เดิมเป็นตารางมีเส้นขอบทุกช่อง ดูเหมือนแบบฟอร์มราชการมากกว่าบัตรประจำตัว ตอนนี้ใช้การวางข้อมูลแบบเดียวกับแบบอื่น ๆ ชื่อเด่น ช่วงชั้นและเลขประจำตัวรองลงมา รูปอยู่ขวาเหมือนเดิม เปลี่ยนชื่อแบบเป็น ข้อมูลซ้าย - รูปขวา ให้ตรงกับของจริง'],
@@ -16800,12 +16802,13 @@ function saPrintMgSync() {
 
     /* ===== 1.65.0 เลือกแนวกระดาษเองได้ทุกแบบ =====
        แบบที่ยังไม่มีผังของแนวนั้น จะใช้ผังกลาง โดยยกลายเฉพาะตัวของแบบนั้นมาด้วย ข้อมูลเรียงเหมือนเดิมทุกแบบ */
-    var NP = { 5: 1, 6: 1, 12: 1 };
+    var NP = { 5: 1, 6: 1 };  /* 1.91.5 แบบ 12 ออกแบบใหม่เป็นแถบสีด้านล่าง ใช้โครงกลางทั้งสองแนว */
     /* แบบ 13-16 ใช้ผังกลางทั้งสองแนว (ยกลายเดิมที่โรงเรียนเลือกไว้กลับมา) */
-    if (k.design >= 13 || (P && !NP[k.design]) || (!P && NP[k.design])) return GEN();
+    if (k.design >= 13 || k.design === 12 || (P && !NP[k.design]) || (!P && NP[k.design])) return GEN();  /* 1.91.5 แบบ 12 ใช้โครงกลางทั้งสองแนว */
 
     function GEN() {
       var dg = k.design, g = { bg: k.washF ? washBg(c) : 'background:#fff', deco: '', white: 0, badge: '' };
+      var pad0 = (k.design === 9 ? '5mm' : '3.4mm'), footW = 0;
       var W = P ? 54 : 85.6, H = P ? 85.6 : 54;
       /* 1.66.3 แถบสีหัวบัตรเคยกำหนดความสูงกันเองคนละค่า (7-30 มม.) พอสลับแนวกระดาษ
          แถบเลยล้นลงไปทับบรรทัดแรกของเนื้อหา หรือสั้นกว่าหัวบัตรจนตรากับชื่อโผล่พ้นแถบ
@@ -16863,15 +16866,19 @@ function saPrintMgSync() {
         g.deco = '<div style="position:absolute;left:0;bottom:0;width:' + (P ? 48 : 62) + 'mm;height:' + (P ? 40 : 30) + 'mm;background:' + c.xl + ';clip-path:polygon(0 100%,0 18%,100% 100%)"></div>'
           + '<div style="position:absolute;left:0;top:0;bottom:0;width:1.2mm;background:' + c.m + '"></div>';
       } else if (dg === 12) {
-        /* สองโทนจริง: แถบบนเข้ม (ตัวหนังสือขาว) ต่อด้วยพื้นอ่อนไล่โทน (ตัวหนังสือเข้ม) */
-        g.bg = 'background:linear-gradient(180deg,' + c.xl + ' 0%,#ffffff 62%)'; g.white = 1;
-        topBand = (P ? 19 : HH) + .9;
-        g.deco = '<div style="position:absolute;left:0;right:0;top:0;height:' + (P ? 19 : HH) + 'mm;background:linear-gradient(135deg,#0f172a,' + c.d + ')"></div>'
-          + '<div style="position:absolute;left:0;right:0;top:' + (P ? 19 : HH) + 'mm;height:.9mm;background:' + c.m + '"></div>';
+        /* 1.91.5 ออกแบบใหม่ทั้งหมด — เดิมเป็น "สองโทนเข้ม-อ่อน" ซึ่งมาจากสีเดียวกันทั้งใบ
+           มองแล้วแยกไม่ออกจากแบบข้างเคียง ตอนนี้ย้ายแถบสีไปไว้ "ด้านล่าง" ใบเดียวในชุด
+           ที่แถบไม่ได้อยู่หัวบัตร จึงจำได้ทันทีว่าเป็นแบบไหน */
+        var bb = P ? 15 : 12.5;
+        g.bg = 'background:#fff';
+        g.deco = '<div style="position:absolute;left:0;right:0;bottom:0;height:' + bb + 'mm;background:linear-gradient(100deg,' + c.m + ',' + c.d + ')"></div>'
+          + '<div style="position:absolute;left:0;right:0;bottom:' + bb + 'mm;height:.7mm;background:' + c.l + '"></div>'
+          + '<div style="position:absolute;left:' + pad0 + ';right:' + pad0 + ';top:' + (P ? 15.4 : 11.6) + 'mm;height:.5mm;background:' + c.m + '"></div>';
+        footW = 1;
       }
       /* ทั้งใบเป็นสีเข้ม (12, 13) เนื้อหาต้องเป็นตัวอักษรขาวด้วย ไม่ใช่เฉพาะหัวบัตร */
       g.bodyW = (dg === 13) ? 1 : 0;
-      var W1 = g.white, pad = dg === 9 ? '5mm' : '3.4mm';
+      var W1 = g.white, pad = pad0;
       var hd = '<div style="position:relative;flex:none;display:flex;align-items:center;gap:1.8mm;padding:' + (dg === 2 || dg === 10 ? (P ? '2.2mm ' + pad + ' 0' : '2.4mm ' + pad + ' 0') : '2.6mm ' + pad + ' 0') + '">'
         + crestDot(P ? 8 : 9, W1)
         + '<div style="flex:1;min-width:0;line-height:1.2"><div style="font-size:' + fz(P ? 6.4 : 7.2) + ';font-weight:700;color:' + (W1 ? '#fff' : c.d) + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(shortName()) + '</div>'
@@ -16885,8 +16892,8 @@ function saPrintMgSync() {
       var TINT = g.bodyW ? 'rgba(255,255,255,.18)' : c.xl, EDGE = g.bodyW ? 'rgba(255,255,255,.65)' : c.m;
       /* แนวนอนจะมาถึง GEN เฉพาะแบบ 5, 6, 12 (แบบของแนวตั้ง) และ 13-16 — แจกโครงไม่ให้ซ้ำกับแบบข้างเคียง
          แนวตั้งมาถึง GEN เกือบทุกแบบยกเว้น 5, 6, 12 */
-      var LAY = P ? ({ 2: 'side', 7: 'side', 14: 'side', 10: 'tall', 11: 'tall', 16: 'tall', 4: 'inset', 9: 'inset', 13: 'inset', 15: 'inset' }[dg] || 'top')
-                  : ({ 5: 'right', 14: 'right', 6: 'tall', 15: 'tall', 12: 'panel', 16: 'panel', 13: 'inset' }[dg] || 'left');
+      var LAY = P ? ({ 2: 'side', 7: 'side', 14: 'side', 10: 'tall', 11: 'tall', 16: 'tall', 4: 'inset', 9: 'inset', 13: 'inset', 15: 'inset', 12: 'side' }[dg] || 'top')
+                  : ({ 5: 'right', 14: 'right', 6: 'tall', 15: 'tall', 16: 'panel', 13: 'inset' }[dg] || 'left');
       var body, BW = 'position:relative;flex:1;min-height:0;padding:' + padTop + 'mm ' + pad + ' 0;';
       if (P && LAY === 'side') {          /* แนวตั้ง: รูปซ้าย ข้อมูลขวา (ชิดล่างกันชื่อทับแถบสีหัวบัตร) */
         body = '<div style="' + BW + 'display:flex;gap:2.4mm;align-items:flex-end">'
@@ -16922,7 +16929,7 @@ function saPrintMgSync() {
           + photo(20, 25) + info(g.bodyW, { nm: 11, noTitle: 1 }) + '</div>';
       }
       var ft = '<div style="position:relative;flex:none;display:flex;justify-content:space-between;align-items:flex-end;gap:2mm;padding:0 ' + pad + ' ' + (dg === 9 ? '3mm' : '2mm') + '">'
-        + '<div style="min-width:0">' + dates(g.bodyW) + serialLine(g.bodyW) + '</div>' + (k.F.sign ? sign(g.bodyW) : '') + '</div>';
+        + '<div style="min-width:0">' + dates(footW || g.bodyW) + serialLine(footW || g.bodyW) + '</div>' + (k.F.sign ? sign(footW || g.bodyW) : '') + '</div>';
       var wm2 = k.F.wm ? wmark(P ? 24 : 30, .05) : '';
       return '<div class="sa-card" style="' + SH + ';' + g.bg + (scale ? ';transform:scale(' + scale + ');transform-origin:top left' : '') + '">'
         + wm2 + patOf(k, g.bodyW, k.patF ? null : 0) + g.deco + hd + body + ft + '</div>';
@@ -17195,7 +17202,8 @@ function saPrintMgSync() {
   var _F = window.saCardFront;
   if (typeof _F !== 'function') return;
   window.saCardFront = function (s, scale) {
-    var h = _F.apply(this, arguments), Z = ((saCardCfg() || {}).sz || {}), zt = +Z.text || 1, zn = +Z.name || 1, zg = +Z.gap || 1.25;
+    /* 1.91.5 ฐานขนาด "ข้อความอื่น" ใหญ่ขึ้น 30% แถบเลื่อนที่ 100% จึงเท่ากับ 130% ของเดิม */
+    var h = _F.apply(this, arguments), Z = ((saCardCfg() || {}).sz || {}), zt = (+Z.text || 1) * 1.3, zn = +Z.name || 1, zg = +Z.gap || 1.25;
     /* ขนาดที่ยังเป็นตัวเลขตรง ๆ (ไม่ผ่าน fz) — 8pt ขึ้นไปคือชื่อ/รหัสตัวใหญ่ ใช้ตัวคูณของชื่อ ที่เหลือใช้ตัวคูณข้อความ */
     h = h.replace(/font-size:(\d+(?:\.\d+)?)pt/g, function (m, n) { return 'font-size:calc(' + n + 'pt*var(' + (+n >= 8 ? '--zn' : '--zt') + '))'; });
     return h.replace('<div class="sa-card" style="', '<div class="sa-card" style="--zt:' + zt + ';--zn:' + zn + ';--zg:' + zg + ';');
@@ -17320,7 +17328,7 @@ function saPrintMgSync() {
   'กรอบเส้นคู่ + ลายน้ำตรา',
   'เสาสีช่วงชั้นด้านซ้าย',
   'คลื่นหัวบัตร',
-  'สองโทน เข้ม-อ่อน',
+  'แถบสีด้านล่าง',
   'สีเต็มใบตามช่วงชั้น',
   'ไล่ระดับสี 3 ชั้น',
   'โค้งมุมขวาบน',
@@ -17940,7 +17948,21 @@ window.saCardBackExtraUI = function (k) {
               } catch (e) { return ''; }
             })()
           + '<div class="text-xs text-emerald-900 mt-1">ซิงก์ล่าสุด ' + saSyncAgo(s.lastSync)
-          + (s.lastInfo ? ' · รับมา ' + (s.lastInfo.got || 0) + ' ส่งขึ้น ' + (s.lastInfo.sent || 0) + ' รายการ' : '') + '</div></div>'
+          + (s.lastInfo ? ' · รับมา ' + (s.lastInfo.got || 0) + ' ส่งขึ้น ' + (s.lastInfo.sent || 0) + ' รายการ' : '') + '</div>'
+          /* 1.91.6 เครื่องหมายถูกสีเขียวบอกแค่ว่า "ตั้งค่าครบแล้ว" ไม่ได้บอกว่าข้อมูลสดอยู่
+             ถ้าซิงก์ล่าสุดเกิน 1 วัน ต้องเตือนให้เห็นชัด ไม่งั้นครูจะเข้าใจว่าทุกอย่างปกติ */
+          + (function () {
+              try {
+                var ms = Date.now() - (+s.lastSync || 0), DAY = 86400000;
+                if (!s.lastSync || ms < DAY) return '';
+                var dd = Math.floor(ms / DAY);
+                return '<div class="rounded-lg border border-amber-300 bg-amber-50 p-2 mt-2 text-xs text-amber-900">'
+                  + '<b>ข้อมูลในเครื่องนี้เก่า ' + dd + ' วัน</b> — ยังไม่ได้รับของใหม่จากเครื่องอื่นเลยตั้งแต่ซิงก์ครั้งล่าสุด '
+                  + 'ถ้าเพิ่งเปิดโปรแกรม ระบบกำลังซิงก์ให้เอง รอสักครู่แล้วดูบรรทัดบนอีกที ถ้าตัวเลขยังไม่ขยับ แปลว่าต่อข้อมูลกลางไม่ได้ '
+                  + 'ให้กด <b>ซิงก์เดี๋ยวนี้</b> แล้วดูว่าขึ้นข้อความผิดพลาดว่าอะไร</div>';
+              } catch (e) { return ''; }
+            })()
+          + '</div>'
           + '<div class="rounded-lg border border-sky-200 bg-sky-50 p-3 mb-3 text-xs leading-relaxed text-slate-700"><b class="text-sky-900">จะใช้เครื่องที่ 2 (ไอแพด/คอมเครื่องอื่น) ทำอย่างไร</b>'
           + '<ol class="list-decimal ml-5 mt-1 space-y-0.5"><li>เปิดโปรแกรมที่เครื่องนั้น → เกณฑ์และระบบ → แท็บ ข้อมูลกลาง</li><li>ใส่ลิงก์ข้อมูลกลางอันเดียวกัน · ตั้งชื่อเครื่อง · ใส่รหัสจับคู่ → กด “จับคู่เครื่องนี้”</li>'
           + '<li>กด “ซิงก์เดี๋ยวนี้” ข้อมูลนักเรียน <b>และการตั้งค่าโรงเรียน (ห้อง ครู วันหยุด เกณฑ์ แบบบัตร)</b> จะลงมาเอง ไม่ต้องตั้งซ้ำ แล้วติ๊กซิงก์อัตโนมัติ</li><li>ที่คอมหลักติ๊ก “เครื่องหลัก (แอดมิน)” ไว้เครื่องเดียว — แก้ค่าที่นั่นที่เดียว เครื่องอื่นตามเอง</li></ol></div>';
@@ -21782,6 +21804,42 @@ document.addEventListener('click', function (e) {
     switchView = function (v) { var r = _s.apply(this, arguments); try { saMqPaint(v); } catch (e) {} return r; };
   }
   [500, 1500].forEach(function (t) { setTimeout(function () { try { saMqPaint('main'); } catch (e) {} }, t); });
+})();
+
+
+/* 1.91.5 ฐานตัวอักษรบัตรเปลี่ยน — ตั้งแถบเลื่อน "ข้อความอื่น" กลับไปที่ 100% ให้ครั้งเดียว
+   ไม่งั้นเครื่องที่เคยตั้งไว้ 125% จะกลายเป็น 162% ของเดิมทันที */
+(function () {
+  function mig() {
+    try {
+      var k = (typeof saCardCfg === 'function') ? saCardCfg() : null; if (!k) return;
+      k.sz = k.sz || {};
+      if (!k.sz.tbase) { k.sz.tbase = 1; k.sz.text = 1; try { saveData(); } catch (e) {} 
+        try { if (typeof saCardPreview === 'function') saCardPreview(); } catch (e) {} }
+    } catch (e) {}
+  }
+  [900, 2600].forEach(function (t) { setTimeout(mig, t); });
+})();
+
+
+/* ===== 1.91.6 ซิงก์ทันทีตอนเปิดโปรแกรม =====================================
+   เดิมซิงก์อัตโนมัติทำงาน 3 ทางคือ ทุก 3 นาทีระหว่างเปิดโปรแกรมค้างไว้ · ตอนสลับกลับมาที่หน้าต่าง ·
+   และตอนเน็ตหลุดแล้วกลับมา แต่ "ตอนเพิ่งเปิดโปรแกรม" ไม่มี เพราะเครื่องที่ออนไลน์อยู่แล้ว
+   จะไม่เกิดเหตุการณ์ online และหน้าต่างที่เพิ่งเปิดก็ยังไม่เกิด focus
+   เครื่องที่เปิดมาใช้วันละครั้งจึงต้องรออีก 3 นาทีกว่าจะได้ข้อมูลใหม่ หรือไม่ได้เลยถ้าปิดก่อน */
+(function () {
+  var done = 0;
+  function boot() {
+    if (done) return;
+    try {
+      var s = (typeof saSyncCfg === 'function') ? saSyncCfg() : null;
+      if (!s || !s.url || !s.token || !s.auto) return;
+      if (typeof saSyncNow !== 'function') return;
+      done = 1; saSyncNow(1);
+    } catch (e) {}
+  }
+  setTimeout(boot, 2500);
+  setTimeout(boot, 8000);
 })();
 
 </script>
