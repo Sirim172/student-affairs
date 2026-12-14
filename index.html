@@ -5475,7 +5475,10 @@ html{overflow-y:scroll}
  #sa-nav.sa-open{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;overflow-x:hidden;overflow-y:auto;position:fixed;left:8px;right:8px;max-height:calc(100vh - 150px);background:#1b365d;border-radius:14px;padding:8px!important;z-index:70;box-shadow:0 16px 40px rgba(0,0,0,.45);gap:2px!important}
  #sa-nav.sa-open button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:10px 12px!important;border:0!important;background:transparent!important;border-radius:10px!important;font-size:14px!important;color:#cbd5e1!important;box-shadow:none!important}
  #sa-nav.sa-open button i{width:20px;text-align:center;margin:0!important}
- #sa-nav.sa-open button.bg-sky-600,#sa-nav.sa-open button.bg-purple-700,#sa-nav.sa-open button[class*="bg-white"]{background:#0284c7!important;color:#fff!important;font-weight:800!important;box-shadow:inset 4px 0 0 #7dd3fc!important}
+ /* 1.91.7 เดิมมี button[class*="bg-white"] อยู่ในชุดตัวเลือกนี้ด้วย ซึ่งไปตรงกับปุ่มปกติทุกปุ่ม
+     เพราะปุ่มปกติมีคลาส hover:bg-white/10 ติดอยู่ ทั้งแผงเลยกลายเป็นสีฟ้าหมด
+     ตอนนี้เลือกเฉพาะปุ่มที่กำลังเปิดอยู่จริง และใช้ขีดทองบนพื้นน้ำเงินเดิมแทนสีฟ้าสด */
+  #sa-nav.sa-open button.bg-sky-600,#sa-nav.sa-open button.bg-purple-700{background:rgba(255,255,255,.16)!important;color:#fff!important;font-weight:800!important;box-shadow:inset 4px 0 0 #FFBC36!important}
  #sa-nav.sa-open .sa-navgrp{display:block;font-size:11px;font-weight:700;color:#7f9cc4;padding:8px 12px 2px}
 }
 @media(min-width:1024px){html{font-size:17px}}
@@ -8677,8 +8680,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.91.6', SA_VERSION_DATE = '14 ธ.ค. 2569';
+var SA_VERSION = '1.91.8', SA_VERSION_DATE = '14 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.91.8', '14 ธ.ค. 2569', '<b>ซิงก์ไม่สำเร็จจะไม่เงียบอีกต่อไป</b> ซิงก์อัตโนมัติถูกสั่งให้ทำงานแบบไม่รบกวน ข้อความผิดพลาดจึงไม่เคยถูกแสดงที่ไหนเลย เครื่องที่ถูกลบหรือถูกระงับจากข้อมูลกลาง หรือเครื่องที่ต่อเน็ตไม่ได้ จะดูเหมือนทุกอย่างปกติทั้งที่ส่งข้อมูลขึ้นไม่ได้สักรายการ ตอนนี้ระบบเก็บผลของครั้งล่าสุดไว้ทั้งสำเร็จและไม่สำเร็จ แล้วขึ้น<b>แถบแดง</b>ที่หน้าข้อมูลกลางบอกว่าพลาดเพราะอะไร ถ้าข้อความบ่งว่าถูกถอดสิทธิ์ จะบอกตรง ๆ ว่าเครื่องนี้น่าจะถูกลบหรือถูกระงับแล้ว ให้ไปเปิดสิทธิ์ที่เครื่องหลักหรือจับคู่ใหม่ พร้อมย้ำว่าข้อมูลในเครื่องยังอยู่ครบ ไม่ได้หายไปไหน'],
+  ['1.91.7', '14 ธ.ค. 2569', '<b>แก้แผงเมนูมือถือเป็นสีฟ้าทั้งแผง และไอคอนขึ้นเป็นสี่เหลี่ยมทึบ</b> สีฟ้าทั้งแผงเกิดจากชุดตัวเลือกของสไตล์มีคำว่า bg-white อยู่ด้วย ซึ่งไปตรงกับปุ่มปกติทุกปุ่ม เพราะปุ่มปกติมีคลาส hover:bg-white/10 ติดอยู่ ตอนนี้เลือกเฉพาะปุ่มที่กำลังเปิดอยู่จริง และเปลี่ยนจากพื้นฟ้าสดเป็น<b>ขีดสีทองด้านซ้าย</b>บนพื้นน้ำเงินเดิม เข้ากับโทนเมนูมากกว่า • สี่เหลี่ยมทึบที่ปุ่ม หักคะแนน กับ ความดี คือไอคอนที่ไม่มีอยู่ในชุดฟอนต์ที่ฝังในไฟล์ เบราว์เซอร์จึงวาดเป็นกล่องเปล่า เปลี่ยนเป็นไอคอนตราชั่ง (ชุดเดียวกับเมนูพฤติกรรม) และไอคอนเหรียญรางวัล ซึ่งมีอยู่จริง • ปุ่มที่เปิดอยู่ในแถบล่างใช้สีน้ำเงินเข้มของระบบแทนฟ้าสด'],
   ['1.91.6', '14 ธ.ค. 2569', '<b>ซิงก์ทันทีตอนเปิดโปรแกรม + เตือนเมื่อข้อมูลในเครื่องเก่า</b> เดิมซิงก์อัตโนมัติทำงาน 3 ทาง คือทุก 3 นาทีระหว่างเปิดค้างไว้ ตอนสลับกลับมาที่หน้าต่าง และตอนเน็ตหลุดแล้วกลับมา แต่ไม่มีตอน<b>เพิ่งเปิดโปรแกรม</b> เพราะเครื่องที่ออนไลน์อยู่แล้วจะไม่เกิดเหตุการณ์เน็ตกลับมา เครื่องที่เปิดมาใช้วันละครั้งจึงต้องรออีก 3 นาทีกว่าจะได้ข้อมูลใหม่ หรือไม่ได้เลยถ้าปิดก่อน ตอนนี้เปิดโปรแกรมปุ๊บซิงก์ให้เลย • และถ้าซิงก์ล่าสุดเกิน 1 วัน หน้าข้อมูลกลางจะขึ้นแถบเหลืองบอกตรง ๆ ว่าข้อมูลเก่ากี่วัน เพราะเครื่องหมายถูกสีเขียวบอกแค่ว่าตั้งค่าครบ ไม่ได้บอกว่าข้อมูลสด'],
   ['1.91.5', '14 ธ.ค. 2569', '<b>บัตรแบบที่ 12 ออกแบบใหม่ทั้งหมด</b> เดิมคือ สองโทน เข้ม-อ่อน ซึ่งเอาสีเดียวกันมาทำเข้ม-อ่อน เลยแยกไม่ออกจากแบบข้างเคียง แบบใหม่ย้าย<b>แถบสีไปไว้ด้านล่าง</b> เป็นใบเดียวในชุดที่แถบไม่ได้อยู่หัวบัตร มองปราดเดียวรู้เลยว่าแบบไหน วันหมดอายุกับลายเซ็นอยู่บนแถบสีเป็นตัวอักษรขาว ใช้หน้าตาเดียวกันทั้งแนวนอนและแนวตั้ง เปลี่ยนชื่อแบบเป็น แถบสีด้านล่าง • <b>ตัวหนังสือในบัตรใหญ่ขึ้น 30%</b> โดยแถบเลื่อน ข้อความอื่น ยังอ่านว่า 100% เครื่องที่เคยตั้งไว้ 125% ระบบจะปรับกลับมาที่ 100% ให้เองครั้งเดียว ไม่ให้ตัวอักษรโตเกิน'],
   ['1.91.4', '14 ธ.ค. 2569', '<b>เพิ่มสีเหลืองทอง (#FFBC36) เป็นสีประจำโรงเรียนสำเร็จรูป</b> อยู่เป็นสีแรกในแถวสีประจำโรงเรียนของหน้าบัตรนักเรียน กดเลือกได้เลย ไม่ต้องเปิดวงล้อสีมาไล่หาเองทุกครั้ง'],
@@ -17949,6 +17954,17 @@ window.saCardBackExtraUI = function (k) {
             })()
           + '<div class="text-xs text-emerald-900 mt-1">ซิงก์ล่าสุด ' + saSyncAgo(s.lastSync)
           + (s.lastInfo ? ' · รับมา ' + (s.lastInfo.got || 0) + ' ส่งขึ้น ' + (s.lastInfo.sent || 0) + ' รายการ' : '') + '</div>'
+          + (function () {
+              try {
+                if (!s.lastErr) return '';
+                var e2 = String(s.lastErr), kick = /revoke|ระงับ|ไม่พบเครื่อง|unknown device|not found|ไม่มีสิทธิ|unauthor|forbidden|token/i.test(e2);
+                return '<div class="rounded-lg border border-rose-300 bg-rose-50 p-2 mt-2 text-xs text-rose-900">'
+                  + '<b>ซิงก์ครั้งล่าสุดไม่สำเร็จ</b> — ' + (typeof esc === 'function' ? esc(e2) : e2)
+                  + (kick ? '<br><b>เครื่องนี้น่าจะถูกลบหรือถูกระงับจากข้อมูลกลางแล้ว</b> ข้อมูลที่บันทึกในเครื่องยังอยู่ครบ แต่ส่งขึ้นไม่ได้ '
+                          + 'ให้ไปที่เครื่องหลักแล้วเปิดสิทธิ์ให้ใหม่ หรือจับคู่เครื่องนี้ใหม่อีกครั้ง'
+                          : '<br>ข้อมูลที่บันทึกในเครื่องยังอยู่ครบ ไม่ได้หายไปไหน พอซิงก์ผ่านเมื่อไรจะส่งขึ้นให้เองทั้งหมด') + '</div>';
+              } catch (e) { return ''; }
+            })()
           /* 1.91.6 เครื่องหมายถูกสีเขียวบอกแค่ว่า "ตั้งค่าครบแล้ว" ไม่ได้บอกว่าข้อมูลสดอยู่
              ถ้าซิงก์ล่าสุดเกิน 1 วัน ต้องเตือนให้เห็นชัด ไม่งั้นครูจะเข้าใจว่าทุกอย่างปกติ */
           + (function () {
@@ -18556,7 +18572,13 @@ window.saSyncPairGo = function () {
     var sentAll = 0, staleAll = 0, rounds = 0, start = saSyncPendingCount();
     var fin = function (e1, a, e2, b) {
       busy = false; syncEndAt = Date.now();   /* 1.75.7 บันทึกที่เกิดจากการซิงก์เอง ไม่ใช่ข้อมูลใหม่ ห้ามเรียกซิงก์ซ้ำ */
-        var s = S(); if (!(e1 || e2)) s.lastSync = Date.now(); try { saveData(); } catch (e) {}   /* 1.75.6 ซิงก์ไม่สำเร็จ ไม่นับว่าซิงก์แล้ว */
+        /* 1.91.8 เก็บผลครั้งล่าสุดไว้ด้วย ไม่ใช่เก็บแค่ตอนสำเร็จ
+           ซิงก์อัตโนมัติส่งมาแบบ quiet เสมอ ข้อความผิดพลาดจึงไม่ถูกแสดงที่ไหนเลย
+           เครื่องที่ถูกลบออกจากข้อมูลกลางหรือเน็ตมีปัญหา จะเงียบสนิทราวกับทุกอย่างปกติ */
+        var s = S();
+        if (!(e1 || e2)) { s.lastSync = Date.now(); s.lastErr = ''; s.lastErrAt = 0; }
+        else { s.lastErr = String(((e1 || e2) && (e1 || e2).message) || 'ซิงก์ไม่สำเร็จ').slice(0, 200); s.lastErrAt = Date.now(); }
+        try { saveData(); } catch (e) {}   /* 1.75.6 ซิงก์ไม่สำเร็จ ไม่นับว่าซิงก์แล้ว */
         if (e1 || e2) { note('✕ ' + ((e1 || e2).message || 'ซิงก์ไม่สำเร็จ'), 'text-rose-700 font-bold'); return cb && cb(e1 || e2); }
         var msg = 'ซิงก์แล้ว · รับมา ' + ((a && a.got) || 0) + ' รายการ · ส่งขึ้น ' + ((b && b.sent) || 0) + ' รายการ';
         s.lastInfo = { got: (a && a.got) || 0, sent: (b && b.sent) || 0 }; try { saveData(); } catch (e) {}
@@ -20420,7 +20442,7 @@ window.saSyncRefetch = function () {
     var bar = document.createElement('div'); bar.id = 'sa-mq-bar'; bar.className = 'no-print sa-mq';
     bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid #cbd5e1;display:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:6px';
     /* 1.91.0 เปลี่ยนจากอิโมจิเป็นไอคอนชุดเดียวกับเมนูด้านข้าง ให้หน้าตาเป็นชุดเดียวกันทั้งระบบ */
-    var it = [['fa-house', 'หน้าหลัก', "switchView('main')", 'main'], ['fa-clipboard-check', 'เช็คชื่อ', "switchView('attendance')", 'attendance'], ['fa-circle-minus', 'หักคะแนน', "saMobBeh('deduct')", ''], ['fa-star', 'ความดี', "saMobBeh('good')", ''], ['fa-bars', 'เมนู', "saMobMenu()", '']];
+    var it = [['fa-house', 'หน้าหลัก', "switchView('main')", 'main'], ['fa-clipboard-check', 'เช็คชื่อ', "switchView('attendance')", 'attendance'], ['fa-scale-balanced', 'หักคะแนน', "saMobBeh('deduct')", ''], ['fa-award', 'ความดี', "saMobBeh('good')", ''], ['fa-bars', 'เมนู', "saMobMenu()", '']];
     bar.innerHTML = it.map(function (x) { return '<button type="button" data-v="' + x[3] + '" onclick="' + x[2] + '" style="flex:1;border-radius:10px;padding:9px 0 8px;font-size:12.5px;font-weight:800;color:#475569;background:#f1f5f9;line-height:1.25;transition:background .12s"><span style="display:block;font-size:22px;margin-bottom:4px;line-height:1"><i class="fa-solid ' + x[0] + '"></i></span>' + x[1] + '</button>'; }).join('');
     document.body.appendChild(bar);
     var mq = window.matchMedia('(max-width:640px)');
@@ -21794,7 +21816,7 @@ document.addEventListener('click', function (e) {
     var bar = document.getElementById('sa-mq-bar'); if (!bar) return;
     [].forEach.call(bar.querySelectorAll('button'), function (b) {
       var on = !!b.getAttribute('data-v') && b.getAttribute('data-v') === v;
-      b.style.background = on ? '#0284c7' : '#f1f5f9';
+      b.style.background = on ? '#1b365d' : '#f1f5f9';
       b.style.color = on ? '#ffffff' : '#475569';
     });
   }
