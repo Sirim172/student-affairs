@@ -8692,8 +8692,12 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.92.3', SA_VERSION_DATE = '14 ธ.ค. 2569';
+var SA_VERSION = '1.93.0', SA_VERSION_DATE = '14 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.93.0', '14 ธ.ค. 2569', '<b>ดึงข้อมูลลงทีละก้อน จบปัญหาเครื่องที่ตามไม่ทันอย่างถาวร</b> ขั้นดึงลงเคยขอของทั้งหมดมาในคำขอเดียว เครื่องที่หายไปหลายวันจึงล้มทุกครั้งและไม่มีวันกลับมาเอง ตอนนี้ขอทีละ 250 รายการ วนจนกว่าข้อมูลกลางจะบอกว่าหมด ทุกก้อนที่ลงมาถูกบันทึกทันที ถ้าก้อนที่ 5 พัง ก้อน 1-4 ยังอยู่ ไม่ต้องเริ่มใหม่ และมีตัวบอกว่ากำลังดึงก้อนที่เท่าไร เหลืออีกกี่รายการ <b>ต้องอัปเดตข้อมูลกลาง (Apps Script) เป็นรุ่น 0.4.0 ด้วย</b> จึงจะแบ่งก้อนได้จริง ถ้ายังเป็นรุ่นเก่าก็ยังใช้งานได้ตามปกติ แค่ไม่ได้แบ่งก้อน'],
+  ['1.92.6', '14 ธ.ค. 2569', '<b>เครื่องที่ตามข้อมูลกลางไม่ทัน บอกทางออกให้เลย</b> เดิมกดซิงก์แล้วไม่ผ่านก็ได้แต่กดซ้ำไปเรื่อย ๆ ซึ่งจะไม่มีวันผ่าน เพราะของที่ต้องดึงลงใหญ่เกินไปตั้งแต่แรก ตอนนี้ระบบนับจำนวนครั้งที่พลาดติดกัน พอครบ 2 ครั้งจะขึ้นวิธีแก้แบบ 4 ขั้นตอนที่ครูทำเองได้บนแถบเตือนหน้าหลัก คือสำรองข้อมูลจากเครื่องที่ปกติ แล้วมากู้คืนที่เครื่องนี้ จากนั้นซิงก์จะเหลือตามแค่ไม่กี่รายการ พร้อมบอกว่างานที่ยังไม่ได้ส่งขึ้นจะไม่หาย'],
+  ['1.92.5', '14 ธ.ค. 2569', '<b>แถบเตือนเรื่องซิงก์ย้ายมาอยู่หน้าหลัก ครูทุกคนเห็น</b> เดิมคำเตือนอยู่ในหน้าข้อมูลกลาง ซึ่งเปิดได้เฉพาะผู้ดูแลระบบ ครูประจำชั้นทั่วไปจึงไม่มีทางรู้เลยว่าเครื่องตัวเองค้างไม่ได้ซิงก์มากี่วันแล้ว เช็คชื่อไปก็ไม่มีใครเห็น ตอนนี้ถ้าเครื่องไหนไม่ได้ซิงก์เกิน 1 วัน หรือซิงก์ครั้งล่าสุดไม่สำเร็จ จะมีแถบเหลืองขึ้นบนสุดของหน้าหลัก บอกว่าเก่ากี่วันและพลาดเพราะอะไร พร้อมปุ่มซิงก์เดี๋ยวนี้ที่ครูทุกคนกดเองได้ มีตัวนับวินาทีให้ดู (การซิงก์ข้อมูลเช็คชื่อไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ) ถ้ายังไม่สำเร็จจะบอกให้แจ้งครูผู้ดูแลระบบ'],
+  ['1.92.4', '14 ธ.ค. 2569', '<b>ขยายเวลาขั้นดึงลงเป็น 5 นาที</b> ทดสอบกับเครื่องจริงที่ตามหลัง 5 วัน พบว่าที่ 162 วินาที ข้อมูลกลางยังทำงานส่งของให้อยู่ ไม่ได้ตาย แค่ของสะสมใหญ่กว่า 3 นาทีที่ให้ไว้ในเวอร์ชันก่อน ขยายเป็น 5 นาที ซึ่งยังอยู่ในขีดจำกัด 6 นาทีของ Google Apps Script'],
   ['1.92.3', '14 ธ.ค. 2569', '<b>แก้เครื่องที่ตามหลังหลายวันแล้วซิงก์ไม่ผ่านสักที</b> ขั้นส่งขึ้นถูกหั่นเป็นก้อนย่อยตั้งแต่เวอร์ชัน 1.88.0 แล้ว แต่ขั้น<b>ดึงลง</b>ไม่เคยถูกหั่นเลย เครื่องที่ตามหลังหลายวันจึงต้องดึงของสะสมทั้งหมดในคำขอเดียว ซึ่งใหญ่เกิน 45 วินาทีที่ตั้งไว้ พอหมดเวลาก็ล้มทั้งรอบ ไม่ได้อะไรลงมาสักรายการ แล้ววันรุ่งขึ้นยิ่งตามหลังมากขึ้นอีก กลายเป็นวงจรที่ไม่มีวันหลุด อธิบายได้ว่าทำไมเครื่องส่วนใหญ่ปกติ แต่เครื่องที่เคยหลุดไปสองสามวันจะไม่มีวันกลับมาเอง ตอนนี้ขั้นดึงลงมีเวลา 3 นาที (ข้อมูลกลางเองทำงานได้ถึง 6 นาที) และขอแบบแบ่งหน้าไปด้วยเผื่อข้อมูลกลางรุ่นใหม่รองรับ'],
   ['1.92.2', '14 ธ.ค. 2569', '<b>ลดการแย่งคิวกันเองของเครื่องทั้ง 18 เครื่อง</b> เดิมทุกเครื่องที่เปิดโปรแกรมค้างไว้จะยิงเข้าข้อมูลกลางทุก 3 นาที และยิงตรงนาทีเดียวกันด้วย Google Apps Script รับได้ทีละคำขอ ต้องเข้าคิว เครื่องท้ายแถวจึงรอจนหมดเวลาแล้วค้างที่ กำลังซิงก์... โดยไม่ได้ส่งขึ้นหรือดึงลงสักรายการ ตอนนี้ยืดรอบเป็น 10 นาที สุ่มเวลาให้เหลื่อมกันไม่เกิน 2 นาที และไม่ยิงเลยตอนที่หน้าต่างถูกซ่อนอยู่ การกดซิงก์เองและการส่งขึ้นหลังบันทึกยังทำงานทันทีเหมือนเดิม'],
   ['1.92.1', '14 ธ.ค. 2569', '<b>ทุกเมนูในแผงมือถือเป็นช่องของตัวเอง</b> เดิมมีแต่ช่องที่กำลังเปิดอยู่ที่เป็นกล่อง ที่เหลือเป็นตัวหนังสือลอย ๆ บนพื้นน้ำเงิน แตะแล้วไม่แน่ใจว่าโดนอันไหน ตอนนี้ทุกเมนูมีพื้นอ่อน เส้นขอบบาง มุมมน และเว้นระยะระหว่างช่อง เห็นขอบเขตของปุ่มชัด แตะง่ายขึ้น ส่วนช่องที่เปิดอยู่ยังเด่นกว่าด้วยขีดทอง ขอบทอง ไอคอนทอง และเงา'],
@@ -18404,13 +18408,13 @@ window.saSyncPairGo = function () {
     /* 1.92.3 ขั้นส่งขึ้นถูกหั่นเป็นก้อนย่อยตั้งแต่ 1.88.0 แล้ว แต่ขั้น "ดึงลง" ไม่เคยถูกหั่นเลย
        เครื่องที่ตามหลังหลายวันต้องดึงของสะสมทั้งหมดในคำขอเดียว ซึ่งใหญ่กว่า 45 วินาทีที่ตั้งไว้
        พอหมดเวลาก็ล้มเหลว ไม่ได้อะไรลงมาสักรายการ แล้ววันรุ่งขึ้นยิ่งตามหลังมากขึ้นอีก วนแบบนี้ไปเรื่อย ๆ
-       ให้เวลาขั้นดึงลงมากขึ้นเป็น 3 นาที (ข้อมูลกลางเองทำงานได้ถึง 6 นาที) และขอแบบแบ่งหน้าไปด้วย
+       ให้เวลาขั้นดึงลงมากขึ้นเป็น 5 นาที (ข้อมูลกลางเองทำงานได้ถึง 6 นาที) และขอแบบแบ่งหน้าไปด้วย
        ถ้าข้อมูลกลางรุ่นใหม่รองรับก็จะส่งมาเป็นก้อน ถ้ารุ่นเก่าไม่รู้จักก็ไม่เป็นไร ไม่กระทบอะไร */
-    saSyncCall({ action: 'pull', sinceSeq: s.seq || 0, limit: 400, __tmo: 180000 }, function (err, r) {
+    saSyncCall({ action: 'pull', sinceSeq: s.seq || 0, limit: 250, __tmo: 90000 }, function (err, r) {
       if (err) return done && done(err);
       if (!r || !r.ok) return done && done(new Error((r && r.code) || 'ดึงข้อมูลไม่สำเร็จ'));
       var items = r.items || [];
-      if (!items.length) { s.seq = r.seq || s.seq; return done && done(null, { got: 0 }); }
+      if (!items.length) { s.seq = r.seq || s.seq; try { saveData(); } catch (e) {} return done && done(null, { got: 0, more: !!(r && r.more) }); }
       backupOnce(function () {
         /* ตรวจก่อนทับ: ถ้าในเครื่องมีการแก้ที่ยังไม่ได้ส่ง และข้อมูลกลางก็มีของใหม่กว่า = ชนกัน ต้องถามครู */
         var snapNow = snapshot(), conflicts = [];
@@ -18436,7 +18440,7 @@ window.saSyncPairGo = function () {
         try { saveData(); } catch (e) {}
         if (typeof saRefreshAll === 'function') { try { saRefreshAll(); } catch (e) {} }
         var cfgIn = items.some(function (x) { return x.key === CFG_KEY; });
-        done && done(null, { got: items.length - conflicts.length, conflicts: conflicts.length, cfg: cfgIn });
+        done && done(null, { got: items.length - conflicts.length, conflicts: conflicts.length, cfg: cfgIn, more: !!(r && r.more), left: (r && r.left) || 0 });
       });
     });
   }
@@ -18596,7 +18600,7 @@ window.saSyncPairGo = function () {
     var t0 = Date.now(), tick = setInterval(function () {
       try {
         var sec = Math.round((Date.now() - t0) / 1000);
-        note('กำลังซิงก์กับข้อมูลกลาง... ' + sec + ' วินาที' + (sec >= 15 ? ' · กำลังดึงของสะสมลงมา เครื่องที่ตามหลังหลายวันอาจใช้เวลาถึง 3 นาที อย่าเพิ่งปิดหน้านี้' : ''), 'text-slate-500');
+        note('กำลังซิงก์กับข้อมูลกลาง... ' + sec + ' วินาที' + (sec >= 15 ? ' · กำลังดึงของสะสมลงมา เครื่องที่ตามหลังหลายวันอาจใช้เวลาถึง 5 นาที อย่าเพิ่งปิดหน้านี้' : ''), 'text-slate-500');
       } catch (e) {}
     }, 1000);
     var sentAll = 0, staleAll = 0, rounds = 0, start = saSyncPendingCount();
@@ -18607,8 +18611,8 @@ window.saSyncPairGo = function () {
            ซิงก์อัตโนมัติส่งมาแบบ quiet เสมอ ข้อความผิดพลาดจึงไม่ถูกแสดงที่ไหนเลย
            เครื่องที่ถูกลบออกจากข้อมูลกลางหรือเน็ตมีปัญหา จะเงียบสนิทราวกับทุกอย่างปกติ */
         var s = S();
-        if (!(e1 || e2)) { s.lastSync = Date.now(); s.lastErr = ''; s.lastErrAt = 0; }
-        else { s.lastErr = String(((e1 || e2) && (e1 || e2).message) || 'ซิงก์ไม่สำเร็จ').slice(0, 200); s.lastErrAt = Date.now(); }
+        if (!(e1 || e2)) { s.lastSync = Date.now(); s.lastErr = ''; s.lastErrAt = 0; s.failN = 0; }
+        else { s.lastErr = String(((e1 || e2) && (e1 || e2).message) || 'ซิงก์ไม่สำเร็จ').slice(0, 200); s.lastErrAt = Date.now(); s.failN = (+s.failN || 0) + 1; }
         try { saveData(); } catch (e) {}   /* 1.75.6 ซิงก์ไม่สำเร็จ ไม่นับว่าซิงก์แล้ว */
         if (e1 || e2) { note('✕ ' + ((e1 || e2).message || 'ซิงก์ไม่สำเร็จ'), 'text-rose-700 font-bold'); return cb && cb(e1 || e2); }
         var msg = 'ซิงก์แล้ว · รับมา ' + ((a && a.got) || 0) + ' รายการ · ส่งขึ้น ' + ((b && b.sent) || 0) + ' รายการ';
@@ -18622,7 +18626,25 @@ window.saSyncPairGo = function () {
         if (!quiet || (a && a.got) || (b && b.sent) || (b && b.stale) || (a && a.conflicts)) { if (typeof saSyncCard === 'function') { try { saSyncCard(1); } catch (e) {} } }   /* ไม่มีอะไรใหม่ ไม่ต้องวาดการ์ดใหม่ (หน้าจะได้ไม่ขยับ) */
         cb && cb(null);
     };
-    pull(function (e1, a) {
+    /* 1.93.0 ดึงลงทีละก้อนจนกว่าข้อมูลกลางจะบอกว่าหมดแล้ว
+       ทุกก้อนที่ลงมาถูกบันทึกทันที ถ้าก้อนที่ 5 พัง ก้อน 1-4 ยังอยู่ ไม่ต้องเริ่มใหม่
+       (ข้อมูลกลางรุ่นเก่าไม่ส่ง more มา ก็จะวนรอบเดียวเหมือนเดิม) */
+    var gotAll = 0, pulls = 0, cfgKeep = null;
+    var pullLoop = function (cbp) {
+      pulls++;
+      pull(function (e1, a) {
+        busyAt = Date.now();
+        if (e1) return cbp(e1, { got: gotAll });
+        gotAll += (a && a.got) || 0;
+        if (a && a.cfg) cfgKeep = a.cfg;
+        if (a && a.more && pulls < 200) {
+          note('กำลังดึงข้อมูลลง... ก้อนที่ ' + pulls + ' แล้ว (' + gotAll + ' รายการ)' + ((a.left) ? ' · เหลืออีก ' + a.left : ''), 'text-slate-500');
+          return pullLoop(cbp);
+        }
+        cbp(null, { got: gotAll, cfg: cfgKeep, conflicts: (a && a.conflicts) || 0 });
+      });
+    };
+    pullLoop(function (e1, a) {
       if (e1) { busyAt = Date.now(); return fin(e1, a, null, null); }
       var step = function (shrink) {
         rounds++;
@@ -21905,6 +21927,70 @@ document.addEventListener('click', function (e) {
   }
   setTimeout(boot, 2500);
   setTimeout(boot, 8000);
+})();
+
+
+/* ===== 1.92.5 แถบเตือนเรื่องซิงก์ที่ "หน้าหลัก" ใครก็เห็น ============================
+   หน้าข้อมูลกลางอยู่ในเกณฑ์และระบบ ซึ่งเปิดได้เฉพาะผู้ดูแลระบบ
+   ครูประจำชั้นทั่วไปจึงไม่มีทางรู้เลยว่าเครื่องตัวเองค้างไม่ได้ซิงก์มากี่วันแล้ว
+   เอามาไว้หน้าหลักให้เห็นทุกคน พร้อมปุ่มกดซิงก์เองได้ (การซิงก์ข้อมูลเช็คชื่อไม่ต้องใช้สิทธิ์ผู้ดูแล) */
+(function () {
+  function cfgS() { try { return (appData && appData.config && appData.config.sync) || {}; } catch (e) { return {}; } }
+  function paint() {
+    try {
+      var v = document.getElementById('view-main');
+      if (!v || v.classList.contains('hidden')) return;
+      var s = cfgS(), box = document.getElementById('sa-sync-warn');
+      if (!s.url || !s.token) { if (box) box.remove(); return; }
+      var DAY = 86400000, ms = Date.now() - (+s.lastSync || 0);
+      var bad = !!s.lastErr || !s.lastSync || ms > DAY;
+      if (!bad) { if (box) box.remove(); return; }
+      var dd = s.lastSync ? Math.floor(ms / DAY) : 0;
+      var head = !s.lastSync ? 'เครื่องนี้ยังไม่เคยซิงก์กับข้อมูลกลาง'
+               : ('ข้อมูลในเครื่องนี้เก่า ' + dd + ' วัน — ยังไม่ได้รับของใหม่จากเครื่องอื่น');
+      var sub = s.lastErr ? ('ครั้งล่าสุดไม่สำเร็จ: ' + (typeof esc === 'function' ? esc(String(s.lastErr)) : String(s.lastErr)))
+                          : 'งานที่บันทึกไว้ในเครื่องยังอยู่ครบ แต่ยังไม่ถูกส่งขึ้นให้เครื่องอื่นเห็น';
+      /* 1.92.6 พลาดติดกันหลายครั้ง = ตามไม่ทันจริง ไม่ใช่เน็ตสะดุดชั่วคราว
+         บอกทางออกที่ทำได้เองเลย แทนที่จะให้กดซิงก์ซ้ำไปเรื่อย ๆ โดยไม่มีวันผ่าน */
+      var rescue = (+s.failN || 0) >= 2 ? '<div class="mt-2 pt-2 border-t border-amber-300 text-xs text-amber-900 leading-relaxed">'
+        + '<b>กดซิงก์แล้วไม่ผ่านติดกัน ' + (+s.failN) + ' ครั้ง</b> — เครื่องนี้ตามข้อมูลกลางไม่ทันแล้ว กดซ้ำอีกก็จะไม่ผ่านเหมือนเดิม ทำแบบนี้แทนครับ<br>'
+        + '1. ไปที่<b>เครื่องที่ซิงก์ปกติ</b> กด <b>สำรองข้อมูล</b> ในเมนูซ้าย จะได้ไฟล์มา 1 ไฟล์<br>'
+        + '2. ส่งไฟล์มาที่เครื่องนี้ (ไลน์ อีเมล หรือแฟลชไดรฟ์)<br>'
+        + '3. ที่เครื่องนี้ไปที่ <b>เกณฑ์และระบบ → กู้คืนข้อมูล</b> แล้วเลือกไฟล์นั้น<br>'
+        + '4. เสร็จแล้วกดซิงก์อีกครั้ง คราวนี้เหลือตามแค่ไม่กี่รายการ ผ่านแน่นอน<br>'
+        + '<span class="text-amber-700">งานที่บันทึกไว้ในเครื่องนี้และยังไม่ได้ส่งขึ้น จะถูกส่งขึ้นให้หลังกู้คืนเสร็จ ไม่หาย</span></div>' : '';
+      if (!box) {
+        box = document.createElement('div'); box.id = 'sa-sync-warn';
+        box.className = 'rounded-xl border border-amber-300 bg-amber-50 p-3 mb-3';
+        v.insertBefore(box, v.firstChild);
+      }
+      box.innerHTML = '<div class="flex flex-wrap items-center gap-2">'
+        + '<div class="flex-1 min-w-[200px]"><div class="font-bold text-amber-900 text-sm">⚠ ' + head + '</div>'
+        + '<div class="text-xs text-amber-800 mt-0.5">' + sub + '</div></div>'
+        + '<button type="button" id="sa-sync-warn-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-sm font-bold">ซิงก์เดี๋ยวนี้</button></div>'
+        + '<div id="sa-sync-warn-out" class="text-xs text-amber-900 mt-1.5"></div>' + rescue;
+      var b = document.getElementById('sa-sync-warn-btn');
+      if (b) b.onclick = function () {
+        var out = document.getElementById('sa-sync-warn-out'); b.disabled = true; b.textContent = 'กำลังซิงก์…';
+        var t0 = Date.now(), tk = setInterval(function () {
+          if (out) out.textContent = 'กำลังซิงก์กับข้อมูลกลาง… ' + Math.round((Date.now() - t0) / 1000) + ' วินาที (เครื่องที่ตามหลังหลายวันอาจใช้เวลาหลายนาที อย่าเพิ่งปิด)';
+        }, 1000);
+        try {
+          saSyncNow(1, function (err) {
+            clearInterval(tk); b.disabled = false; b.textContent = 'ซิงก์เดี๋ยวนี้';
+            if (out) out.textContent = err ? ('✕ ยังไม่สำเร็จ: ' + (err.message || '')) + ' — แจ้งครูผู้ดูแลระบบด้วย' : '✓ ซิงก์เรียบร้อยแล้ว';
+            setTimeout(paint, 1500);
+          });
+        } catch (e) { clearInterval(tk); b.disabled = false; b.textContent = 'ซิงก์เดี๋ยวนี้'; }
+      };
+    } catch (e) {}
+  }
+  window.saSyncWarn = paint;
+  if (typeof switchView === 'function') {
+    var _s = switchView;
+    switchView = function (v) { var r = _s.apply(this, arguments); setTimeout(paint, 150); return r; };
+  }
+  setTimeout(paint, 3000); setInterval(paint, 20000);
 })();
 
 </script>
