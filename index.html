@@ -8677,8 +8677,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.91.1', SA_VERSION_DATE = '14 ธ.ค. 2569';
+var SA_VERSION = '1.91.3', SA_VERSION_DATE = '14 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.91.3', '14 ธ.ค. 2569', '<b>บัตรนักเรียน: เลิกซ้ำกัน แบบไหนก็เป็นแบบนั้นจริง ๆ</b> เดิม 9 จาก 16 แบบในแนวนอนหน้าตาเหมือนกันสนิท (แถบหัวบัตร + รูปซ้าย + ชื่อขวา) ต่างกันแค่สีและลวดลายหัวบัตร เพราะแบบที่ออกแบบมาสำหรับแนวตั้งอย่าง แนวตั้งสมัยใหม่ แนวตั้งเน้นรูป สองโทน ไม่มีหน้าตาของตัวเองในแนวนอน เลยตกไปใช้โครงกลางร่วมกันหมด ตอนนี้แยกเป็นโครงจริง 5 แบบในแนวนอน (รูปซ้าย · รูปขวา · รูปสูงเต็มใบชื่อใหญ่ · แผงสีซ้ายวางรูป · ข้อมูลอยู่ในกรอบสี) และ 4 แบบในแนวตั้ง แล้วแจกไม่ให้ซ้ำกับแบบข้างเคียง'],
+  ['1.91.2', '14 ธ.ค. 2569', '<b>บัตรนักเรียนแบบที่ 4: เอาเส้นตารางออก</b> เดิมเป็นตารางมีเส้นขอบทุกช่อง ดูเหมือนแบบฟอร์มราชการมากกว่าบัตรประจำตัว ตอนนี้ใช้การวางข้อมูลแบบเดียวกับแบบอื่น ๆ ชื่อเด่น ช่วงชั้นและเลขประจำตัวรองลงมา รูปอยู่ขวาเหมือนเดิม เปลี่ยนชื่อแบบเป็น ข้อมูลซ้าย - รูปขวา ให้ตรงกับของจริง'],
   ['1.91.1', '14 ธ.ค. 2569', '<b>แก้ใบสรุปเวลาเรียน (ร้อยละ) พิมพ์แล้วขอบแหว่งและล้นไปหน้า 2</b> ใบนี้ถูกตั้งให้พิมพ์ชนขอบกระดาษ (ขอบ 0) แล้ววางตารางกว้างเกือบเต็ม 297 มม. แต่เครื่องพิมพ์ทุกรุ่นพิมพ์ชิดขอบจริงไม่ได้ มีพื้นที่พิมพ์ไม่ได้ราว 4–5 มม. รอบแผ่น ชื่อนักเรียนฝั่งซ้ายกับช่องสิทธิ์สอบฝั่งขวาจึงโดนตัด และส่วนที่ล้นถูกดันไปเป็นหน้า 2 <b>ตัวอย่างบนจอไม่ได้จำลองขอบที่พิมพ์ไม่ได้ จึงดูเหมือนพอดี</b> ทั้งที่ของจริงไม่พอดี — ไม่ใช่เรื่องขนาดตัวอักษรต่างกัน ตอนนี้ใบนี้เว้นขอบจริง 6 มม. และย่อความกว้างตารางให้อยู่ในพื้นที่พิมพ์ได้จริง เหลือที่ว่างกันชนขอบอีกราว 7 มม. ต่อข้าง พิมพ์ได้ 1 หน้าครบทุกคอลัมน์'],
   ['1.91.0', '14 ธ.ค. 2569', '<b>มาสายรายคาบ + ตั้งเส้นแบ่งเช้า–บ่ายเองได้</b> เกณฑ์และระบบ → ตารางเรียนและเวลา เพิ่มช่อง <b>ช่วงเช้าจบที่คาบที่</b> เดิมระบบหารครึ่งเองตายตัว เทอมไหนโรงเรียนปรับเป็นเช้า 4 บ่าย 2 ปุ่มลาเช้าจะติ๊กผิด ตอนนี้แก้เลขเดียวแล้วปุ่มลาเช้า/ลาบ่ายและสายรายคาบเปลี่ยนตามทั้งระบบ • ใบเช็คชื่อรายวัน เมนู จัดการ ▾ เพิ่ม <b>มาสายรายคาบ</b> เลือกคาบที่มาไม่ทันได้หลายคาบ <b>ไม่หักคะแนน</b> และเลือกได้ว่าจะตั้งสถานะวันนี้เป็น สาย ด้วยไหม • คาบที่มาสายไปขึ้นในหน้า เวลาเรียนรายวิชา เป็นรหัส ส พร้อมรายละเอียด ครูประจำวิชาจึงเห็นว่าคาบตัวเองเด็กมาไม่ทัน แยกจากลาและหนีชัดเจน และไม่ตัดชั่วโมงเรียนทิ้ง • <b>มือถือ:</b> กดปุ่มที่แถบล่างแล้วแผงเมนูปิดตามแล้ว เดิมกดหน้าหลักแล้วแผงค้างทับหน้าอยู่ และหน้าที่กำลังเปิดอยู่ในแผงเมนูขึ้นสีฟ้าชัดเจนพร้อมขีดบอกด้านซ้าย จากเดิมเป็นสีเทาจางแทบแยกไม่ออก • <b>เปลี่ยนไอคอนแถบล่างบนมือถือ</b> จากอิโมจิ (🏠 ✅ ➖ ⭐ ☰) เป็นไอคอนชุดเดียวกับเมนูด้านข้าง หน้าตาเป็นชุดเดียวกันทั้งระบบ และปุ่มของหน้าที่เปิดอยู่ขึ้นสีฟ้า ปุ่มใหญ่ขึ้นให้กดง่ายบนไอโฟน (ไอคอน 22 จุด ตัวอักษร 12.5 จุด) พร้อมเว้นที่ท้ายหน้าเพิ่มไม่ให้แถบบังเนื้อหา'],
   ['1.90.6', '14 ธ.ค. 2569', '<b>เมนูซ้าย: ทุกหน้าติดสีเหมือนกันหมดแล้ว</b> เดิม 5 หน้าคือ คัดกรองนักเรียน บันทึกงานประจำวัน เวลาเรียนรายวิชา บัตรนักเรียน และคู่มือการใช้งาน กดแล้วไม่ติดสี แถมปุ่มหน้าก่อนหน้าก็ไม่ถูกล้างสี เลยดูเหมือนยังอยู่หน้าเดิม เพราะหน้าเหล่านี้เพิ่มเข้ามาทีหลัง แต่ยังไม่มีชื่ออยู่ในรายการที่ระบบใช้ไล่เปลี่ยนสี ตอนนี้เลิกใช้รายชื่อตายตัวแล้ว ระบบไล่จากปุ่มที่มีจริงในเมนู หน้าใหม่ในอนาคตจะติดสีเองอัตโนมัติ'],
@@ -16875,12 +16877,47 @@ function saPrintMgSync() {
         + '<div style="font-size:' + fz(4.2) + ';color:' + (W1 ? WT : '#64748b') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + E(addrLine() || affil()) + '</div></div>'
         + (P ? '' : badge('บัตรประจำตัวนักเรียน', W1, dg === 4 || dg === 11)) + '</div>';
       var padTop = Math.max(P ? 2.2 : 2, topBand - HH + 2.2);
-      var body;
-      if (P) {
-        body = '<div style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;padding:' + padTop + 'mm ' + pad + ' 0;min-height:0">'
+      /* 1.91.3 เดิมทุกแบบที่ตกมาใช้ GEN ใช้โครงเดียวกันหมด (แนวนอน = รูปซ้าย-ข้อมูลขวา)
+         ต่างกันแค่ลวดลายหัวบัตร บัตรจึงดูเหมือนกันถึง 9 แบบจาก 16 แบบ
+         ตรงนี้แยกเป็นโครงจริง 5 แบบในแนวนอน และ 4 แบบในแนวตั้ง แล้วแจกให้ไม่ซ้ำกับเพื่อนบ้าน */
+      /* สีพื้นของกรอบ/แผงในเนื้อบัตร ต้องดูจาก g.bodyW (ตัวอักษรเนื้อหาเป็นสีขาวไหม) ไม่ใช่ g.white ซึ่งเป็นของหัวบัตร */
+      var TINT = g.bodyW ? 'rgba(255,255,255,.18)' : c.xl, EDGE = g.bodyW ? 'rgba(255,255,255,.65)' : c.m;
+      /* แนวนอนจะมาถึง GEN เฉพาะแบบ 5, 6, 12 (แบบของแนวตั้ง) และ 13-16 — แจกโครงไม่ให้ซ้ำกับแบบข้างเคียง
+         แนวตั้งมาถึง GEN เกือบทุกแบบยกเว้น 5, 6, 12 */
+      var LAY = P ? ({ 2: 'side', 7: 'side', 14: 'side', 10: 'tall', 11: 'tall', 16: 'tall', 4: 'inset', 9: 'inset', 13: 'inset', 15: 'inset' }[dg] || 'top')
+                  : ({ 5: 'right', 14: 'right', 6: 'tall', 15: 'tall', 12: 'panel', 16: 'panel', 13: 'inset' }[dg] || 'left');
+      var body, BW = 'position:relative;flex:1;min-height:0;padding:' + padTop + 'mm ' + pad + ' 0;';
+      if (P && LAY === 'side') {          /* แนวตั้ง: รูปซ้าย ข้อมูลขวา (ชิดล่างกันชื่อทับแถบสีหัวบัตร) */
+        body = '<div style="' + BW + 'display:flex;gap:2.4mm;align-items:flex-end">'
+          + photo(19, 24) + '<div style="flex:1;min-width:0">' + info(g.bodyW, { nm: 8, noTitle: 1 }) + '</div></div>';
+      } else if (P && LAY === 'tall') {   /* แนวตั้ง: รูปใหญ่เต็มความกว้าง */
+        body = '<div style="' + BW + 'display:flex;flex-direction:column;align-items:center">'
+          + photo(31, 39) + '<div style="width:100%;text-align:center;margin-top:1mm">' + info(g.bodyW, { nm: 10, noTitle: 1 }) + '</div></div>';
+      } else if (P && LAY === 'inset') {  /* แนวตั้ง: ข้อมูลอยู่ในกรอบสีอ่อน */
+        body = '<div style="' + BW + 'display:flex;flex-direction:column;align-items:center">'
+          + photo(21, 27) + '<div style="width:100%;margin-top:1.4mm;background:' + TINT + ';border-radius:1.6mm;padding:1.2mm 1.8mm;text-align:center">'
+          + info(g.bodyW, { nm: 9 }) + '</div></div>';
+      } else if (P) {                     /* แนวตั้ง: รูปบน ข้อมูลล่าง (แบบเดิม) */
+        body = '<div style="' + BW + 'display:flex;flex-direction:column;align-items:center">'
           + photo(22, 28) + '<div style="width:100%;text-align:center;margin-top:1.4mm">' + info(g.bodyW, { nm: 9 }) + '</div></div>';
-      } else {
-        body = '<div style="position:relative;flex:1;display:flex;gap:2.8mm;padding:' + padTop + 'mm ' + pad + ' 0;min-height:0;align-items:flex-start">'
+      } else if (LAY === 'right') {       /* แนวนอน: ข้อมูลซ้าย รูปขวา */
+        body = '<div style="' + BW + 'display:flex;gap:2.8mm;align-items:flex-start;flex-direction:row-reverse">'
+          + photo(20, 25) + '<div style="flex:none;width:.3mm;align-self:stretch;background:' + (g.bodyW ? 'rgba(255,255,255,.45)' : c.l) + '"></div>'
+          + '<div style="flex:1;min-width:0">' + info(g.bodyW, { nm: 11, noTitle: 1 }) + '</div></div>';
+      } else if (LAY === 'tall') {        /* แนวนอน: รูปสูงเต็มตัวบัตร ชื่อใหญ่ */
+        body = '<div style="' + BW + 'display:flex;gap:3mm;align-items:stretch">'
+          + '<div style="flex:none;display:flex;align-items:stretch">' + photo(26, 33) + '</div>'
+          + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center">' + info(g.bodyW, { nm: 13, noTitle: 1 }) + '</div></div>';
+      } else if (LAY === 'panel') {       /* แนวนอน: แผงสีซ้ายวางรูป ข้อมูลพื้นขาวขวา */
+        body = '<div style="position:relative;flex:1;min-height:0;display:flex;padding:' + padTop + 'mm 0 0">'
+          + '<div style="flex:none;width:31mm;background:' + (g.bodyW ? 'rgba(255,255,255,.22)' : c.m) + ';border-radius:0 2.4mm 2.4mm 0;display:flex;align-items:center;justify-content:center;padding:1.4mm">' + photo(20, 25) + '</div>'
+          + '<div style="flex:1;min-width:0;padding:0 ' + pad + ' 0 2.6mm;display:flex;flex-direction:column;justify-content:center">' + info(g.bodyW, { nm: 11, noTitle: 1 }) + '</div></div>';
+      } else if (LAY === 'inset') {       /* แนวนอน: ข้อมูลอยู่ในกรอบสีอ่อน */
+        body = '<div style="' + BW + 'display:flex;gap:2.6mm;align-items:stretch">'
+          + '<div style="flex:none;display:flex;align-items:flex-start">' + photo(20, 25) + '</div>'
+          + '<div style="flex:1;min-width:0;background:' + TINT + ';border:.3mm solid ' + EDGE + ';border-radius:1.8mm;padding:1.4mm 2.2mm;display:flex;flex-direction:column;justify-content:center">' + info(g.bodyW, { nm: 11, noTitle: 1 }) + '</div></div>';
+      } else {                            /* แนวนอน: รูปซ้าย ข้อมูลขวา (แบบเดิม) */
+        body = '<div style="' + BW + 'display:flex;gap:2.8mm;align-items:flex-start">'
           + photo(20, 25) + info(g.bodyW, { nm: 11, noTitle: 1 }) + '</div>';
       }
       var ft = '<div style="position:relative;flex:none;display:flex;justify-content:space-between;align-items:flex-end;gap:2mm;padding:0 ' + pad + ' ' + (dg === 9 ? '3mm' : '2mm') + '">'
@@ -16914,18 +16951,10 @@ function saPrintMgSync() {
           + '<div style="min-width:0">' + serialLine() + '</div>' + (k.F.sign ? sign() : '') + '</div></div></div>';
         break;
 
-      case 4: /* ตารางข้อมูลมีเส้น */
-        var rws = '', RL = 'font-size:5pt;color:#475569;padding:.6mm 1.4mm;border:.12mm solid ' + c.l + ';white-space:nowrap;background:#f8fafc',
-            RV = 'font-size:6pt;font-weight:700;padding:.6mm 1.4mm;border:.12mm solid ' + c.l;
-        function rw(a, b) { rws += '<tr><td style="' + RL + '">' + a + '</td><td style="' + RV + '">' + b + '</td></tr>'; }
-        if (k.F.sid) rw('เลขประจำตัวนักเรียน', E(d.id));
-        if (k.F.name) rw('ชื่อ-สกุล', E(d.name));
-        if (k.F.cidF && d.cid) rw('เลขประจำตัวประชาชน', E(d.cid));
-        if (k.F.dob && d.dob) rw('วันเดือนปีเกิด', E(d.dob));
-        if (k.F.stage) rw('ช่วงชั้นที่', '<span style="color:' + c.d + '">' + d.stage + ' · ' + E(d.stageTxt) + '</span>');
+      case 4: /* ข้อมูลซ้าย - รูปขวา (1.91.2 เอาเส้นตารางออก ใช้ข้อมูลแบบเดิมเหมือนแบบอื่น) */
         x = head(0, badge('บัตรประจำตัวนักเรียน', 0, 1), 8) + rule()
           + '<div style="position:relative;flex:1;display:flex;gap:2.6mm;padding:1.8mm 3.4mm 0;min-height:0;align-items:flex-start">'
-          + '<div style="flex:1;min-width:0"><table style="width:100%;border-collapse:collapse">' + rws + '</table></div>'
+          + '<div style="flex:1;min-width:0">' + info(0, { noTitle: 1 }) + '</div>'
           + photo(17, 21) + '</div>' + foot();
         break;
 
@@ -17282,7 +17311,7 @@ function saPrintMgSync() {
   'มาตรฐานคลาสสิก',
   'แถบชื่อแนวตั้ง',
   'ซ้ายรูป-ขวาข้อมูล',
-  'ตารางข้อมูลมีเส้น',
+  'ข้อมูลซ้าย - รูปขวา',
   'แนวตั้งสมัยใหม่',
   'แนวตั้งเน้นรูป',
   'ตัดเฉียงโมเดิร์น',
