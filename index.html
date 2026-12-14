@@ -8185,17 +8185,18 @@ function saNewYearOpen() {
   var f = 'class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white"', lb = 'class="block text-[11px] font-bold text-slate-600 mb-0.5"', plan = saYrPlan();
   var rows = plan.map(function (p, i) { return '<tr class="border-t"><td class="p-1.5 font-bold">' + esc(p.from) + ' <span class="text-slate-400 font-normal">(' + p.n + ' คน)</span></td><td class="p-1.5">→</td><td class="p-1.5"><input id="ny-m' + i + '" value="' + esc(p.to) + '" placeholder="ห้องใหม่" class="w-24 px-2 py-1 border rounded text-xs"></td><td class="p-1.5"><label class="text-xs"><input type="checkbox" id="ny-g' + i + '"' + (p.grad ? ' checked' : '') + ' class="mr-1">จบการศึกษา</label></td></tr>'; }).join('');
   m.innerHTML = '<div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl p-5 space-y-3 text-sm my-auto"><div class="flex items-start justify-between"><div class="font-black text-slate-800 text-base">ปิดปีการศึกษา • ขึ้นชั้นทั้งโรงเรียน • เปิดปีใหม่</div><button type="button" onclick="document.getElementById(\'sa-ny\').remove()" class="text-2xl text-slate-400 px-2">×</button></div>' +
-    '<div class="text-xs text-slate-600 leading-relaxed">ทำครั้งเดียวจบ: <b>① เก็บข้อมูลปีนี้ลงเครื่องเป็นไฟล์ปี + เก็บถาวรในระบบ ② ขึ้นชั้นทุกห้องพร้อมกัน ③ เริ่มปีใหม่ที่ว่างเปล่า</b> คะแนนพฤติกรรมของนักเรียน<b>ตามไปด้วยเหมือนเดิม</b> (ถ้าไม่ติ๊กรีเซ็ต) แล้วดูรายงาน "คะแนนยกมา" ที่หน้า "ย้ายห้อง / ขึ้นชั้น" เพื่อตรวจ/ปรับทีหลัง ทำพลาดกด "ย้อนกลับปีล่าสุด" ได้</div>' +
+    '<div class="text-xs text-slate-600 leading-relaxed">ทำครั้งเดียวจบ: <b>① เก็บข้อมูลปีนี้ลงเครื่องเป็นไฟล์ปี + เก็บถาวรในระบบ ② ขึ้นชั้นทุกห้องพร้อมกัน ③ เริ่มปีใหม่ที่ว่างเปล่า</b> คะแนนพฤติกรรมของนักเรียน<b>ตามไปด้วยเหมือนเดิม</b> (ถ้าไม่ติ๊กรีเซ็ต) และ<b>รายการหักคะแนน/ความดีติดตัวเด็กไปจนจบ</b> (ถ้าไม่ติ๊กล้างประวัติ) แล้วดูรายงาน "คะแนนยกมา" ที่หน้า "ย้ายห้อง / ขึ้นชั้น" เพื่อตรวจ/ปรับทีหลัง ทำพลาดกด "ย้อนกลับปีล่าสุด" ได้</div>' +
     '<div class="grid grid-cols-2 gap-2.5"><div><label ' + lb + '>เปิดเทอม 1 (ปีใหม่)</label><input type="date" id="ny-t1s" value="' + sh(c.term1Start) + '" ' + f + '></div><div><label ' + lb + '>ปิดเทอม 1</label><input type="date" id="ny-t1e" value="' + sh(c.term1End) + '" ' + f + '></div><div><label ' + lb + '>เปิดเทอม 2</label><input type="date" id="ny-t2s" value="' + sh(c.term2Start) + '" ' + f + '></div><div><label ' + lb + '>ปิดเทอม 2</label><input type="date" id="ny-t2e" value="' + sh(c.term2End) + '" ' + f + '></div></div>' +
     '<label class="block font-bold"><input type="checkbox" id="ny-pro" checked class="mr-1" onchange="document.getElementById(\'ny-map\').style.display=this.checked?\'\':\'none\'">ขึ้นชั้นนักเรียนทุกห้องพร้อมกัน (มีผลวันเปิดเทอม 1)</label>' +
     '<div id="ny-map" class="border rounded-lg overflow-hidden"><table class="w-full text-sm"><tbody>' + (rows || '<tr><td class="p-2 text-slate-500">ไม่พบห้องที่มีนักเรียน</td></tr>') + '</tbody></table><div class="text-[11px] text-slate-500 p-2 bg-slate-50">ระบบเดาห้องใหม่ให้ (ป.4/1→ป.5/1, ป.6/1→ม.1/1, ชั้นสูงสุด→จบ) แก้ได้ • ครูประจำชั้นของห้องใหม่ไปกำหนดที่ "ข้อมูลโรงเรียน" • นักเรียนใหม่ใช้ "ย้ายเข้า"/นำเข้ารายชื่อ</div></div>' +
-    '<label class="block"><input type="checkbox" id="ny-reset" class="mr-1">รีเซ็ตคะแนนพฤติกรรมของทุกคนเป็น 100 <span class="text-slate-500">(ไม่ติ๊ก = คะแนนเดิมตามไปด้วย)</span></label><label class="block"><input type="checkbox" id="ny-hol" checked class="mr-1">ลบวันหยุดของปีเก่า (แล้วไปเพิ่มวันหยุดปีใหม่ที่ "ข้อมูลโรงเรียน")</label>' +
+    '<label class="block"><input type="checkbox" id="ny-reset" class="mr-1">รีเซ็ตคะแนนพฤติกรรมของทุกคนเป็น 100 <span class="text-slate-500">(ไม่ติ๊ก = คะแนนเดิมตามไปด้วย)</span></label><label class="block"><input type="checkbox" id="ny-bclr" class="mr-1">ล้าง<b>รายการหักคะแนน/ความดี</b>ของปีเก่าออกจากหน้าใช้งาน <span class="text-slate-500">(ไม่ติ๊ก = ประวัติติดตัวเด็กไปจนจบ แนะนำ)</span></label><label class="block"><input type="checkbox" id="ny-hol" checked class="mr-1">ลบวันหยุดของปีเก่า (แล้วไปเพิ่มวันหยุดปีใหม่ที่ "ข้อมูลโรงเรียน")</label>' +
     '<div class="flex gap-2 pt-1"><button type="button" onclick="saNewYearGo()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg font-bold">ดำเนินการ</button><button type="button" onclick="document.getElementById(\'sa-ny\').remove()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-bold">ยกเลิก</button></div></div>';
 }
 function saNewYearGo() {
   var g = function (i) { return document.getElementById(i).value; }, c = appData.config, a = g('ny-t1s'), b = g('ny-t1e'), d = g('ny-t2s'), e = g('ny-t2e');
   if (!(a && b && d && e) || !(a < b && b < d && d < e)) return showMessageBox('แจ้งเตือน', 'กรุณาใส่วันเปิด-ปิดเทอมให้ครบ และเรียงลำดับวันให้ถูกต้อง');
   if (a <= c.term1Start) return showMessageBox('แจ้งเตือน', 'วันเปิดเทอมปีใหม่ต้องอยู่หลังวันเปิดเทอมปีปัจจุบัน');
+  var bclrEl = document.getElementById('ny-bclr'), bclr = !!(bclrEl && bclrEl.checked);
   var reset = document.getElementById('ny-reset').checked, hol = document.getElementById('ny-hol').checked, doPro = document.getElementById('ny-pro').checked, plan = saYrPlan(), moves = [];
   if (doPro) { for (var i = 0; i < plan.length; i++) { var gr = document.getElementById('ny-g' + i).checked, to = (document.getElementById('ny-m' + i).value || '').trim(); if (!gr && !/\/.+/.test(to)) return showMessageBox('แจ้งเตือน', 'ห้อง ' + plan[i].from + ' ยังไม่ได้ระบุห้องใหม่ (เช่น ป.5/1) หรือติ๊ก "จบการศึกษา"'); moves.push({ from: plan[i].from, to: to, grad: gr }); } }
   var oldLabel = 'ปีการศึกษา ' + saYrNum(), scores = {}, bases = {};
@@ -8204,7 +8205,11 @@ function saNewYearGo() {
   saDownload('student_affairs_backup_' + oldLabel.replace(/\s+/g, '') + '_' + todayKey() + '.json', appData);
   appData.archive = appData.archive || [];
   appData.archive.push({ label: oldLabel, at: todayKey(), terms: { t1s: c.term1Start, t1e: c.term1End, t2s: c.term2Start, t2e: c.term2End, trackStart: c.trackStart || '' }, attendance: appData.attendance, behavior: appData.behavior, officialJuneData: appData.officialJuneData, scores: scores, bases: bases, notifyLog: appData.notifyLog || [], holidays: hol ? JSON.parse(JSON.stringify(c.holidays || [])) : null, resetScores: reset, snap: snap, carry: appData.carry || null });
-  appData.attendance = {}; appData.behavior = []; appData.officialJuneData = {}; appData.notifyLog = [];
+  /* 1.94.1 ขึ้นปีใหม่ ล้างเฉพาะข้อมูลเช็คชื่อ — ประวัติหักคะแนน/ความดี "ติดตัวเด็กไปจนจบ"
+     ตามกฎโรงเรียนที่ว่าคะแนนไม่รีเซ็ตรายปี รีเซ็ตเมื่อย้ายออกหรือจบเท่านั้น
+     เดิมล้างทิ้งทั้งก้อน เหลือแต่ยอดคะแนน ดูย้อนไม่ได้ว่าปีก่อนโดนอะไรมาบ้าง */
+  appData.attendance = {}; appData.officialJuneData = {}; appData.notifyLog = [];
+  if (bclr) appData.behavior = [];   /* 1.94.2 ครูเลือกเองว่าจะล้างประวัติหรือเก็บไว้ ค่าตั้งต้นคือเก็บไว้ */
   var nOk = 0, nSkip = 0, err = '';
   moves.forEach(function (mv) { var r = enrPromote(mv.from, mv.to, a, mv.grad); if (r.err) err += mv.from + ': ' + r.err + '\n'; else { nOk += r.n; nSkip += r.skip; } });
   (appData.students || []).forEach(function (s) { if (reset) s.score = 100; s.baseScore = s.score; });
@@ -8692,8 +8697,11 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.93.6', SA_VERSION_DATE = '14 ธ.ค. 2569';
+var SA_VERSION = '1.94.2', SA_VERSION_DATE = '14 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.94.2', '14 ธ.ค. 2569', '<b>เลือกเองได้ว่าจะล้างประวัติหักคะแนนหรือเก็บไว้</b> ในกล่อง "ปิดปีการศึกษา" เพิ่มช่องติ๊ก "ล้างรายการหักคะแนน/ความดีของปีเก่า" แยกจากช่องรีเซ็ตคะแนนเป็น 100 เดิม ไม่ติ๊ก = ประวัติติดตัวเด็กไปจนจบ (ค่าตั้งต้น) ติ๊ก = ล้างออกจากหน้าใช้งาน แต่ยังอยู่ในคลังปีเก่าและไฟล์สำรอง ย้อนกลับได้ด้วยปุ่มย้อนกลับปีล่าสุด และตอนกดเก็บข้อมูลปีเก่าเข้าคลังที่ข้อมูลกลาง ระบบจะถามด้วยว่าจะเก็บรายการหักคะแนนเข้าคลังไปพร้อมกันไหม'],
+  ['1.94.1', '14 ธ.ค. 2569', '<b>ประวัติหักคะแนนติดตัวเด็กไปจนจบ ไม่ถูกตัดรายปีอีกแล้ว</b> เดิมตอนขึ้นปีการศึกษาใหม่ ระบบล้างประวัติหักคะแนนและความดีทิ้งทั้งก้อน เหลือไว้แค่ยอดคะแนน และตอนซิงก์ เครื่องที่ไม่ใช่เครื่องหลักก็ตัดประวัติปีเก่าทิ้ง แถมยังปฏิเสธไม่รับกลับเข้ามา ครูประจำชั้นจึงดูย้อนไม่ได้ว่าปีก่อนเด็กโดนอะไรมาบ้าง ซึ่งขัดกับกฎโรงเรียนที่ว่าคะแนนไม่รีเซ็ตรายปี รีเซ็ตเมื่อย้ายออกหรือจบเท่านั้น ตอนนี้ขึ้นปีใหม่ล้างเฉพาะข้อมูลเช็คชื่อ ประวัติคะแนนอยู่ต่อและซิงก์ครบทุกเครื่อง และการเก็บเข้าคลังที่ข้อมูลกลางก็เก็บเฉพาะเช็คชื่อเช่นกัน'],
+  ['1.94.0', '14 ธ.ค. 2569', '<b>เก็บข้อมูลปีเก่าเข้าคลังที่ข้อมูลกลางได้แล้ว</b> เครื่องของครูมีระบบตัดปีอยู่แล้ว พอขึ้นปีใหม่จะล้างข้อมูลเช็คชื่อและพฤติกรรมของปีเก่าทิ้ง และปฏิเสธไม่รับกลับเข้ามา เครื่องจึงเบาเสมอ แต่ข้อมูลกลางไม่เคยรู้เรื่องนี้ ของทุกปีจึงกองรวมในไฟล์เดียวแล้วถูกอ่านซ้ำทุกคำขอตลอดไป ปีละราว 3.4 เมกะไบต์ เพิ่มปุ่ม <b>เก็บข้อมูลปีเก่าเข้าคลัง</b> ที่หน้าข้อมูลกลาง ตั้งวันตัดปีเองได้ ย้ายของก่อนวันนั้นไปไฟล์ของปีนั้น ข้อมูลยังอยู่ครบ เปิดย้อนดูได้ แต่ไม่ถ่วงการใช้งานประจำวัน ไฟล์หลักจึงมีขนาดคงที่ตลอดไปไม่ว่าใช้กี่ปี (ต้องใช้ข้อมูลกลางรุ่น 0.6.0 ขึ้นไป และต้องทำจากเครื่องที่เป็นแอดมิน)'],
   ['1.93.6', '14 ธ.ค. 2569', '<b>แก้แถบเตือนหน้าหลักล้างข้อความความคืบหน้าทิ้งเอง</b> แถบเตือนวาดตัวเองใหม่ทุก 20 วินาทีเพื่อปรับจำนวนวัน แต่การวาดใหม่คือสร้างเนื้อในทั้งหมดใหม่ ข้อความ กำลังส่งงานขึ้น... กับตัวนับวินาที จึงถูกล้างทิ้งไปด้วยทุกรอบ กดซิงก์แล้วจึงเหมือนไม่มีอะไรเกิดขึ้น ตอนนี้ระหว่างซิงก์จะไม่วาดใหม่จนกว่าจะเสร็จ'],
   ['1.93.5', '14 ธ.ค. 2569', '<b>ส่งรูปนักเรียนขึ้นเร็วขึ้นราว 2.5 เท่า</b> เดิมส่งรูปได้รอบละ 3 รูป ซึ่งตั้งไว้ตั้งแต่ตอนที่ข้อมูลกลางยังรับก้อนใหญ่ไม่ได้ เครื่องที่มีรูปค้างอยู่ 100 รูปจึงต้องยิงถึง 34 รอบ กินเวลาเป็นนาที และหน้าจอเขียนว่า กำลังดึงของสะสมลงมา ทั้งที่จริงกำลังส่งรูปขึ้นอยู่ รูปที่ระบบย่อแล้วเหลือราว 40-80 KB ต่อใบ ใส่รอบละ 8 รูปยังไม่ถึงครึ่งของเพดาน 700 KB ที่ตั้งไว้ ตอนนี้ 100 รูปเหลือ 13 รอบ และตั้งแต่ 1.93.3 หน้าจอบอกถูกแล้วว่ากำลังส่งขึ้นหรือกำลังดึงลง'],
   ['1.93.4', '14 ธ.ค. 2569', '<b>กันการดึงข้อมูลวนที่เดิมไม่รู้จบ</b> ถ้าข้อมูลกลางบอกว่ายังมีของอีกแต่ตำแหน่งอ่านไม่เดินหน้า ก้อนถัดไปจะเป็นก้อนเดิมซ้ำ ๆ วนไปเรื่อยจนครบ 200 รอบ กินเวลาหลายนาทีโดยไม่มีใครรู้ว่าระบบกำลังวนอยู่ ตอนนี้ระบบตรวจทุกก้อน ถ้าตำแหน่งไม่ขยับจะหยุดทันทีแล้วบอกตรง ๆ ว่าค้างที่ตำแหน่งไหน'],
@@ -18044,6 +18052,7 @@ window.saCardBackExtraUI = function (k) {
         + '<button onclick="saSyncPair()" class="' + B + 'bg-sky-600 text-white">จับคู่เครื่องนี้</button>'
         + '<button onclick="saSyncWho()" class="' + B + 'border border-slate-300">ดูสิทธิ์ของเครื่องนี้</button>'
         + '<button onclick="saSyncRepull()" class="' + B + 'border border-amber-400 text-amber-800">ดึงใหม่ทั้งหมด</button>'
+        + '<button onclick="saSyncArchive()" class="' + B + 'border border-slate-300">เก็บข้อมูลปีเก่าเข้าคลัง</button>'
         + '<button onclick="saSyncWizard()" class="' + B + 'bg-sky-600 text-white">ตัวช่วยติดตั้งทีละขั้น</button>'
         + '<button onclick="saSyncCodeShow()" class="' + B + 'border border-slate-300">ดู/คัดลอกโค้ดข้อมูลกลาง</button></div></div></details>';
       v.appendChild(box);
@@ -18280,12 +18289,12 @@ window.saSyncPairGo = function () {
   function pruneOld() {
     var cut = yCut(); if (!cut) return;
     if (!isMaster() && appData.attendance) Object.keys(appData.attendance).forEach(function (k) { if (k < cut) delete appData.attendance[k]; });
-    if (!isMaster() && appData.behavior) appData.behavior = appData.behavior.filter(function (b) { return !(b && b.date && b.date < cut); });
+    /* 1.94.1 ไม่ตัดประวัติหักคะแนนตามปีแล้ว ต้องติดตัวเด็กไปจนจบ ไม่งั้นเครื่องครูประจำชั้นจะเห็นประวัติไม่ครบ */
   }
   function applyItem(it) {
     var key = it.key, d = it.data;
     var cut = yCut();   /* 1.75.12 ข้อมูลก่อนเปิดปีใหม่ ไม่รับกลับเข้ามา */
-    if (cut) { if (key.indexOf('att:') === 0 && String(key.split(':')[1]) < cut) return; if (key.indexOf('beh:') === 0 && d && d.date && d.date < cut) return; }
+    if (cut) { if (key.indexOf('att:') === 0 && String(key.split(':')[1]) < cut) return; }   /* 1.94.1 รับประวัติหักคะแนนของปีเก่าได้ตามปกติ ตัดเฉพาะเช็คชื่อ */
     if (key === CFG_KEY) {
       if (it.deleted || !d || typeof d !== 'object' || !dReal(d)) return;   /* ไม่รับค่าโรงเรียนที่ว่าง */
       var old = appData.config || {}, nw = {}, k;
@@ -18608,6 +18617,26 @@ window.saSyncPairGo = function () {
      ตอนนี้วนส่งเองจนหมด พร้อมบอกความคืบหน้า และถ้าก้อนไหนส่งไม่ผ่าน จะลองใหม่ด้วยก้อนที่เล็กลงให้เอง */
   /* 1.93.1 ปุ่มกู้สถานการณ์ — ล้างตัวชี้แล้วดึงใหม่ทั้งหมดจากข้อมูลกลาง
      ใช้กับเครื่องที่ค้างอยู่กับข้อมูลเก่าแต่ระบบคิดว่าตัวเองสดแล้ว ซึ่งกดซิงก์ธรรมดาเท่าไรก็ไม่ขยับ */
+  /* 1.94.0 เก็บข้อมูลปีเก่าเข้าคลังที่ข้อมูลกลาง (ต้องใช้ข้อมูลกลางรุ่น 0.6.0 ขึ้นไป)
+     ฝั่งเครื่องมีระบบตัดปีอยู่แล้ว แต่ข้อมูลกลางไม่เคยรู้ ของทุกปีจึงกองรวมกันแล้วถูกอ่านซ้ำทุกคำขอ */
+  window.saSyncArchive = function () {
+    var c = appData.config || {};
+    var def = c.yearCut || c.term1Start || '';
+    var before = prompt('เก็บข้อมูลก่อนวันที่นี้ เข้าคลังปีเก่า\n(ถามต่อว่าจะเก็บรายการหักคะแนนด้วยไหม)\n\nใส่วันที่เปิดปีการศึกษาปัจจุบัน รูปแบบ ปปปป-ดด-วว\n(ข้อมูลไม่หาย ย้ายไปเก็บไฟล์ของปีนั้น เปิดย้อนดูได้ แต่จะไม่ถ่วงการใช้งานประจำวัน)', def);
+    if (!before) return;
+    before = String(before).trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(before)) return showMessageBox('รูปแบบวันที่ไม่ถูกต้อง', 'ต้องเป็น ปปปป-ดด-วว เช่น 2569-05-16');
+    var label = prompt('ตั้งชื่อคลังปีนี้ (ไว้ดูย้อนหลัง)', String(+before.slice(0, 4) - 1));
+    if (label === null) return;
+    var withBeh = confirm('เก็บ "รายการหักคะแนน/ความดี" ก่อน ' + before + ' เข้าคลังด้วยไหม ?\n\nกด ตกลง = เก็บเข้าคลังด้วย (หน้าใช้งานจะไม่เห็นประวัติปีเก่า)\nกด ยกเลิก = ไม่เก็บ ประวัติติดตัวเด็กไปจนจบ (แนะนำ)');
+    if (!confirm('ย้าย' + (withBeh ? 'ข้อมูลเช็คชื่อและรายการหักคะแนน' : 'เฉพาะข้อมูลเช็คชื่อ') + 'ก่อน ' + before + ' เข้าคลัง "' + label + '" ?\n\nข้อมูลยังอยู่ครบในข้อมูลกลาง ไม่ได้ลบทิ้ง')) return;
+    if (typeof saSyncMsg === 'function') saSyncMsg('กำลังเก็บข้อมูลปีเก่าเข้าคลัง...', 'text-slate-500');
+    saSyncCall({ action: 'archive', before: before, label: String(label).trim(), withBeh: withBeh ? 1 : 0, __tmo: 180000 }, function (err, r) {
+      if (err) return saSyncMsg('✕ ' + esc(err.message), 'text-rose-700 font-bold');
+      if (!r || !r.ok) return saSyncMsg('✕ ' + esc((r && r.code) === 'BAD_DATE' ? 'รูปแบบวันที่ไม่ถูกต้อง' : ((r && r.code) === 'NEED_CODE' || (r && r.code) === 'BAD_PAIR_CODE') ? 'ต้องใช้เครื่องที่เป็นแอดมิน' : (r && r.code) || 'ไม่สำเร็จ') + ' (ข้อมูลกลางต้องเป็นรุ่น 0.6.0 ขึ้นไป)', 'text-rose-700 font-bold');
+      saSyncMsg('✓ เก็บเข้าคลังแล้ว ' + (r.moved || 0) + ' รายการ → ' + esc(r.file || '') + ' · เหลือในไฟล์หลัก ' + (r.left || 0) + ' รายการ', 'text-emerald-700 font-bold');
+    });
+  };
   window.saSyncRepull = function () {
     if (!confirm('ดึงข้อมูลใหม่ทั้งหมดจากข้อมูลกลาง?\n\nใช้เมื่อเครื่องนี้ค้างอยู่กับข้อมูลเก่า กดซิงก์ธรรมดาแล้วไม่ขยับ\nระบบจะสำรองข้อมูลในเครื่องให้ก่อนอัตโนมัติ แล้วเอาของจากข้อมูลกลางมาแทน\nงานที่ยังไม่ได้ส่งขึ้นจะถูกส่งขึ้นให้ตามปกติ')) return;
     try { var s0 = st(); s0.seq = 0; s0.rev = {}; s0.hash = {}; saveData(); } catch (e) {}
