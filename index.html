@@ -6579,7 +6579,7 @@ function saDelUser(id) { if (saUsersLocked()) return saUsersLockMsg();
   var us = saUsers(), u = us.filter(function (x) { return x.id === id; })[0]; if (!u) return;
   if (u.role === 'admin' && us.filter(function (x) { return x.role === 'admin'; }).length < 2) return showMessageBox('ลบไม่ได้', 'ต้องมีผู้ดูแลระบบอย่างน้อย 1 คน');
   if (SA.user && SA.user.id === id) return showMessageBox('ลบไม่ได้', 'ไม่สามารถลบบัญชีที่กำลังใช้งานอยู่');
-  saAsk('ลบผู้ใช้ ' + u.name + ' ?', function () { appData.users = us.filter(function (x) { return x.id !== id; }); saAudit('ลบผู้ใช้', u.name); saRenderUsers(); });
+  saAsk('ลบผู้ใช้ ' + u.name + ' ?', function () { appData.users = us.filter(function (x) { return x.id !== id; }); (appData.meta = appData.meta || {}).usrDel = appData.meta.usrDel || {}; appData.meta.usrDel[id] = Date.now(); saAudit('ลบผู้ใช้', u.name); saRenderUsers(); });
 }
 (function () {
   var v = document.getElementById('view-settings'); if (!v) return;
@@ -8697,8 +8697,13 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.97.0', SA_VERSION_DATE = '15 ธ.ค. 2569';
+var SA_VERSION = '1.97.5', SA_VERSION_DATE = '15 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.97.5', '15 ธ.ค. 2569', '<b>แก้แท็บ “ใบแก้ไข” ในหน้าพฤติกรรมว่างเปล่า ไม่ขึ้นรายการให้พิมพ์</b> เกิดเมื่อเปิดหน้าพฤติกรรมก่อนเคยเปิดหน้าพิมพ์เอกสาร (ครูประจำชั้นมักเป็นแบบนี้) แท็บ “เพิ่มความดี” ก็ได้รับผลเหมือนกัน ตอนนี้แผงถูกสร้างให้ทุกกรณี'],
+  ['1.97.4', '15 ธ.ค. 2569', '<b>แก้เอกสาร กจ.นร. ที่ชื่อ ชั้น เลขประจำตัว ชิดขวาเลยจุดไข่ปลา</b> ช่องกรอกในย่อหน้ารับค่าเว้นย่อหน้า 2.5 ซม. มาด้วย ข้อความจึงถูกดันไปทางขวา ตอนนี้ข้อความอยู่กึ่งกลางช่องทุกฉบับ ไม่ถูกตัดคำ “เลขประจำ/ตัว” ขึ้นบรรทัดใหม่'],
+  ['1.97.3', '15 ธ.ค. 2569', '<b>กันบัญชีผู้ใช้หายยกแผง</b> เครื่องจะส่งคำสั่งลบบัญชีไปข้อมูลกลางก็ต่อเมื่อกดปุ่ม “ลบ” ผู้ใช้คนนั้นจริงๆ เท่านั้น (เดิม ถ้ารายชื่อในเครื่องสั้นลงเพราะเหตุอื่น ระบบเข้าใจว่าลบ แล้วลบให้ทุกเครื่อง) · เครื่องที่รับคำสั่งลบจะไม่ลบบัญชีที่กำลังใช้อยู่ และไม่ลบผู้ดูแลระบบคนสุดท้าย'],
+  ['1.97.2', '15 ธ.ค. 2569', '<b>แก้ปุ่มบันทึก/ยกเลิกถูกแถบล่างทับบนมือถือ</b> หน้าต่างกรอกข้อมูลทุกอัน (นักเรียน ตารางเรียน วันหยุด ฯลฯ) เลื่อนได้และเว้นที่เหนือแถบล่างแล้ว · <b>ศูนย์พิมพ์ เพิ่ม “สถิติชาย–หญิง (กราฟแท่ง)”</b> ร้อยละการมาเรียนแยกชาย/หญิงรายห้อง ตามเดือน/ภาคเรียน/ทั้งปี ใช้ตัวเลขชุดเดียวกับตาราง ปพ. (สาย = มา) แท่งชายทึบ หญิงลายเส้น อ่านได้เมื่อพิมพ์ขาวดำ ห้องที่ยังไม่มีการเช็คชื่อไม่แสดง'],
+  ['1.97.1', '15 ธ.ค. 2569', '<b>ตารางเช็คชื่อรายเดือน ขึ้นเดือนปัจจุบันทุกครั้งที่เปิด</b> (เดิมค้างเดือนเก่า) · <b>ปุ่ม “มาหมด (เติมช่องว่าง)” กลับมาแล้ว</b> เดิมถ้าเคยเข้าเป็นครูประจำชั้นแล้วสลับเป็นผู้ดูแล ปุ่มกับคำแนะนำให้คลิกแก้จะถูกซ่อนค้างไว้ และป้าย “ดูและพิมพ์อย่างเดียว” ไม่หายไป'],
   ['1.97.0', '15 ธ.ค. 2569', '<b>ปุ่ม “รีเซ็ตเครื่องนี้ (ล้างแล้วดึงใหม่)”</b> อยู่ในส่วนเครื่องมือของการ์ดข้อมูลกลาง ใช้ได้ทุกเครื่องที่จับคู่แล้ว (เดิมมีเฉพาะเครื่องเสริมและเรียกว่า “ล้างข้อมูลทดลอง” จึงหาไม่เจอ) กันพลาด: ส่งงานค้างขึ้นก่อน ถ้าส่งไม่ได้จะไม่ล้าง · ดาวน์โหลดไฟล์สำรองก่อน · ต้องพิมพ์คำว่า รีเซ็ต · ถ้าล้างแล้วดึงไม่สำเร็จจะลองซ้ำให้และบอกวิธีแก้'],
   ['1.96.3', '14 ธ.ค. 2569', '<b>ปุ่มคัดลอกโค้ดข้อมูลกลาง เคยให้โค้ดรุ่นเก่ามากตั้งแต่ 0.1.0</b> โรงเรียนที่ติดตั้งใหม่โดยคัดลอกจากในโปรแกรม จะได้ข้อมูลกลางรุ่นแรกสุด ซึ่งไม่มีการแบ่งก้อนดึงข้อมูล ไม่แยกไฟล์รูป ไม่มีทะเบียนเครื่อง และไม่มีคำสั่งถามเลขรุ่นที่ทำให้ซิงก์ไว ตอนนี้ปรับเป็นรุ่น 0.7.0 ตัวล่าสุดแล้ว และรหัสจับคู่ในโค้ดนั้นเป็น CHANGE-ME ให้แต่ละโรงเรียนตั้งของตัวเองก่อนใช้'],
   ['1.96.2', '14 ธ.ค. 2569', '<b>แถบเตือนหน้าแรก กดซิงก์แล้วเห็นข้อมูลวิ่งจริง</b> เดิมกดแล้วมีแต่ตัวเลขวินาทีเดิน ดูไม่ออกว่าระบบทำงานอยู่หรือค้างไปแล้ว ตอนนี้มีแถบความคืบหน้าวิ่งให้เห็น พร้อมบรรทัดบอกว่ากำลังดึงลงหรือกำลังส่งขึ้น ก้อนที่เท่าไหร่ เหลืออีกกี่รายการ พอดึงเสร็จตัวเลขหน้าแรกอัปเดตตามทันทีโดยไม่ต้องกดรีเฟรช แล้วแถบเตือนก็หายไปเองตามปกติ'],
@@ -9058,7 +9063,11 @@ function saDirMode(v, init) { if (!init) saSetCfg('dirMode', v); var b = documen
    3 ระบบใหม่ในหน้า "พิมพ์แบบฟอร์ม": ทะเบียนของที่เก็บได้ • เพิ่มคะแนนความดี • เกียรติบัตรปลายภาคเรียน
    ===================================================================== */
 function saPanelTab(id, label, html, onOpen) {
-  var tabs = document.querySelector('.sf-tabs'), main = document.querySelector('.sf-main'); if (!tabs || !main || document.getElementById('sa-p-' + id)) return;
+  var tabs = document.querySelector('.sf-tabs'), main = document.querySelector('.sf-main'); if (document.getElementById('sa-p-' + id)) return;
+  if (!tabs || !main) {   /* 1.97.5 หน้าพิมพ์เอกสารยังไม่ถูกเปิด (ครูประจำชั้นเข้าหน้าพฤติกรรมก่อน) → เดิมแท็บใบแก้ไข/เพิ่มความดี ว่างเปล่า ตอนนี้สร้างแผงรอไว้ให้แท็บของหน้าพฤติกรรมหยิบไปใช้ */
+    var pn = document.createElement('div'); pn.id = 'sa-p-' + id; pn.setAttribute('data-sa-panel', '1'); pn.style.display = 'none'; pn.className = 'mt-3'; pn.innerHTML = html;
+    var hold = document.getElementById('sa-beh-pan') || document.body; hold.appendChild(pn); return;
+  }
   var panel = document.createElement('div'); panel.id = 'sa-p-' + id; panel.setAttribute('data-sa-panel', '1'); panel.style.display = 'none'; panel.className = 'mt-3'; panel.innerHTML = html;
   main.parentNode.insertBefore(panel, main.nextSibling);
   var btn = document.createElement('button'); btn.textContent = label; btn.dataset.id = id;
@@ -10614,7 +10623,7 @@ function dkReg(d) { DK.list.push(d); DK.by[d.id] = d; }
 function dkDate(dk) { if (!dk) return ''; var d = new Date(dk); if (isNaN(d)) return ''; return d.getDate() + ' ' + DK_M[d.getMonth() + 1] + ' พ.ศ. ' + (d.getFullYear() + 543); }
 /* ช่องจุดไข่ที่เติมข้อความได้ */
 var DK_W = null; /* โหมดพิมพ์หน้าเปล่า: e = บรรทัดเพิ่ม, wm = ความกว้างช่อง, hm = ความสูงบรรทัด */
-function dkB(v, w) { return '<span style="display:inline-block;min-width:' + Math.round((w || 110) * (DK_W && !v ? DK_W.wm : 1)) + 'px;border-bottom:1px dotted #000;text-align:center;padding:0 4px">' + (v ? esc(v) : '&nbsp;') + '</span>'; }
+function dkB(v, w) { return '<span style="display:inline-block;min-width:' + Math.round((w || 110) * (DK_W && !v ? DK_W.wm : 1)) + 'px;border-bottom:1px dotted #000;text-align:center;text-indent:0;padding:0 4px">' + (v ? esc(v) : '&nbsp;') + '</span>'; }
 function dkD(v, w) { return dkB(v ? dkDate(v) : '', w || 150); }
 /* หลายบรรทัด: มีข้อความแสดงข้อความ เหลือเติมเส้นจุดไข่ให้ครบ n บรรทัด */
 function dkL(v, n) {
@@ -18341,7 +18350,11 @@ window.saSyncPairGo = function () {
       var uid = key.slice(4);
       appData.users = appData.users || [];
       var ix = -1; appData.users.forEach(function (u, n) { if (u && u.id === uid) ix = n; });
-      if (it.deleted) { if (ix >= 0) appData.users.splice(ix, 1); return; }
+      if (it.deleted) {
+        /* 1.97.3 กันบัญชีหายยกแผง: ไม่ลบบัญชีที่กำลังใช้อยู่ และไม่ลบผู้ดูแลระบบคนสุดท้าย */
+        if (ix >= 0) { var tu = appData.users[ix]; if ((SA.user && SA.user.id === uid) || (tu.role === 'admin' && appData.users.filter(function (x) { return x.role === 'admin'; }).length < 2)) return; appData.users.splice(ix, 1); }
+        return;
+      }
       if (!d || !d.u || !d.u.id) return;
       if (!appData.users.length) window.__saUsrNew = true;
       var nu2 = JSON.parse(JSON.stringify(d.u));
@@ -18556,7 +18569,7 @@ window.saSyncPairGo = function () {
       for (k in s.hash) if (k.indexOf('stu:') === 0 && !snap[k] && items.length < 300) items.push({ key: k, kind: 'student', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });
     }
     for (k in s.hash) if (k.indexOf('act:') === 0 && !snap[k] && items.length < 300) items.push({ key: k, kind: 'conductact', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });
-    for (k in s.hash) if (k.indexOf('usr:') === 0 && k !== USR_KEY && !snap[k] && items.length < 300) items.push({ key: k, kind: 'user', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });   /* 1.89.1 ลบบัญชีผู้ใช้ให้ไปถึงเครื่องอื่นด้วย */   /* 1.76.0 รายการที่ลบแล้ว ส่งป้ายลบให้เครื่องอื่น */
+    for (k in s.hash) if (k.indexOf('usr:') === 0 && k !== USR_KEY && !snap[k] && items.length < 300 && ((appData.meta || {}).usrDel || {})[k.slice(4)]) items.push({ key: k, kind: 'user', room: '', data: null, deleted: true, baseRev: s.rev[k] || 0 });   /* 1.89.1 ลบบัญชีผู้ใช้ให้ไปถึงเครื่องอื่นด้วย */   /* 1.76.0 รายการที่ลบแล้ว ส่งป้ายลบให้เครื่องอื่น */
     if (!items.length) return done && done(null, { sent: 0, pending: 0, left: 0 });
     saSyncCall({ action: 'push', items: items, __tmo: shrink ? 60000 : 45000 }, function (err, r) {
       if (err) return done && done(err, { sent: 0, pending: pending, left: pending, big: heavy });
@@ -19576,8 +19589,13 @@ window.saSyncRefetch = function () {
 
   /* ---- หน้ารายเดือน (เมนูมาเรียน → ตารางรายเดือน): ครูประจำชั้นกดแก้ไม่ได้ ---- */
   function lockGrid() {
-    if (!homeroom()) return;
     var sec = document.getElementById('att-section-monthGrid'); if (!sec) return;
+    if (!homeroom()) {   /* 1.97.1 เดิมซ่อนแล้วซ่อนเลย สลับจากครูประจำชั้นเป็นผู้ดูแลแล้วปุ่ม มาหมด/คำแนะนำไม่กลับมา และป้ายดูอย่างเดียวค้าง */
+      var nn = document.getElementById('sa-ro-note'); if (nn) nn.remove();
+      sec.querySelectorAll('button').forEach(function (e) { if (/มาหมด|เติมช่องว่าง/.test(e.textContent) && !e.closest('table') && e.style.display === 'none') e.style.display = ''; });
+      sec.querySelectorAll('div,span,p').forEach(function (e) { if (e.children.length === 0 && /คลิกที่ช่องวันที่/.test(e.textContent) && e.style.display === 'none') e.style.display = ''; });
+      return;
+    }
     sec.querySelectorAll('[onclick*="openQuickAttendancePopover"]').forEach(function (e) { e.removeAttribute('onclick'); e.classList.remove('cursor-pointer', 'hover:bg-sky-200'); e.style.cursor = 'default'; });
     /* ปุ่มเติมช่องว่าง/คำแนะนำให้คลิกแก้ ซ่อนสำหรับครูประจำชั้น (หน้านี้ดูอย่างเดียว) */
     sec.querySelectorAll('button').forEach(function (e) { if (/มาหมด|เติมช่องว่าง/.test(e.textContent) && !e.closest('table')) e.style.display = 'none'; });
@@ -22292,6 +22310,129 @@ document.addEventListener('click', function (e) {
   setInterval(mark, 3000); setTimeout(mark, 2500); setTimeout(hook, 2500);
 })();
 
+
+/* ===== 1.97.1 เปิดตารางเช็คชื่อรายเดือนขึ้นเดือนปัจจุบัน (เดิมไม่มีโค้ดเลือกเดือนนี้เลย จึงค้างเดือนแรกของปีการศึกษาหรือเดือนที่เลือกไว้ครั้งก่อน) ===== */
+(function () {
+  function curMonth() {
+    var sel = document.getElementById('att-monthgrid-select'); if (!sel || !sel.options.length) return;
+    var t = todayKey().slice(0, 7), keys = [].map.call(sel.options, function (o) { return o.value; }), pick = '';
+    if (keys.indexOf(t) >= 0) pick = t;
+    else if (t < keys[0]) pick = keys[0];                 /* ยังไม่ถึงปีการศึกษา → เดือนแรก */
+    else { pick = keys[keys.length - 1]; for (var i = 0; i < keys.length; i++) if (keys[i] <= t) pick = keys[i]; }   /* เลยแล้ว/ช่วงปิดเทอม → เดือนล่าสุดที่ไม่เกินวันนี้ */
+    if (sel.value !== pick) sel.value = pick;
+  }
+  window.saAttCurMonth = curMonth;
+  if (typeof openAttendanceSheet === 'function') {
+    var _o = openAttendanceSheet;
+    openAttendanceSheet = function () {
+      try { if (typeof populateDynamicMonthSelectors === 'function') populateDynamicMonthSelectors(); curMonth(); } catch (e) {}
+      return _o.apply(this, arguments);
+    };
+  }
+})();
+
+/* ===== 1.97.2 (ก) หน้าต่างกรอกข้อมูลบนมือถือ: แถบปุ่มลัดล่างจอ (z-index 60) ทับปุ่ม บันทึก/ยกเลิก ท้ายฟอร์ม และหน้าต่างเลื่อนไม่ได้ ===== */
+(function () {
+  if (document.getElementById('sa-modal-fix')) return;
+  var st = document.createElement('style'); st.id = 'sa-modal-fix';
+  st.textContent = '@media (max-width:640px){' +
+    '[id^="modal-"]:not(#modal-message){align-items:flex-start!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding:10px 10px calc(88px + env(safe-area-inset-bottom))!important}' +
+    '[id^="modal-"]:not(#modal-message)>div{margin:auto!important;max-height:calc(100vh - 104px - env(safe-area-inset-bottom))!important;max-height:calc(100dvh - 104px - env(safe-area-inset-bottom))!important;overflow-y:auto!important}}';
+  document.head.appendChild(st);
+})();
+
+/* ===== 1.97.2 (ข) ศูนย์พิมพ์: สถิติการมาเรียน แยกชาย–หญิง (กราฟแท่ง + ตาราง) ใช้ตัวเลขชุดเดียวกับตาราง ปพ./สรุปเวลาเรียน (สาย = มา) ===== */
+function saGenSex(s) {
+  var n = String((s && s.name) || '');
+  if (/^\s*(เด็กหญิง|ด\.ญ\.|นางสาว|น\.ส\.|นาง)/.test(n)) return 'f';
+  if (/^\s*(เด็กชาย|ด\.ช\.|นาย)/.test(n)) return 'm';
+  return '';
+}
+function saGenData(per, scope, room) {
+  var days = schoolDayKeys(per.a, per.b), rooms = saPcRooms(), rows = [];
+  var tot = { m: { n: 0, d: 0, p: 0 }, f: { n: 0, d: 0, p: 0 }, o: { n: 0, d: 0, p: 0 } };
+  var pct = function (g) { return g.n && g.d ? g.p / g.d * 100 : null; };
+  rooms.forEach(function (r) {
+    var list = roomStudentsDuring(r, per.a, per.b); if (!list.length) return;
+    var g = { m: { n: 0, d: 0, p: 0 }, f: { n: 0, d: 0, p: 0 }, o: { n: 0, d: 0, p: 0 } }, has = false;
+    list.forEach(function (s) {
+      var k = attCounts(s.id, per.a, per.b), x = g[saGenSex(s) || 'o'];
+      x.n++; x.d += k.days; x.p += k.present;
+      if (!has) has = days.some(function (day) { var rr = (appData.attendance || {})[day]; return rr && rr[s.id]; });
+    });
+    if (!has) return;   /* ห้องที่ยังไม่มีการบันทึกเช็คชื่อเลยในช่วงนี้ ไม่แสดง (ไม่งั้นระบบนับ "มา" ให้โดยปริยายเป็น 100%) */
+    ['m', 'f', 'o'].forEach(function (q) { tot[q].n += g[q].n; tot[q].d += g[q].d; tot[q].p += g[q].p; });
+    var all = { n: g.m.n + g.f.n + g.o.n, d: g.m.d + g.f.d + g.o.d, p: g.m.p + g.f.p + g.o.p };
+    rows.push({ room: r, mN: g.m.n, fN: g.f.n, n: all.n, m: pct(g.m), f: pct(g.f), a: pct(all) });
+  });
+  var tAll = { n: tot.m.n + tot.f.n + tot.o.n, d: tot.m.d + tot.f.d + tot.o.d, p: tot.m.p + tot.f.p + tot.o.p };
+  var school = { room: scope === 'one' ? 'ทั้งโรงเรียน (เทียบ)' : 'รวมทั้งโรงเรียน', mN: tot.m.n, fN: tot.f.n, n: tAll.n, m: pct(tot.m), f: pct(tot.f), a: pct(tAll), total: 1 };
+  if (scope === 'one') { rows = rows.filter(function (x) { return x.room === room; }); if (rows.length) rows.push(school); }
+  else if (rows.length) rows.push(school);
+  return { rows: rows, nd: days.length };
+}
+function saGenChart(rows, big) {
+  var n = rows.length, rh = big ? Math.max(30, Math.min(52, Math.floor(700 / n))) : Math.max(24, Math.min(40, Math.floor(430 / n))), W = 700, L = 96, R = 40, PW = W - L - R, top = 34, H = top + n * rh + 28;
+  var bh = Math.floor((rh - 8) / 2), F = 'font-family="SaraTH,Sarabun,sans-serif"', f = function (v) { return v.toFixed(1); };
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block"><defs><pattern id="sa-gen-pt" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="#334155" stroke-width="2.2"/></pattern></defs>';
+  svg += '<rect x="' + (L) + '" y="8" width="14" height="11" fill="#1e3a5f"/><text x="' + (L + 19) + '" y="18" font-size="13" ' + F + '>ชาย</text>';
+  svg += '<rect x="' + (L + 64) + '" y="8" width="14" height="11" fill="url(#sa-gen-pt)" stroke="#334155" stroke-width="1"/><text x="' + (L + 83) + '" y="18" font-size="13" ' + F + '>หญิง</text>';
+  [0, 25, 50, 75, 100].forEach(function (g) {
+    var x = L + PW * g / 100;
+    svg += '<line x1="' + x + '" y1="' + top + '" x2="' + x + '" y2="' + (top + n * rh) + '" stroke="#cbd5e1" stroke-width="' + (g % 50 === 0 ? 1 : .6) + '"' + (g % 50 ? ' stroke-dasharray="3 3"' : '') + '/><text x="' + x + '" y="' + (top + n * rh + 15) + '" text-anchor="middle" font-size="11" fill="#475569" ' + F + '>' + g + '%</text>';
+  });
+  rows.forEach(function (r, i) {
+    var y0 = top + i * rh, tot = !!r.total;
+    if (tot) svg += '<rect x="0" y="' + (y0 + 1) + '" width="' + W + '" height="' + (rh - 2) + '" fill="#f1f5f9"/>';
+    svg += '<text x="' + (L - 8) + '" y="' + (y0 + rh / 2 + 4) + '" text-anchor="end" font-size="' + (tot ? 12 : 13) + '" font-weight="' + (tot ? 700 : 400) + '" ' + F + '>' + esc(r.room) + '</text>';
+    [['m', r.m, '#1e3a5f', y0 + 4], ['f', r.f, 'url(#sa-gen-pt)', y0 + 4 + bh]].forEach(function (b) {
+      if (b[1] == null) return;
+      var w = Math.max(1, PW * b[1] / 100);
+      svg += '<rect x="' + L + '" y="' + b[3] + '" width="' + w + '" height="' + bh + '" fill="' + b[2] + '"' + (b[0] === 'f' ? ' stroke="#334155" stroke-width="1"' : '') + '/><text x="' + (L + w + 4) + '" y="' + (b[3] + bh - 1) + '" font-size="' + Math.min(12, bh + 1) + '" ' + F + '>' + f(b[1]) + '</text>';
+    });
+  });
+  return svg + '</svg>';
+}
+function saGenPages(per, scope, room) {
+  var d = saGenData(per, scope, room); if (!d.rows.length) return '';
+  var rows = d.rows, many = rows.length > 10, school = esc(appData.config.schoolName || '');
+  var title = (per.month ? 'ประจำเดือน ' : '') + esc(per.label) + (per.month ? ' (' + d.nd + ' วันเรียน)' : '');
+  var head = '<div style="text-align:center;line-height:1.35;margin-bottom:8px"><div style="font-weight:700;font-size:15px">' + school + '</div><div style="font-weight:700;font-size:14px">สถิติการมาเรียนของนักเรียน แยกชาย–หญิง' + (scope === 'one' ? ' ห้อง ' + esc(room) : ' รายห้อง') + '</div><div style="font-size:13px">' + title + '</div></div>';
+  var pf = function (v) { return v == null ? '–' : v.toFixed(1); };
+  var bd = 'border:1px solid #64748b;padding:2px 4px;text-align:center;', th = 'background:#e2e8f0;font-weight:700;';
+  var tbl = '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:8px"><thead><tr><th style="' + bd + th + '">ห้อง</th><th style="' + bd + th + '">ชาย (คน)</th><th style="' + bd + th + '">หญิง (คน)</th><th style="' + bd + th + '">รวม (คน)</th><th style="' + bd + th + '">ร้อยละชาย</th><th style="' + bd + th + '">ร้อยละหญิง</th><th style="' + bd + th + '">ร้อยละรวม</th></tr></thead><tbody>' +
+    rows.map(function (r) { var b = r.total ? 'font-weight:700;background:#f1f5f9;' : ''; return '<tr style="' + b + '"><td style="' + bd + b + '">' + esc(r.room) + '</td><td style="' + bd + '">' + r.mN + '</td><td style="' + bd + '">' + r.fN + '</td><td style="' + bd + '">' + r.n + '</td><td style="' + bd + '">' + pf(r.m) + '</td><td style="' + bd + '">' + pf(r.f) + '</td><td style="' + bd + b + '">' + pf(r.a) + '</td></tr>'; }).join('') + '</tbody></table>';
+  var note = '<div style="font-size:10.5px;color:#334155;margin-top:6px;line-height:1.4">หมายเหตุ: ร้อยละการมาเรียน = จำนวนครั้งที่มาเรียน (นับมาสายเป็นมา) ÷ จำนวนวันเรียนรวมของนักเรียนในกลุ่มนั้น • ห้องที่ยังไม่มีการบันทึกเช็คชื่อในช่วงนี้ไม่แสดง</div>';
+  var sign = ''; try { sign = saSignBlock(''); } catch (e) {}
+  var pg = function (inner) { return '<div data-pgsize="A4" style="width:210mm;min-height:297mm;box-sizing:border-box;padding:12mm 13mm;background:#fff;page-break-after:always">' + inner + '</div>'; };
+  var chart = saGenChart(rows, many);
+  if (many) return pg(head + chart + note) + pg('<div style="text-align:center;font-weight:700;font-size:13px;margin-bottom:4px">' + school + ' — ตารางประกอบ ' + title + '</div>' + tbl + sign);
+  return pg(head + chart + tbl + note + sign);
+}
+(function () {
+  var chipHost = document.querySelector('input[name="pc-doc"][value="stats"]');
+  if (chipHost && chipHost.parentElement && !document.querySelector('input[name="pc-doc"][value="gender"]')) chipHost.parentElement.insertAdjacentHTML('afterend', '<label class="pc-chip"><input type="radio" name="pc-doc" value="gender" onchange="saPcUpdate()"><span>สถิติชาย–หญิง (กราฟแท่ง)</span></label>');
+  var _pl = saPcPlan; saPcPlan = function () { var p = _pl.apply(this, arguments); if (p.doc === 'gender') { p.pages = p.rooms.length ? 1 : 0; } return p; };
+  var _pu = saPcUpdate; saPcUpdate = function () {
+    var r = _pu.apply(this, arguments);
+    try {
+      if (saPcVal('pc-doc') === 'gender') {
+        var el = document.getElementById('pc-sum'), sc = saPcVal('pc-scope'), per = saPcPeriod();
+        if (el) el.innerHTML = 'จะพิมพ์: <b>สถิติการมาเรียน แยกชาย–หญิง (กราฟแท่ง + ตาราง)</b> • ' + (sc === 'all' ? 'ทุกห้องรวมในเอกสารเดียว' : '1 ห้อง เทียบกับทั้งโรงเรียน') + ' • ' + esc(per.label);
+      }
+    } catch (e) {}
+    return r;
+  };
+  var _pp = saPcPrint; saPcPrint = function (prev) {
+    if (saPcVal('pc-doc') !== 'gender') return _pp.apply(this, arguments);
+    var per = saPcPeriod(), sc = saPcVal('pc-scope'), room = (document.getElementById('pc-room') || {}).value || '', html = saGenPages(per, sc, room);
+    if (!html) { if (prev) return ''; return showMessageBox('ไม่มีข้อมูลให้แสดง', 'ช่วงเวลา/ห้องที่เลือกยังไม่มีการบันทึกเช็คชื่อ จึงยังไม่มีสถิติให้พิมพ์'); }
+    if (prev === true) return html;
+    saDirectPrint(html);
+    try { saAudit('จัดเตรียมพิมพ์รายงาน', 'สถิติชาย–หญิง ' + per.label); } catch (e) {}
+  };
+  try { saPcUpdate(); } catch (e) {}
+})();
 </script>
 </body>
 </html>
