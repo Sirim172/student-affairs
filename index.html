@@ -4390,7 +4390,11 @@
 
         function showMessageBox(title, text) {
             document.getElementById('msg-title').innerText = title;
-            document.getElementById('msg-text').innerText = text;
+            var mt = document.getElementById('msg-text'), tx = String(text == null ? '' : text);
+            /* 1.98.1 ข้อความที่มีแท็กจัดรูป (<b> <br> <span>) แสดงเป็นตัวหนา/ขึ้นบรรทัดจริง ไม่โชว์เป็นโค้ด — ตัดแท็กอื่นและ on* ทิ้งเพื่อความปลอดภัย */
+            if (/<(b|br|i|u|span)[\s>\/]/i.test(tx)) {
+                mt.innerHTML = tx.replace(/<(?!\/?(?:b|br|i|u|span)(?:\s[^<>]*)?\/?>)/gi, '&lt;').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+            } else mt.innerText = tx;
             document.getElementById('modal-message').classList.remove('hidden');
         }
 
@@ -5716,6 +5720,7 @@ main,#view-main{scroll-margin-top:12px}
 .sf-tabs>div>:is(button,a){width:100%;min-height:38px;box-sizing:border-box;display:flex!important;align-items:center;justify-content:flex-start;text-align:left;padding:5px 12px!important;font-size:13.5px!important;font-weight:700!important;line-height:1.2!important;border-radius:9px!important;white-space:normal}
 .sf-tabs>div>a{color:#475569!important}
 .sf-main{grid-template-columns:272px minmax(0,1fr)!important}
+@media (max-width:900px){.sf-main{grid-template-columns:minmax(0,1fr)!important}}   /* 1.98.2 มือถือ/จอแคบ: ฟอร์มอยู่บน ตัวอย่างอยู่ล่าง เต็มความกว้าง (เดิมบังคับ 2 คอลัมน์ ตัวอย่างเหลือ 39px) */
 .sf-fld{font-size:12px!important}
 .sf-card h4{font-size:13.5px!important}
 .sf-prevhead{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin-bottom:6px}
@@ -8698,8 +8703,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.98.0', SA_VERSION_DATE = '15 ธ.ค. 2569';
+var SA_VERSION = '1.98.2', SA_VERSION_DATE = '15 ธ.ค. 2569';
 var SA_CHANGELOG = [
+['1.98.2','15 ธ.ค. 2569','<b>หน้าพิมพ์เอกสาร/ใบเปล่าบนมือถือ</b> ตัวอย่างกระดาษเคยถูกบีบเหลือแถบแคบอ่านไม่ได้ ตอนนี้ฟอร์มอยู่บน ตัวอย่างเต็มความกว้างอยู่ล่าง (iPad/คอมเหมือนเดิม)'],
+['1.98.1','15 ธ.ค. 2569','<b>แก้กล่องข้อความที่โชว์เป็นโค้ด</b> เช่น &lt;b&gt;…&lt;br&gt; ตอนนี้แสดงเป็นตัวหนาและขึ้นบรรทัดใหม่ตามปกติ'],
 ['1.98.0','15 ธ.ค. 2569','<b>แก้ที่ต้นเหตุ ข้อมูลกลางไม่ลืมของที่ลบ + บัญชีตามชื่อ + กันลบยกแผง</b> (ต้องอัปเดตโค้ดข้อมูลกลางเป็น 0.8.0 ด้วย) • พฤติกรรมทุกรายการมีรหัสถาวร รายการที่ลบแล้วไม่กลับมาเกิดใหม่หลังดึงใหม่/รีเซ็ต • บัญชีชื่อ-สกุลเดียวกันรวมเป็นคนเดียวทุกเครื่อง PIN ตามกันแม้รหัสภายในเครื่องไม่ตรง • ล็อกอินไม่ผ่าน → ดึงรหัสล่าสุดจากข้อมูลกลางให้เองแล้วลองอีกครั้ง • ข้อมูลหายจากเครื่องเกิน 10 รายการ จะถามก่อนลบบนข้อมูลกลาง (ดึงกลับ/ลบจริง) • ปุ่ม "ตรวจ/ล้างรายการค้างในข้อมูลกลาง" • ข้อมูลกลางสำรองอัตโนมัติวันละครั้ง เก็บ 14 วัน'],
   ['1.97.6', '15 ธ.ค. 2569', '<b>พิมพ์บน iPad ที่ใช้ Edge/Chrome</b> เบราว์เซอร์เหล่านี้บน iPad ไม่เปิดหน้าพิมพ์เมื่อกด “พิมพ์เลย” (เงียบ) ตอนนี้ระบบมีทางสำรอง: เปิดเอกสารเต็มหน้าในแท็บใหม่ แล้วกดปุ่มแชร์ → พิมพ์ หรือบันทึกเป็น PDF · คอมพิวเตอร์และ Safari ยังพิมพ์ตรงเหมือนเดิม'],
   ['1.97.5', '15 ธ.ค. 2569', '<b>แก้แท็บ “ใบแก้ไข” ในหน้าพฤติกรรมว่างเปล่า ไม่ขึ้นรายการให้พิมพ์</b> เกิดเมื่อเปิดหน้าพฤติกรรมก่อนเคยเปิดหน้าพิมพ์เอกสาร (ครูประจำชั้นมักเป็นแบบนี้) แท็บ “เพิ่มความดี” ก็ได้รับผลเหมือนกัน ตอนนี้แผงถูกสร้างให้ทุกกรณี'],
