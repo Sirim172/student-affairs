@@ -8697,8 +8697,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.96.3', SA_VERSION_DATE = '14 ธ.ค. 2569';
+var SA_VERSION = '1.97.0', SA_VERSION_DATE = '15 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.97.0', '15 ธ.ค. 2569', '<b>ปุ่ม “รีเซ็ตเครื่องนี้ (ล้างแล้วดึงใหม่)”</b> อยู่ในส่วนเครื่องมือของการ์ดข้อมูลกลาง ใช้ได้ทุกเครื่องที่จับคู่แล้ว (เดิมมีเฉพาะเครื่องเสริมและเรียกว่า “ล้างข้อมูลทดลอง” จึงหาไม่เจอ) กันพลาด: ส่งงานค้างขึ้นก่อน ถ้าส่งไม่ได้จะไม่ล้าง · ดาวน์โหลดไฟล์สำรองก่อน · ต้องพิมพ์คำว่า รีเซ็ต · ถ้าล้างแล้วดึงไม่สำเร็จจะลองซ้ำให้และบอกวิธีแก้'],
   ['1.96.3', '14 ธ.ค. 2569', '<b>ปุ่มคัดลอกโค้ดข้อมูลกลาง เคยให้โค้ดรุ่นเก่ามากตั้งแต่ 0.1.0</b> โรงเรียนที่ติดตั้งใหม่โดยคัดลอกจากในโปรแกรม จะได้ข้อมูลกลางรุ่นแรกสุด ซึ่งไม่มีการแบ่งก้อนดึงข้อมูล ไม่แยกไฟล์รูป ไม่มีทะเบียนเครื่อง และไม่มีคำสั่งถามเลขรุ่นที่ทำให้ซิงก์ไว ตอนนี้ปรับเป็นรุ่น 0.7.0 ตัวล่าสุดแล้ว และรหัสจับคู่ในโค้ดนั้นเป็น CHANGE-ME ให้แต่ละโรงเรียนตั้งของตัวเองก่อนใช้'],
   ['1.96.2', '14 ธ.ค. 2569', '<b>แถบเตือนหน้าแรก กดซิงก์แล้วเห็นข้อมูลวิ่งจริง</b> เดิมกดแล้วมีแต่ตัวเลขวินาทีเดิน ดูไม่ออกว่าระบบทำงานอยู่หรือค้างไปแล้ว ตอนนี้มีแถบความคืบหน้าวิ่งให้เห็น พร้อมบรรทัดบอกว่ากำลังดึงลงหรือกำลังส่งขึ้น ก้อนที่เท่าไหร่ เหลืออีกกี่รายการ พอดึงเสร็จตัวเลขหน้าแรกอัปเดตตามทันทีโดยไม่ต้องกดรีเฟรช แล้วแถบเตือนก็หายไปเองตามปกติ'],
   ['1.96.1', '14 ธ.ค. 2569', '<b>แตะป้ายสถานะมุมบนเพื่อซิงก์ได้เลย ทุกหน้าและทุกสิทธิ์ พร้อมบอกว่าทำถึงขั้นไหน</b> เดิมปุ่มซิงก์ตัวจริงอยู่ในหน้าเกณฑ์และระบบ ซึ่งครูประจำชั้นเข้าไม่ได้ ส่วนปุ่มที่ครูประจำชั้นเห็นจะโผล่เฉพาะตอนเครื่องมีปัญหาแล้ว เวลาปกติจึงไม่มีปุ่มให้กดเลย และเดิมกดแล้วขึ้นแค่ว่าซิงก์เรียบร้อย ไม่บอกว่ากำลังส่งขึ้นหรือกำลังดึงลง คนจึงกดย้ำ ๆ เพราะนึกว่าไม่ติด ตอนนี้ใต้ป้ายจะมีบรรทัดบอกตลอดว่ากำลังส่งขึ้น กำลังดึงลง ดึงถึงก้อนที่เท่าไหร่ และจบด้วยผลว่าเรียบร้อยหรือไม่สำเร็จเพราะอะไร กดซ้ำระหว่างที่ยังทำงานอยู่ก็ไม่เริ่มใหม่ซ้อนกัน'],
@@ -18061,6 +18062,7 @@ window.saCardBackExtraUI = function (k) {
         + '<button onclick="saSyncPair()" class="' + B + 'bg-sky-600 text-white">จับคู่เครื่องนี้</button>'
         + '<button onclick="saSyncWho()" class="' + B + 'border border-slate-300">ดูสิทธิ์ของเครื่องนี้</button>'
         + '<button onclick="saSyncRepull()" class="' + B + 'border border-amber-400 text-amber-800">ดึงใหม่ทั้งหมด</button>'
+        + (paired ? '<button onclick="saSyncRefetch()" class="' + B + 'border border-rose-400 text-rose-700">รีเซ็ตเครื่องนี้ (ล้างแล้วดึงใหม่)</button>' : '')
         + '<button onclick="saSyncArchive()" class="' + B + 'border border-slate-300">เก็บข้อมูลปีเก่าเข้าคลัง</button>'
         + '<button onclick="saSyncWizard()" class="' + B + 'bg-sky-600 text-white">ตัวช่วยติดตั้งทีละขั้น</button>'
         + '<button onclick="saSyncCodeShow()" class="' + B + 'border border-slate-300">ดู/คัดลอกโค้ดข้อมูลกลาง</button></div></div></details>';
@@ -19411,27 +19413,64 @@ function saBlankFormPrev2(k) {
    (ล้างเฉยๆ ไม่พอ เพราะเครื่องจำลำดับที่ซิงก์ไปแล้ว จะไม่ดึงของเก่ากลับมา จึงต้องรีเซ็ตความจำการซิงก์ด้วย) */
 window.saSyncRefetch = function () {
   var c = (typeof saSyncCfg === 'function') ? saSyncCfg() : {};
-  if (!c.url || !c.token || c.master) return showMessageBox('ทำไม่ได้', 'ใช้ได้เฉพาะเครื่องเสริมที่จับคู่ข้อมูลกลางแล้ว (ไม่ใช่เครื่องหลัก)');
-  saAsk('ล้างข้อมูลนักเรียนและบันทึกในเครื่องนี้ทั้งหมด แล้วรับข้อมูลจริงจากข้อมูลกลางใหม่?\n\nระบบจะดาวน์โหลดไฟล์สำรองของเครื่องนี้ให้ก่อน ข้อมูลในข้อมูลกลางและเครื่องอื่นไม่ถูกแตะ', function () {
-    try { exportBackupJson(); } catch (e) {}
-    setTimeout(function () {
-      try {
-        saResetData(false);
-        c.st = { seq: 0, rev: {}, hash: {} }; c.lastSync = 0;
-        saveData();
-        saSyncNow(0, function () { try { renderMainDashboard(); saRefreshAll && saRefreshAll(); } catch (e) {} showMessageBox('เสร็จแล้ว', 'ล้างข้อมูลทดลองในเครื่องนี้และรับข้อมูลจากข้อมูลกลางใหม่แล้ว'); });
-      } catch (e) { console.error(e); showMessageBox('ผิดพลาด', String(e && e.message || e)); }
-    }, 600);
-  });
+  if (!c || !c.url || !c.token) return showMessageBox('ทำไม่ได้', 'เครื่องนี้ยังไม่ได้จับคู่กับข้อมูลกลาง ถ้าล้างแล้วจะไม่มีที่ให้ดึงข้อมูลกลับมา');
+  var fresh = !c.lastSync;
+  var msg = 'รีเซ็ตเครื่องนี้ = ลบรายชื่อนักเรียนและบันทึกต่าง ๆ ในเครื่องนี้ แล้วดึงของจริงจากข้อมูลกลางลงมาใหม่\n\n'
+    + '• ' + (fresh ? 'เครื่องนี้ยังไม่เคยซิงก์สำเร็จ จะไม่ส่งอะไรขึ้นข้อมูลกลาง (กันข้อมูลทดลองหลุดขึ้นไป)' : 'ก่อนล้าง ระบบจะส่งงานที่ยังค้างอยู่ขึ้นข้อมูลกลางก่อน ถ้าส่งไม่สำเร็จจะไม่ล้างให้')
+    + '\n• ระบบจะดาวน์โหลดไฟล์สำรองของเครื่องนี้ให้ก่อนล้าง\n• เก็บไว้: การตั้งค่า บัญชีผู้ใช้ และการจับคู่ข้อมูลกลาง\n\nพิมพ์คำว่า รีเซ็ต เพื่อยืนยัน';
+  saAsk(msg, function (v) {
+    if (String(v).trim() !== 'รีเซ็ต') return showMessageBox('ยังไม่ได้ล้าง', 'ต้องพิมพ์คำว่า รีเซ็ต ให้ตรงก่อน ข้อมูลในเครื่องยังอยู่ครบ');
+    var say = function (t, cls) { try { if (typeof saSyncMsg === 'function') saSyncMsg(t, cls || 'text-slate-600'); } catch (e) {} };
+    var stop = function (title, text) { say('✕ ' + text, 'text-rose-700 font-bold'); showMessageBox(title, text); };
+    /* ขั้น 1: ส่งงานค้างขึ้นก่อน (เครื่องที่เคยซิงก์แล้วเท่านั้น) */
+    var step1 = function (next) {
+      if (fresh) return next();
+      say('1/3 กำลังส่งงานที่ค้างอยู่ขึ้นข้อมูลกลางก่อนล้าง...');
+      saSyncNow(0, function (err) {
+        var left = (typeof saSyncPendingCount === 'function') ? saSyncPendingCount() : 0;
+        if (err || left > 0) return stop('ยังไม่ได้ล้าง', 'ส่งงานค้างขึ้นข้อมูลกลางไม่สำเร็จ' + (left > 0 ? ' (เหลือ ' + left + ' รายการ)' : '') + ' จึงยังไม่ล้างให้ ข้อมูลในเครื่องนี้ยังอยู่ครบ — ลองอีกครั้งเมื่อเน็ตดีขึ้น');
+        next();
+      });
+    };
+    step1(function () {
+      /* ขั้น 2: สำรองไฟล์ ถ้าสำรองไม่ได้ก็ไม่ล้าง */
+      say('2/3 กำลังดาวน์โหลดไฟล์สำรอง...');
+      try { exportBackupJson(); } catch (e) { return stop('ยังไม่ได้ล้าง', 'ดาวน์โหลดไฟล์สำรองไม่สำเร็จ จึงยังไม่ล้างให้'); }
+      setTimeout(function () {
+        try {
+          saResetData(false);
+          c.st = { seq: 0, rev: {}, hash: {} }; c.lastSync = 0; c.lastErr = '';
+          saveData();
+        } catch (e) { console.error(e); return stop('ผิดพลาด', String(e && e.message || e)); }
+        /* ขั้น 3: ดึงใหม่ ถ้ามีซิงก์อื่นกำลังทำงานอยู่จะรอแล้วลองอีก (สูงสุด 6 ครั้ง) */
+        var tries = 0;
+        var pullIt = function () {
+          tries++;
+          say('3/3 กำลังดึงข้อมูลจริงจากข้อมูลกลาง...' + (tries > 1 ? ' (ครั้งที่ ' + tries + ')' : ''));
+          saSyncNow(0, function (err) {
+            if (!err && c.lastSync) {
+              try { renderMainDashboard(); saRefreshAll && saRefreshAll(); } catch (e) {}
+              var n = (appData.students || []).length;
+              return showMessageBox('เสร็จแล้ว', 'รีเซ็ตเครื่องนี้แล้ว ดึงข้อมูลจากข้อมูลกลางมาใหม่ (นักเรียน ' + n + ' คน)');
+            }
+            if (tries < 6) return setTimeout(pullIt, 4000);
+            stop('ล้างแล้ว แต่ดึงยังไม่สำเร็จ', 'ข้อมูลในเครื่องถูกล้างแล้ว แต่ดึงจากข้อมูลกลางไม่สำเร็จ' + (err && err.message ? ' (' + err.message + ')' : '') + ' กด "ซิงก์เดี๋ยวนี้" อีกครั้งเมื่อเน็ตพร้อม ไฟล์สำรองอยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง');
+          });
+        };
+        pullIt();
+      }, 600);
+    });
+  }, { input: true });
 };
+
 (function () {
   function inject() {
     try {
       var box = document.getElementById('sa-sync-card'); if (!box || box.querySelector('#sa-refetch')) return;
-      var c = (typeof saSyncCfg === 'function') ? (saSyncCfg() || {}) : {}; if (!c.url || !c.token || c.master) return;
+      var c = (typeof saSyncCfg === 'function') ? (saSyncCfg() || {}) : {}; if (!c.url || !c.token || c.master || c.lastSync) return;   /* 1.97.0 กล่องเหลืองโชว์เฉพาะเครื่องเสริมที่ยังไม่เคยซิงก์ ที่เหลือใช้ปุ่มในเครื่องมือ */
       var row = box.querySelector('.flex.flex-wrap.gap-2.items-center') || box.querySelector('#sa-sync-out'); if (!row) return;
       var fresh = !c.lastSync;
-      row.insertAdjacentHTML('beforebegin', '<div id="sa-refetch" class="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3"><div class="text-xs text-amber-900 mb-2 leading-relaxed">' + (fresh ? '<b>เครื่องนี้ไม่ใช่เครื่องหลัก</b> ถ้ามีข้อมูลทดลอง/ตัวอย่างค้างอยู่ ' + '<b>อย่ากด “ซิงก์เดี๋ยวนี้”</b> เพราะจะส่งข้อมูลทดลองขึ้นข้อมูลกลาง ให้กดปุ่มด้านล่างแทน' : 'ถ้าเครื่องนี้ยังมีข้อมูลทดลอง/ตัวอย่างค้างอยู่ก่อนเชื่อมข้อมูลกลาง กดปุ่มด้านล่างเพื่อล้างแล้วรับของจริงใหม่') + '</div><button onclick="saSyncRefetch()" class="px-3 py-1.5 rounded text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">ล้างข้อมูลทดลองในเครื่องนี้ แล้วรับใหม่จากข้อมูลกลาง</button></div>');
+      row.insertAdjacentHTML('beforebegin', '<div id="sa-refetch" class="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3"><div class="text-xs text-amber-900 mb-2 leading-relaxed">' + (fresh ? '<b>เครื่องนี้ไม่ใช่เครื่องหลัก</b> ถ้ามีข้อมูลทดลอง/ตัวอย่างค้างอยู่ ' + '<b>อย่ากด “ซิงก์เดี๋ยวนี้”</b> เพราะจะส่งข้อมูลทดลองขึ้นข้อมูลกลาง ให้กดปุ่มด้านล่างแทน' : 'ถ้าเครื่องนี้ยังมีข้อมูลทดลอง/ตัวอย่างค้างอยู่ก่อนเชื่อมข้อมูลกลาง กดปุ่มด้านล่างเพื่อล้างแล้วรับของจริงใหม่') + '</div><button onclick="saSyncRefetch()" class="px-3 py-1.5 rounded text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">รีเซ็ตเครื่องนี้ (ล้างแล้วดึงใหม่จากข้อมูลกลาง)</button></div>');
     } catch (e) { console.error(e); }
   }
   var _card = window.saSyncCard;
