@@ -8697,8 +8697,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.97.5', SA_VERSION_DATE = '15 ธ.ค. 2569';
+var SA_VERSION = '1.97.6', SA_VERSION_DATE = '15 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.97.6', '15 ธ.ค. 2569', '<b>พิมพ์บน iPad ที่ใช้ Edge/Chrome</b> เบราว์เซอร์เหล่านี้บน iPad ไม่เปิดหน้าพิมพ์เมื่อกด “พิมพ์เลย” (เงียบ) ตอนนี้ระบบมีทางสำรอง: เปิดเอกสารเต็มหน้าในแท็บใหม่ แล้วกดปุ่มแชร์ → พิมพ์ หรือบันทึกเป็น PDF · คอมพิวเตอร์และ Safari ยังพิมพ์ตรงเหมือนเดิม'],
   ['1.97.5', '15 ธ.ค. 2569', '<b>แก้แท็บ “ใบแก้ไข” ในหน้าพฤติกรรมว่างเปล่า ไม่ขึ้นรายการให้พิมพ์</b> เกิดเมื่อเปิดหน้าพฤติกรรมก่อนเคยเปิดหน้าพิมพ์เอกสาร (ครูประจำชั้นมักเป็นแบบนี้) แท็บ “เพิ่มความดี” ก็ได้รับผลเหมือนกัน ตอนนี้แผงถูกสร้างให้ทุกกรณี'],
   ['1.97.4', '15 ธ.ค. 2569', '<b>แก้เอกสาร กจ.นร. ที่ชื่อ ชั้น เลขประจำตัว ชิดขวาเลยจุดไข่ปลา</b> ช่องกรอกในย่อหน้ารับค่าเว้นย่อหน้า 2.5 ซม. มาด้วย ข้อความจึงถูกดันไปทางขวา ตอนนี้ข้อความอยู่กึ่งกลางช่องทุกฉบับ ไม่ถูกตัดคำ “เลขประจำ/ตัว” ขึ้นบรรทัดใหม่'],
   ['1.97.3', '15 ธ.ค. 2569', '<b>กันบัญชีผู้ใช้หายยกแผง</b> เครื่องจะส่งคำสั่งลบบัญชีไปข้อมูลกลางก็ต่อเมื่อกดปุ่ม “ลบ” ผู้ใช้คนนั้นจริงๆ เท่านั้น (เดิม ถ้ารายชื่อในเครื่องสั้นลงเพราะเหตุอื่น ระบบเข้าใจว่าลบ แล้วลบให้ทุกเครื่อง) · เครื่องที่รับคำสั่งลบจะไม่ลบบัญชีที่กำลังใช้อยู่ และไม่ลบผู้ดูแลระบบคนสุดท้าย'],
@@ -22432,6 +22433,53 @@ function saGenPages(per, scope, room) {
     try { saAudit('จัดเตรียมพิมพ์รายงาน', 'สถิติชาย–หญิง ' + per.label); } catch (e) {}
   };
   try { saPcUpdate(); } catch (e) {}
+})();
+
+/* ===== 1.97.6 พิมพ์บน iPad ที่เบราว์เซอร์ไม่ใช่ Safari (Edge/Chrome) =====
+   เบราว์เซอร์เหล่านี้บน iOS มักไม่เปิดหน้าพิมพ์เมื่อหน้าเว็บสั่ง window.print() → กด "พิมพ์เลย" แล้วเงียบ
+   ทางสำรอง: เปิดเอกสารเต็มหน้าในแท็บใหม่ แล้วให้กดปุ่มแชร์ → พิมพ์ / บันทึกเป็น PDF
+   เครื่องคอมพิวเตอร์และ Safari ยังพิมพ์ตรงเหมือนเดิม */
+(function () {
+  var UA = navigator.userAgent || '';
+  function ios() { try { return /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (e) { return false; } }
+  var blocked = ios() && /CriOS|EdgiOS|FxiOS|OPiOS|GSA\/|DuckDuckGo/.test(UA);
+  window.addEventListener('beforeprint', function () { window.__saBP = Date.now(); });
+  function pgCss(html) {
+    var pm = /data-pgsize="([^"]+)"/.exec(html || ''), mg;
+    if (pm) { mg = /data-pgmargin="([^"]+)"/.exec(html); return '@page{size:' + pm[1] + ';margin:' + (mg ? mg[1] : '0') + '}#print-area table.sf-att{font-size:calc(10.5px*var(--k,1))!important}'; }
+    if (/data-portrait/.test(html || '')) return '@page{size:A4 portrait;margin:6mm 8mm}#print-area table{font-size:inherit}';
+    return '';
+  }
+  window.saPrintOpenTab = function () {
+    var html = window._printHTML || ''; if (!html) return;
+    var styles = [].map.call(document.querySelectorAll('style'), function (x) { return x.outerHTML; }).join('');
+    var doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=0.5"><title>พิมพ์เอกสาร</title>' + styles +
+      '<style>' + pgCss(html) + 'body{background:#e5e7eb!important;margin:0}#print-area{display:block!important;background:#fff;margin:0 auto;width:max-content;max-width:none}#sa-fb-bar{position:sticky;top:0;z-index:9;background:#1e3a5f;color:#fff;padding:12px 16px;font:600 18px/1.5 sans-serif;text-align:center}#sa-fb-bar button{margin-left:10px;padding:6px 16px;border-radius:8px;border:0;background:#f59e0b;font:700 17px sans-serif}@media print{#sa-fb-bar{display:none!important}body{background:#fff!important}}</style></head>' +
+      '<body class="printing-area"><div id="sa-fb-bar">พิมพ์: กดปุ่มแชร์ (ลูกศรขึ้น) ของเบราว์เซอร์ แล้วเลือก “พิมพ์” หรือ “บันทึกเป็น PDF”<button onclick="window.print()">ลองสั่งพิมพ์</button></div><div id="print-area">' + html + '</div></body></html>';
+    var url; try { url = URL.createObjectURL(new Blob([doc], { type: 'text/html' })); } catch (e) { return showMessageBox('เปิดไม่ได้', 'เบราว์เซอร์นี้เปิดหน้าพิมพ์สำรองไม่ได้'); }
+    var w = window.open(url, '_blank'); if (!w) { try { location.href = url; } catch (e) {} }
+  };
+  window.saPrintFbClose = function () { var o = document.getElementById('sa-pfb'); if (o) o.remove(); };
+  function fallback() {
+    saPrintFbClose();
+    var d = document.createElement('div'); d.id = 'sa-pfb'; d.className = 'no-print'; d.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    d.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3);font-size:15px;line-height:1.55">' +
+      '<div style="font-weight:800;font-size:17px;margin-bottom:6px">🖨️ เบราว์เซอร์นี้สั่งพิมพ์ตรงไม่ได้</div>' +
+      '<div style="color:#475569">กดปุ่มด้านล่างเพื่อเปิดเอกสารในแท็บใหม่ แล้วกดปุ่ม <b>แชร์</b> ของเบราว์เซอร์ → เลือก <b>พิมพ์</b> หรือ <b>บันทึกเป็น PDF</b></div>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" onclick="saPrintFbClose()" style="padding:9px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:600">ปิด</button>' +
+      '<button type="button" onclick="saPrintOpenTab()" style="padding:9px 18px;border-radius:10px;border:0;background:#16a34a;color:#fff;font-weight:700">เปิดเอกสารเพื่อพิมพ์</button></div>' +
+      '<div style="font-size:12px;color:#64748b;margin-top:10px">ถ้าใช้ Safari บน iPad จะพิมพ์ตรงได้ตามปกติ</div></div>';
+    document.body.appendChild(d);
+  }
+  window.saPrintFallback = fallback;
+  var _p = window.print;
+  window.print = function () {
+    if (!window._saFromDP) return _p.apply(window, arguments);
+    if (blocked) return fallback();
+    var t0 = Date.now(); window.__saBP = 0; var r = _p.apply(window, arguments);
+    if (ios()) setTimeout(function () { if (!window.__saBP || window.__saBP < t0) fallback(); }, 1800);
+    return r;
+  };
 })();
 </script>
 </body>
