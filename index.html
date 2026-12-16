@@ -8703,8 +8703,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.98.4', SA_VERSION_DATE = '15 ธ.ค. 2569';
+var SA_VERSION = '1.98.5', SA_VERSION_DATE = '15 ธ.ค. 2569';
 var SA_CHANGELOG = [
+['1.98.5','16 ธ.ค. 2569','<b>ปุ่มสถานะในใบเช็คชื่อดูสงบขึ้น</b> ปุ่มที่ยังไม่เลือกเป็นขาว/เทาเรียบ มีสีเฉพาะปุ่มที่เลือก (มาเขียว สายเหลือง ป่วยฟ้า ลากิจม่วง ขาดแดง หนีชมพู) คนที่ไม่ใช่ "มา" เด่นขึ้นทันที'],
 ['1.98.4','16 ธ.ค. 2569','<b>หน้าเช็คชื่อ + เอกสารบนมือถือ</b> • ปุ่ม "จัดการ ▾" (แจ้ง/หนีคาบ/ลาบางคาบ) กลับมาบนมือถือ ชิดขวาบรรทัดชื่อ ชื่อยาวย่อตัวอักษรให้ และสรุปบนปุ่มบอกชนิด (ลาป่วย=ฟ้า ลากิจ=ม่วง หนีคาบ=แดง) • ปุ่มสถานะ มา/สาย/ป่วย/ลากิจ/ขาด/หนี มีสีประจำตัว • แก้ช่องเลือกคาบของ "ลาบางคาบ" ที่ตัวเลขหายเป็นสีขาวตอนกดเลือก • ใบบันทึกพฤติกรรมรายบุคคลและกระดาษตัวอย่างอื่นบนมือถือ ย่อพอดีความกว้างจอ มีปุ่มซูม'],
 ['1.98.3','15 ธ.ค. 2569','<b>หน้าหลักบนมือถือ</b> การ์ดตัวเลขสรุป (นักเรียนทั้งหมด/มาเรียนวันนี้/ขาด ลา สาย/เฝ้าระวัง) ย้ายขึ้นบนสุด ไม่ต้องเลื่อนลงไปหา'],
 ['1.98.2','15 ธ.ค. 2569','<b>หน้าพิมพ์เอกสาร/ใบเปล่าบนมือถือ</b> ตัวอย่างกระดาษเคยถูกบีบเหลือแถบแคบอ่านไม่ได้ ตอนนี้ฟอร์มอยู่บน ตัวอย่างเต็มความกว้างอยู่ล่าง (iPad/คอมเหมือนเดิม)'],
@@ -22616,7 +22617,8 @@ function saGenPages(per, scope, room) {
   var st = document.createElement('style'); st.id = 'sa-198-4';
   var SC = { 'มา': ['#ecfdf5', '#047857', '#a7f3d0', '#059669'], 'สาย': ['#fffbeb', '#b45309', '#fcd34d', '#f59e0b'], 'ป่วย': ['#eff6ff', '#1d4ed8', '#93c5fd', '#2563eb'], 'ลากิจ': ['#f5f3ff', '#6d28d9', '#c4b5fd', '#7c3aed'], 'ขาด': ['#fef2f2', '#b91c1c', '#fca5a5', '#dc2626'], 'หนี': ['#fdf2f8', '#be185d', '#f9a8d4', '#db2777'] }, css = '', k, B = '#attendance-table-body [id^=att-buttons-] button[data-status="';
   for (k in SC) {
-    css += B + k + '"]:not([class*="text-white"]){background:' + SC[k][0] + '!important;color:' + SC[k][1] + '!important;border-color:' + SC[k][2] + '!important}' +
+    /* 1.98.4b ปุ่มที่ยังไม่เลือก = เรียบ (ขาว/เทา) มีสีเฉพาะปุ่มที่เลือก — ทั้งห้องดูสงบ คนที่ไม่ใช่ "มา" เด่นขึ้นเอง */
+    css += B + k + '"]:not([class*="text-white"]){background:#fff!important;color:#64748b!important;border-color:#e2e8f0!important;font-weight:600!important}' +
       B + k + '"][class*="text-white"]{background:' + SC[k][3] + '!important;color:#fff!important;border-color:' + SC[k][3] + '!important;font-weight:800!important}';
   }
   css += '#pl-tp input:checked + span{background:#0284c7!important;color:#fff!important;border-color:#0284c7!important}' +
