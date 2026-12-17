@@ -6538,6 +6538,11 @@ function saLockRemember() {
   try { var c = (typeof saSyncCfg === 'function') ? saSyncCfg() : null; if (c && c.url && c.token) { pin.parentNode.insertAdjacentHTML('beforeend', '<div id="sa-lock-off" class="text-[11px] text-amber-700 mt-1" style="display:none">ออฟไลน์: ยังไม่ได้ตรวจ PIN กับข้อมูลกลาง</div>'); var o = document.getElementById('sa-lock-off'); if (o && !navigator.onLine) o.style.display = ''; if (navigator.onLine && typeof saSyncNow === 'function') setTimeout(function () { try { saSyncNow(1); } catch (e) {} }, 300); } } catch (e) {}
 }
 function saLockSwitch() { try { localStorage.removeItem('sa_remember_name'); } catch (e) {} saShowLock(); }
+function saLockBusy(on) {
+  var e = document.getElementById('sa-lock-err'), pd = document.getElementById('sa-pad'); if (!document.getElementById('sa-spin-css')) { var cs = document.createElement('style'); cs.id = 'sa-spin-css'; cs.textContent = '@keyframes sa-spin{to{transform:rotate(360deg)}}'; document.head.appendChild(cs); }
+  if (pd) { pd.style.opacity = on ? '.45' : ''; pd.style.pointerEvents = on ? 'none' : ''; }
+  if (e) { if (on) { e.style.color = '#475569'; e.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid #cbd5e1;border-top-color:#0284c7;border-radius:50%;vertical-align:-2px;margin-right:8px;animation:sa-spin .8s linear infinite"></span>กำลังเข้าสู่ระบบ…'; } else { e.style.color = ''; e.textContent = ''; } }
+}
 function saErr(m) { var e = document.getElementById('sa-lock-err'); if (e) e.textContent = m; }
 function saSetup() {
   var n = document.getElementById('sa-su-name').value.trim(), p = document.getElementById('sa-su-pin').value, p2 = document.getElementById('sa-su-pin2').value;
@@ -8756,8 +8761,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.99.12', SA_VERSION_DATE = '17 ธ.ค. 2569';
+var SA_VERSION = '1.99.14', SA_VERSION_DATE = '17 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.99.14', '17 ธ.ค. 2569', '<b>หน้าล็อกตอนรอตรวจ: วงกลมหมุน “กำลังเข้าสู่ระบบ…”</b> แทนข้อความแดง “กำลังตรวจกับข้อมูลกลาง” ที่ดูเหมือนข้อผิดพลาด ระหว่างรอแป้นตัวเลขจางและกดไม่ได้ ข้อความผิดพลาดจริงยังเป็นสีแดง'],
+  ['1.99.13', '17 ธ.ค. 2569', '<b>กระดิ่งบนมือถือย้ายไปมุมขวาบนของแถบหัว</b> เดิมลอยกลางแถบข้างป้ายออนไลน์ ตอนนี้อยู่ขวาสุดและกึ่งกลางแนวตั้ง ขนาดและตัวเลขแดงเท่าเดิม บนคอมอยู่ที่เดิม'],
   ['1.99.12', '17 ธ.ค. 2569', '<b>เปิดแอปแล้วไม่แวบหน้าโปรแกรมก่อนหน้าล็อก</b> ใส่ฉากสีน้ำเงินคลุมตั้งแต่เฟรมแรก พอหน้าล็อกพร้อมก็หายไปพร้อมกัน (เครื่องที่ไม่ได้เปิดล็อกอินจะหายทันทีที่โหลดเสร็จ และมีตัวกันค้างให้หายเองใน 8 วินาที) แก้อาการที่เห็นบ่อยบนคอม'],
   ['1.99.11', '17 ธ.ค. 2569', '<b>เตือนสำรองข้อมูลลงโฟลเดอร์ (เครื่องคอมที่เชื่อมโฟลเดอร์ไว้)</b> (1) แถบส้มด้านล่างเปลี่ยนเป็น “กดเพื่อสำรองข้อมูลวันนี้” กดครั้งเดียวขออนุญาตโฟลเดอร์และสำรองให้ทันที (2) ปุ่ม ✕ ซ่อนได้แค่วันนี้ พรุ่งนี้ขึ้นอีกถ้ายังไม่สำรอง (3) กระดิ่งมีแถว “ยังไม่ได้สำรองข้อมูล N วัน” เมื่อเกิน 3 วัน กดแล้วสำรองเลย เครื่องที่ไม่ได้เชื่อมโฟลเดอร์ไม่เห็นอะไรเพิ่ม'],
   ['1.99.10', '17 ธ.ค. 2569', '<b>หน้าล็อกใหม่: จำชื่อ + แป้นตัวเลข + เช็กกับข้อมูลกลางก่อนเข้า</b> (1) ครั้งต่อไปขึ้น “สวัสดี ชื่อครู” กรอกแค่ PIN เหลือลิงก์เดียวคือ “เปลี่ยนบัญชี” (เอาช่องติ๊กออก จำให้อัตโนมัติ) (2) มือถือ/แท็บเล็ตมีแป้นตัวเลขใหญ่และปุ่ม ✓ คอมพิมพ์จากคีย์บอร์ดตามเดิม (3) ช่อง PIN ยืดตามจำนวนหลัก ใครตั้งกี่หลักก็ได้ เครื่องจำความยาวหลังเข้าสำเร็จ ครั้งต่อไปกดครบแล้วเข้าเอง (ถ้าเข้าเองแล้วผิด ไม่นับเข้าการล็อก 5 ครั้ง) (4) <b>เปลี่ยน PIN แล้วเครื่องเก่าเข้าด้วย PIN เก่าไม่ได้ ถ้าต่อเน็ต</b> เพราะก่อนตรวจ PIN ระบบดึงบัญชีล่าสุดจากข้อมูลกลางก่อน (ออฟไลน์ยังเข้าด้วยข้อมูลในเครื่องได้ และมีข้อความเตือน) • ไม่เก็บ PIN ไว้ในเครื่อง'],
@@ -15867,6 +15874,8 @@ function saFlowPrint() {
     '<b>บัญชีผู้ใช้ไม่ทับกันข้ามเครื่องแล้ว:</b> ตั้งแต่ 1.89.3 รายชื่อแยกเป็นผู้ใช้ละ 1 รายการ เพิ่มคนที่เครื่องหนึ่งแล้วอีกเครื่องเพิ่มอีกคน ทั้งสองคนจะอยู่ครบ ไม่ทับกันเหมือนเดิม และบัญชีที่ตกค้างอยู่ตามเครื่องต่าง ๆ จะถูกผสานกลับมาเองตอนซิงก์',
     '<b>ซิงก์ช้าหรือไม่ขึ้น ทำยังไง:</b> ตั้งแต่ 1.88.0 ระบบ<b>ส่งวนเองจนหมด</b> กดปุ่ม “ซิงก์เดี๋ยวนี้” ครั้งเดียวพอ ระหว่างส่งจะขึ้นความคืบหน้าว่าส่งแล้วกี่รายการ เหลืออีกเท่าไหร่ • ถ้าเครื่องไหนมีรูปนักเรียนเยอะ ระบบจะส่งข้อมูลตัวหนังสือก่อนแล้วทยอยส่งรูปทีละ 2–3 คน จึงอาจใช้เวลาหลายรอบ แต่ไม่ต้องกดเอง • ถ้าข้อมูลกลางไม่ตอบใน 45 วินาที ระบบจะลองใหม่ด้วยก้อนเล็กลงให้เอง และถ้าค้างจริงจะปลดล็อกให้กดใหม่ได้เองใน 2 นาที • <b>อย่าล้างข้อมูลหรือถอนการจับคู่เครื่องที่ยังส่งไม่ขึ้น</b> เพราะของที่ค้างยังอยู่แค่ในเครื่องนั้น',
     '<b>การ์ดขาดเรียน (1.99.3):</b> บอกช่วงที่นับ (ภาคเรียนไหน) จำนวนวันที่เช็กชื่อแล้ว วันที่ขาด/หนี และเลขสะสมทั้งปี • ถ้าขึ้นป้ายเหลือง "ยังไม่ได้เช็กชื่อ N วัน" แปลว่ามีวันเรียนที่ไม่มีข้อมูล ระบบไม่นับเป็นขาดและตัดการนับติดต่อกัน ให้เติมในตารางเช็กชื่อก่อนดูตัวเลข • "เสี่ยงสูง" จากกฎมาเรียนต่ำกว่าเกณฑ์สิทธิ์สอบ จะขึ้นเมื่อเช็กชื่อแล้วอย่างน้อย 10 วัน ถ้าน้อยกว่าจะบอกว่าข้อมูลยังน้อย',
+    '<b>ล็อกอิน (1.99.14):</b> ระหว่างรอตรวจกับข้อมูลกลางขึ้นวงกลมหมุนสีเทาน้ำเงิน “กำลังเข้าสู่ระบบ…” ไม่ใช่ข้อความแดง',
+    '<b>กระดิ่ง (1.99.13):</b> บนมือถืออยู่มุมขวาบนของแถบหัว บนคอมอยู่ข้างป้ายออนไลน์เหมือนเดิม',
     '<b>เปิดแอป (1.99.12):</b> ขึ้นหน้าสีน้ำเงินแล้วเป็นหน้าล็อกต่อเนื่อง ไม่แวบหน้าโปรแกรมก่อน',
     '<b>สำรองข้อมูลลงโฟลเดอร์ (1.99.11):</b> เฉพาะ Chrome หรือ Edge บนคอมที่เชื่อมโฟลเดอร์ไว้ (เกณฑ์และระบบ) เปิดระบบรอบใหม่จะมีแถบส้ม “กดเพื่อสำรองข้อมูลวันนี้” กดครั้งเดียวสำรองเลย (✕ ซ่อนได้แค่วันนี้) และถ้าไม่ได้สำรองเกิน 3 วัน กระดิ่งจะมีแถวเตือนพร้อมกดสำรอง ใช้ออฟไลน์ได้ เครื่องอื่นไม่เปลี่ยน',
     '<b>ล็อกอิน (1.99.10):</b> เครื่องจำชื่อให้เอง ครั้งหน้ากรอกแค่ PIN (มือถือกดแป้นตัวเลข คอมพิมพ์) กดครบหลักที่เครื่องจำไว้แล้วเข้าเอง ไม่ก็กด ✓ หรือ Enter • เครื่องที่ใช้ร่วมกัน: กด “เปลี่ยนบัญชี” • เปลี่ยน PIN แล้ว เครื่องเก่าที่ต่อเน็ตจะใช้ PIN เก่าไม่ได้ (ระบบเช็กกับข้อมูลกลางก่อนเข้า) • ไม่จำ PIN และล็อกเองเมื่อไม่ได้ใช้ 60 นาที',
@@ -20004,7 +20013,7 @@ window.saSyncRefetch = function () {
     saLogin = function (auto) {
       var c = null; try { c = saSyncCfg(); } catch (e) {}
       if (!(c && c.url && c.token) || !navigator.onLine || typeof saSyncNow !== 'function' || SA._busyLogin || (SA._usrAt && Date.now() - SA._usrAt < 20000)) return _real(auto);
-      SA._busyLogin = true; saErr('กำลังตรวจกับข้อมูลกลาง…'); var done = false, sync = true, go = function () { if (done) return; done = true; SA._busyLogin = false; SA._usrAt = Date.now(); saErr(''); _real(auto); };
+      SA._busyLogin = true; saLockBusy(1); var done = false, sync = true, go = function () { if (done) return; done = true; SA._busyLogin = false; SA._usrAt = Date.now(); saLockBusy(0); _real(auto); };
       setTimeout(go, 7000); try { saSyncNow(1, function () { if (sync) setTimeout(go, 2500); else go(); }); } catch (e) { go(); } sync = false;
     };
   })();
@@ -23052,8 +23061,9 @@ function saBellSeenKey() { return 'sa_bell_seen_' + ((window.SA && SA.user && SA
 function saBellSeen() { try { return JSON.parse(localStorage.getItem(saBellSeenKey()) || '{}'); } catch (e) { return {}; } }
 function saBellMount() {
   var net = document.getElementById('sa-net'); if (!net) return null; var b = document.getElementById('sa-bell');
-  if (!document.getElementById('sa-bell-css')) { var cs = document.createElement('style'); cs.id = 'sa-bell-css'; cs.textContent = '@keyframes sa-ring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}#sa-bell.ring i{animation:sa-ring .9s ease-in-out 1;transform-origin:50% 12%}'; document.head.appendChild(cs); }
+  if (!document.getElementById('sa-bell-css')) { var cs = document.createElement('style'); cs.id = 'sa-bell-css'; cs.textContent = '@keyframes sa-ring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}#sa-bell.ring i{animation:sa-ring .9s ease-in-out 1;transform-origin:50% 12%}@media (max-width:767px){header>div:first-child{position:relative}#sa-bell{position:absolute!important;right:12px;top:50%;margin:0!important;transform:translateY(-50%)}}'; document.head.appendChild(cs); }
   if (!b) { b = document.createElement('button'); b.id = 'sa-bell'; b.type = 'button'; b.setAttribute('aria-label', 'การแจ้งเตือน'); b.className = 'no-print'; b.style.cssText = 'position:relative;margin:2px 0 0 8px;width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;background:#fff;color:#1b365d;border:0;cursor:pointer;font-size:22px;flex:none'; b.onclick = saBellToggle; net.parentNode.appendChild(b); }
+  try { var hh = document.querySelector('header > div:first-child'), want = (window.innerWidth < 768 && hh) ? hh : net.parentNode; if (b.parentNode !== want) want.appendChild(b); } catch (e) {}
   return b;
 }
 function saBellRefresh() {
@@ -23088,6 +23098,7 @@ function saBellToggle() {
   var bi = b.querySelector('span'); if (bi) bi.style.background = '#64748b'; SA_BELL.lastNew = 0;
 }
 function saBellGo(i) { var x = SA_BELL.list[i]; if (!x || !x.go) return; var p = document.getElementById('sa-bell-panel'); if (p) p.remove(); try { (new Function(x.go))(); } catch (e) { console.error(e); } saBellRefresh(); }
+window.addEventListener('resize', function () { try { saBellMount(); } catch (e) {} });
 window.addEventListener('scroll', function (e) { var p = document.getElementById('sa-bell-panel'); if (p && !(e.target && e.target.nodeType === 1 && p.contains(e.target))) { p.remove(); try { saBellRefresh(); } catch (x) {} } }, true);   /* 1.99.5 เลื่อนหน้าแล้วกระดิ่งปิดเอง */
 document.addEventListener('click', function (e) { var p = document.getElementById('sa-bell-panel'); if (p && !e.target.closest('#sa-bell-panel') && !e.target.closest('#sa-bell')) p.remove(); });
 function saNavBadges(L) {
