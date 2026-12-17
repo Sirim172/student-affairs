@@ -8778,8 +8778,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.99.18', SA_VERSION_DATE = '17 ธ.ค. 2569';
+var SA_VERSION = '1.99.20', SA_VERSION_DATE = '17 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.99.20', '17 ธ.ค. 2569', '<b>หน้าหลักเรียบขึ้น</b> เปิดมาเป็นหน้าหลักแบบเดิมเป็นค่าเริ่มต้น (ยังกด "ลองหน้าหลักแบบใหม่" ได้) • ชื่อผู้ใช้และตำแหน่งย้ายไปอยู่ที่แถบหัวข้างป้ายสถานะ • บรรทัด "บันทึกในเครื่องแล้ว/สำรองล่าสุด" ซ่อนไว้ จะขึ้นเป็นป้ายเหลืองเฉพาะตอนไม่ได้สำรองเกิน 3 วัน หรือบันทึกไม่สำเร็จ'],
+  ['1.99.19', '17 ธ.ค. 2569', '<b>หน้าหลักแบบใหม่ (มือถือ ไอแพด คอม)</b> เรียงตามงาน: (1) การ์ด “ห้องของฉัน” สำหรับครูประจำชั้น (2) กล่อง “ต้องทำวันนี้” รวมเช็คชื่อย้อนหลัง/ของที่เก็บได้/แจ้งผู้ปกครอง/นัดหมาย (3) “ทั้งโรงเรียนวันนี้” ตัวเลขมาเรียนคิดจากคนที่เช็คแล้ว + วงแหวนความคืบหน้า + ป้ายห้องแยกตามระดับ (เขียว เช็คแล้ว ส้ม ยังไม่เช็ค) (4) แถบเฝ้าระวัง และทางลัด (5) ข้อมูลผู้ใช้/บันทึก/สำรองย่อเป็นบรรทัดท้ายหน้า มีลิงก์ “กลับไปหน้าหลักแบบเดิม” ข้อมูลและหน้าอื่นไม่เปลี่ยน'],
   ['1.99.18', '17 ธ.ค. 2569', '<b>หน้ารอล็อกอินแบบวงหมุน</b> หลังกด ✓ ช่อง PIN แป้นตัวเลข และปุ่มหายหมด เหลือชื่อทักทายกับวงหมุนและข้อความ “กำลังเข้าสู่ระบบ…” ค้างอยู่ตลอดทั้งช่วงตรวจข้อมูลกลางและช่วงโหลดหน้า จนเข้าหน้าหลัก ถ้า PIN ผิดหรือเข้าไม่ได้ ฟอร์มและแป้นกลับมาให้กดใหม่พร้อมข้อความ'],
   ['1.99.17', '17 ธ.ค. 2569', '<b>ของที่เก็บได้: แจ้งครูทุกคนที่กระดิ่ง + พิมพ์ใบประกาศติดบอร์ด</b> (1) เมื่อมีคนบันทึกของ/เงินที่เก็บได้ใหม่ กระดิ่งของครูทุกคน (ยกเว้นผู้บันทึก) ขึ้นแถว “มีของที่เก็บได้ใหม่ N รายการ” แถวเดียว กดแล้วเปิดทะเบียนและแถวหายไป รายการเงินไม่บอกจำนวน (2) ปุ่มใหม่ “พิมพ์ใบประกาศ” ในทะเบียนของที่เก็บได้ พิมพ์ A4 ตัวใหญ่ เฉพาะรายการที่ยังไม่คืน บอกสิ่งของ วันที่พบ สถานที่พบ ไม่แสดงชื่อผู้เก็บได้และไม่แสดงจำนวนเงิน เพื่อให้เจ้าของมาบอกเอง'],
   ['1.99.16', '17 ธ.ค. 2569', '<b>ครูทุกคนรายงานหักคะแนนเด็กห้องอื่นได้ + หน้าเลือกนักเรียนใหม่ (มือถือและคอม)</b> (1) หน้าเลือกนักเรียนใหม่: แถบห้อง ช่องค้นหา ป้ายชื่อที่เลือก แถวรายชื่อกะทัดรัด (2) ครูประจำชั้นเลือกเด็กทุกห้องได้ เห็นแค่ชื่อกับห้อง ไม่เห็นคะแนนสะสม (3) หักไม่เกินเกณฑ์ (ตั้งต้น 5 คะแนน ปรับได้ที่หน้า “รออนุมัติ”) บันทึกทันทีและแจ้งครูประจำชั้นของเด็กที่กระดิ่ง เกินเกณฑ์เข้าคิวให้ครูกิจการหรือผู้ดูแลอนุมัติ (4) ครูประจำชั้นกด “ให้ความเห็น” ต่อรายการได้ (5) ผลอนุมัติหรือไม่อนุมัติแจ้งกลับครูที่รายงานที่กระดิ่ง (6) หน้าพฤติกรรมบนคอมมีปุ่ม “หักคะแนนหลายคน” กับ “บันทึกความดีหลายคน” ทุกรายการจดชื่อผู้รายงานและบันทึกการใช้งาน'],
@@ -15909,6 +15911,8 @@ function saFlowPrint() {
     '<b>บัญชีผู้ใช้ไม่ทับกันข้ามเครื่องแล้ว:</b> ตั้งแต่ 1.89.3 รายชื่อแยกเป็นผู้ใช้ละ 1 รายการ เพิ่มคนที่เครื่องหนึ่งแล้วอีกเครื่องเพิ่มอีกคน ทั้งสองคนจะอยู่ครบ ไม่ทับกันเหมือนเดิม และบัญชีที่ตกค้างอยู่ตามเครื่องต่าง ๆ จะถูกผสานกลับมาเองตอนซิงก์',
     '<b>ซิงก์ช้าหรือไม่ขึ้น ทำยังไง:</b> ตั้งแต่ 1.88.0 ระบบ<b>ส่งวนเองจนหมด</b> กดปุ่ม “ซิงก์เดี๋ยวนี้” ครั้งเดียวพอ ระหว่างส่งจะขึ้นความคืบหน้าว่าส่งแล้วกี่รายการ เหลืออีกเท่าไหร่ • ถ้าเครื่องไหนมีรูปนักเรียนเยอะ ระบบจะส่งข้อมูลตัวหนังสือก่อนแล้วทยอยส่งรูปทีละ 2–3 คน จึงอาจใช้เวลาหลายรอบ แต่ไม่ต้องกดเอง • ถ้าข้อมูลกลางไม่ตอบใน 45 วินาที ระบบจะลองใหม่ด้วยก้อนเล็กลงให้เอง และถ้าค้างจริงจะปลดล็อกให้กดใหม่ได้เองใน 2 นาที • <b>อย่าล้างข้อมูลหรือถอนการจับคู่เครื่องที่ยังส่งไม่ขึ้น</b> เพราะของที่ค้างยังอยู่แค่ในเครื่องนั้น',
     '<b>การ์ดขาดเรียน (1.99.3):</b> บอกช่วงที่นับ (ภาคเรียนไหน) จำนวนวันที่เช็กชื่อแล้ว วันที่ขาด/หนี และเลขสะสมทั้งปี • ถ้าขึ้นป้ายเหลือง "ยังไม่ได้เช็กชื่อ N วัน" แปลว่ามีวันเรียนที่ไม่มีข้อมูล ระบบไม่นับเป็นขาดและตัดการนับติดต่อกัน ให้เติมในตารางเช็กชื่อก่อนดูตัวเลข • "เสี่ยงสูง" จากกฎมาเรียนต่ำกว่าเกณฑ์สิทธิ์สอบ จะขึ้นเมื่อเช็กชื่อแล้วอย่างน้อย 10 วัน ถ้าน้อยกว่าจะบอกว่าข้อมูลยังน้อย',
+    '<b>หน้าหลัก (1.99.20):</b> ชื่อผู้ใช้อยู่ที่แถบหัวข้างป้ายสถานะ ป้ายเหลือง "สำรองข้อมูลล่าสุด" จะขึ้นเมื่อไม่ได้สำรองเกิน 3 วัน • หน้าหลักแบบใหม่เป็นตัวเลือก กดลิงก์ที่ท้ายหน้าหลักเพื่อสลับ',
+    '<b>หน้าหลักแบบใหม่ (1.99.19):</b> บนสุดคือ “ห้องของฉัน” (ครูประจำชั้น) ถัดมา “ต้องทำวันนี้” แตะแต่ละแถวเพื่อไปทำ ถัดไป “ทั้งโรงเรียนวันนี้” แตะป้ายห้องเพื่อเปิดห้อง (ครูประจำชั้นเปิดได้เฉพาะห้องตัวเอง) ถ้าไม่ถนัด กด “กลับไปหน้าหลักแบบเดิม” ท้ายหน้าได้',
     '<b>หน้าล็อกอิน (1.99.18):</b> หลังกด ✓ จะเหลือแค่ชื่อกับวงหมุนรอจนเข้าหน้าหลัก ไม่ต้องกดซ้ำ ถ้า PIN ผิดแป้นจะกลับมา',
     '<b>ของที่เก็บได้ แจ้งที่กระดิ่ง + ใบประกาศ (1.99.17):</b> มีคนบันทึกของ/เงินที่เก็บได้ใหม่ ครูทุกคนเห็นแถวสีเหลืองที่กระดิ่ง กดแล้วเปิดทะเบียน (ไม่แจ้งตัวผู้บันทึกเอง) ในทะเบียนมีปุ่ม “พิมพ์ใบประกาศ” พิมพ์ A4 ไปติดบอร์ด ไม่มีชื่อผู้เก็บได้และไม่มีจำนวนเงิน',
     '<b>รายงานหักคะแนนเด็กห้องอื่น (1.99.16):</b> ครูทุกคนกด “หักคะแนน” (มือถือ) หรือปุ่ม “หักคะแนนหลายคน” (หน้าพฤติกรรมบนคอม) แล้วเลือกเด็กห้องไหนก็ได้ (เห็นแค่ชื่อกับห้อง) หักไม่เกินเกณฑ์ (ตั้งต้น 5 ปรับได้ที่หน้า “รออนุมัติ”) บันทึกทันที ครูประจำชั้นของเด็กได้แจ้งเตือนที่กระดิ่ง ถ้าเกินเกณฑ์ไปรอครูกิจการหรือผู้ดูแลอนุมัติที่หน้า “รออนุมัติ” ครูประจำชั้นกด “ให้ความเห็น” ได้ และครูที่รายงานได้แจ้งผลกลับที่กระดิ่ง',
@@ -20932,6 +20936,7 @@ window.saSyncRefetch = function () {
     'html body #sa-nav.sa-open{box-sizing:border-box!important;width:auto!important;max-width:calc(100vw - 16px)!important;left:8px!important;right:8px!important}' +
     'html body #sa-nav.sa-open button{max-width:100%!important;box-sizing:border-box!important}' +
     '#sa-mq-back{display:flex}' +
+    '#sa-who-chip{display:none!important}' +
     '#sa-mq-bar{display:flex}' +
     'body{padding-bottom:78px}' +
     'body:has(#attendance-sheet-view:not(.hidden)) #sa-mq-bar{display:none}' +
@@ -20959,7 +20964,13 @@ window.saSyncRefetch = function () {
   }
   function homeRefresh() {
     var st = document.getElementById('sa-mq-st'); if (!st) return;
-    var ch = document.getElementById('sa-status-chip'); st.textContent = '● ' + (ch ? ch.textContent : '');
+    try {
+      var bd = saDaysSince(saMeta().lastBackup), warn = '';
+      if (typeof SAStore !== 'undefined' && SAStore.failed) warn = '⚠ บันทึกในเครื่องไม่สำเร็จ!';
+      else if (!saNoStore() && (bd === null || bd > 3)) warn = '⚠ สำรองข้อมูลล่าสุด: ' + (bd === null ? 'ยังไม่เคย' : bd + ' วันก่อน');
+      st.textContent = warn;
+      st.style.cssText = warn ? 'display:inline-block;font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:999px;padding:4px 12px;margin-bottom:8px' : 'display:none';
+    } catch (e) {}
     var all = appData.students || [], rooms = (window.saAllowedRooms && saAllowedRooms()) || null, groups = [];
     if (rooms) rooms.slice(0, 3).forEach(function (r) { groups.push([r, all.filter(function (x) { return x.classroom === r; })]); }); /* 1.98.9 ทั้งโรงเรียน: ไม่แสดงแถบ (ซ้ำกับการ์ดตัวเลข) */
     var day = (appData.attendance || {})[todayKey()] || {}, html = '';
@@ -21804,6 +21815,13 @@ window.saSyncRefetch = function () {
     var st = document.getElementById('sa-offbar'), hd = document.querySelector('header');
     if (!on && !st && hd) { st = document.createElement('div'); st.id = 'sa-offbar'; st.className = 'no-print'; st.style.cssText = 'background:#dc2626;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:4px 10px'; st.textContent = 'ออฟไลน์ — ใช้งานได้ตามปกติ ข้อมูลจะซิงก์เมื่อมีอินเทอร์เน็ต'; (window.innerWidth > 900 ? document.body : hd).appendChild(st); if (!document.getElementById('sa-offbar-css')) { var cs = document.createElement('style'); cs.id = 'sa-offbar-css'; cs.textContent = '@media (min-width:901px){#sa-offbar{position:fixed;top:0;left:0;right:0;z-index:100002;padding:3px 10px!important;display:block}}'; document.head.appendChild(cs); } }
     if (on && st) st.remove();
+    try {
+      var w = document.getElementById('sa-hdr-who');
+      if (typeof SA !== 'undefined' && SA.user && !SA.demo) {
+        if (!w) { w = document.createElement('span'); w.id = 'sa-hdr-who'; w.style.cssText = 'margin-left:6px;font-size:11px;font-weight:700;color:#e0f2fe;white-space:nowrap'; el.parentNode.appendChild(w); }
+        w.textContent = '· ' + SA.user.name + ' (' + ({ admin: 'ผู้ดูแลระบบ', affairs: 'ครูกิจการนักเรียน', homeroom: 'ครูประจำชั้น', director: 'ผู้อำนวยการ' }[SA.user.role] || '') + (SA.user.role === 'homeroom' && SA.user.rooms && SA.user.rooms.length ? ' ' + SA.user.rooms.join(', ') : '') + ')';
+      } else if (w) w.remove();
+    } catch (e) {}
   }
   window.saNetPaint = paint;
   window.addEventListener('offline', paint);
@@ -23229,6 +23247,104 @@ function saFdNotice() {
   var rows = L.map(function (x, i) { return '<tr><td style="' + th + ';text-align:center">' + (i + 1) + '</td><td style="' + th + '">' + (x.kind === 'เงิน' ? 'เงินที่เก็บได้' : esc(x.item)) + '</td><td style="' + th + '">' + esc(dkDate(x.date)) + '</td><td style="' + th + '">' + esc(x.place || '-') + '</td></tr>'; }).join('');
   saDirectPrint('<div data-portrait="1" data-logo="1" class="print-page-break" style="font-family:SaraTH,Sarabun,sans-serif;color:#000;font-size:22px;padding:12mm 16mm"><div style="text-align:center;font-size:20px">' + esc(c.schoolName || '') + '</div><div style="text-align:center;font-weight:700;font-size:34px;margin:2px 0 4px">ประกาศของที่เก็บได้</div><div style="text-align:center;font-size:18px">ณ วันที่ ' + esc(dkDate(todayKey())) + '</div><table style="width:100%;border-collapse:collapse;margin-top:12px"><thead><tr style="background:#eee"><th style="' + th + ';width:8%">ที่</th><th style="' + th + '">สิ่งของ</th><th style="' + th + ';width:22%">วันที่พบ</th><th style="' + th + ';width:24%">สถานที่พบ</th></tr></thead><tbody>' + rows + '</tbody></table><div style="margin-top:14px;font-size:22px;text-align:center;font-weight:700">เจ้าของมารับได้ที่งานกิจการนักเรียน</div><div style="text-align:center;font-size:19px">พร้อมบอกลักษณะของ' + (hasMoney ? 'และจำนวนเงิน' : '') + 'ให้ถูกต้อง</div></div>');
 }
+/* ===== 1.99.19 หน้าหลักแบบใหม่ (ห้องของฉัน + ต้องทำวันนี้ + ทั้งโรงเรียน) — วางบนหน้าเดิม สลับกลับแบบเดิมได้ ===== */
+/* ===== 1.99.19 ไอคอนที่ระบบยังไม่มี (กล่อง/กราฟแท่ง/นาฬิกา) — แอปฝังเฉพาะไอคอนที่ใช้ จึงต้องเพิ่มเอง ===== */
+(function () { if (document.getElementById('sa-icons-1999')) return; var st = document.createElement('style'); st.id = 'sa-icons-1999'; st.textContent = ".fa-box-open{--sv:url(\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 640 512%22%3E%3Cpath fill=%22currentColor%22 d=%22M560.3 237.2c10.4 11.8 28.3 14.4 41.8 5.5 14.7-9.8 18.7-29.7 8.9-44.4l-48-72c-2.8-4.2-6.6-7.7-11.1-10.2L351.4 4.7c-19.3-10.7-42.8-10.7-62.2 0L88.8 116c-5.4 3-9.7 7.4-12.6 12.8L27.7 218.7c-12.6 23.4-3.8 52.5 19.6 65.1l33 17.7 0 53.3c0 23 12.4 44.3 32.4 55.7l176 99.7c19.6 11.1 43.5 11.1 63.1 0l176-99.7c20.1-11.4 32.4-32.6 32.4-55.7l0-117.5zm-240-9.8L170.2 144 320.3 60.6 470.4 144 320.3 227.4zm-41.5 50.2l-21.3 46.2-165.8-88.8 25.4-47.2 161.7 89.8z%22/%3E%3C/svg%3E\")}.fa-chart-column{--sv:url(\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cpath fill=%22currentColor%22 d=%22M32 32c17.7 0 32 14.3 32 32l0 336c0 8.8 7.2 16 16 16l400 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L80 480c-44.2 0-80-35.8-80-80L0 64C0 46.3 14.3 32 32 32zM144 224c17.7 0 32 14.3 32 32l0 64c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32zm144-64l0 160c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-160c0-17.7 14.3-32 32-32s32 14.3 32 32zm80 32c17.7 0 32 14.3 32 32l0 96c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-96c0-17.7 14.3-32 32-32zM512 96l0 224c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-224c0-17.7 14.3-32 32-32s32 14.3 32 32z%22/%3E%3C/svg%3E\")}.fa-clock{--sv:url(\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cpath fill=%22currentColor%22 d=%22M256 0a256 256 0 1 1 0 512 256 256 0 1 1 0-512zM232 120l0 136c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2 280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24z%22/%3E%3C/svg%3E\")}"; document.head.appendChild(st); })();
+var SA_H2 = { rooms: [], open: {}, mine: [] };
+function saH2On() { try { return localStorage.getItem('sa_home_v') === 'new'; } catch (e) { return false; } }
+function saH2Mode(v) { try { localStorage.setItem('sa_home_v', v); } catch (e) {} SA_H2.open = {}; saH2Render(); }
+function saH2Css() {
+  if (document.getElementById('sa-h2-css')) return; var st = document.createElement('style'); st.id = 'sa-h2-css';
+  st.textContent = '#sa-home2{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-bottom:14px}' +
+    '#sa-home2 .h2-col{display:flex;flex-direction:column;gap:12px;min-width:0}#sa-home2 .h2-foot{grid-column:1/-1}' +
+    '@media (min-width:768px){#sa-home2{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}}@media (min-width:1100px){#sa-home2{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}#sa-home2 .h2-col{gap:14px}}' +
+    '#sa-home2 .h2c{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(15,40,80,.08),0 8px 22px rgba(15,40,80,.10)}' +
+    '#sa-home2 .h2-row{display:flex;align-items:center;gap:11px;padding:9px 0;cursor:pointer;border-bottom:1px solid #EEF1F6}#sa-home2 .h2-row:last-child{border-bottom:0}' +
+    '#sa-home2 .h2-ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}' +
+    '#sa-home2 .h2-pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:4px 11px;font-size:13px;border:1px solid transparent}' +
+    '#sa-home2 button{font-family:inherit}' +
+    'body.sa-h2 #view-main>div.bg-\\[\\#1b365d\\],body.sa-h2 #view-main>div.grid.grid-cols-2,body.sa-h2 #sa-mq-top,body.sa-h2 #sa-mq-home,body.sa-h2 #sa-home-check,body.sa-h2 #sa-who-chip,body.sa-h2 #sa-greet{display:none!important}' +
+    'body.sa-h2 header{background:linear-gradient(135deg,#183157,#2a5a96)!important}@media print{#sa-home2{display:none!important}}';
+  document.head.appendChild(st);
+}
+function saH2Level(g) {
+  g = String(g || ''); var m = g.match(/^ป\.?\s*(\d)/);
+  if (/^อ/.test(g)) return 'อนุบาล'; if (m) return +m[1] <= 3 ? 'ประถมต้น' : 'ประถมปลาย'; if (/^ม/.test(g)) return 'มัธยม'; return 'อื่น ๆ';
+}
+function saH2Data() {
+  try { enrBump(); } catch (e) {}   /* ดัชนีนักเรียนอาจถูกสร้างตอนข้อมูลถูกกรองเฉพาะห้อง จึงสร้างใหม่ให้เห็นทุกห้อง */
+  var key = todayKey(), off = dayOffReason(key), act = studentsActiveOn(key), rec = (appData.attendance || {})[key] || {}, rooms = [];
+  (appData.config.classrooms || []).forEach(function (c) {
+    var rk = c.grade + '/' + c.room, list = act.filter(function (s) { return inRoomOn(s.id, rk, key); }), cnt = {}, n = 0;
+    list.forEach(function (s) { var r = rec[s.id]; if (!r) return; n++; var st = typeof r === 'object' ? r.status : r; cnt[st] = (cnt[st] || 0) + 1; });
+    rooms.push({ rk: rk, teacher: saTT(c), total: list.length, n: n, done: !off && n > 0, empty: !list.length, cnt: cnt, lv: saH2Level(c.grade) });
+  });
+  var T = { present: 0, late: 0, sick: 0, leave: 0, absent: 0, truant: 0, checked: 0, total: act.length, rooms: 0, doneRooms: 0, unk: 0, unkRooms: [] };
+  rooms.forEach(function (r) { T.checked += r.n; T.present += (r.cnt['มา'] || 0) + (r.cnt['สาย'] || 0); T.late += r.cnt['สาย'] || 0; T.sick += r.cnt['ป่วย'] || 0; T.leave += r.cnt['ลากิจ'] || 0; T.absent += r.cnt['ขาด'] || 0; T.truant += r.cnt['หนี'] || 0;
+    if (!r.empty) { T.rooms++; if (r.done) T.doneRooms++; else if (!off) { T.unkRooms.push(r); } } T.unk += (off || r.empty) ? 0 : (r.total - r.n); });
+  return { off: off, rooms: rooms, T: T };
+}
+window.saH2Room = function (i) { var r = SA_H2.rooms[i]; if (!r) return; try { switchView('attendance'); openAttendanceSheet(r.rk, r.teacher); } catch (e) { console.error(e); } };
+window.saH2Bell = function (i) { var x = (window.SA_BELL && SA_BELL.list || [])[i]; if (!x || !x.go) return; try { (new Function(x.go))(); } catch (e) { console.error(e); } try { saBellRefresh(); } catch (e) {} };
+window.saH2Toggle = function (k) { SA_H2.open[k] = !SA_H2.open[k]; saH2Render(); };
+window.saH2Bellopen = function () { try { var b = document.getElementById('sa-bell'); if (b) b.click(); } catch (e) {} };
+function saH2Render() {
+  var v = document.getElementById('view-main'); if (!v) return; saH2Css();
+  var box = document.getElementById('sa-home2'); if (!box) { box = document.createElement('div'); box.id = 'sa-home2'; box.className = 'no-print'; v.insertBefore(box, v.firstChild); }
+  var on = saH2On(); document.body.classList.toggle('sa-h2', on); try { var rb = document.getElementById('dashboard-attendance-classroom-summary'); if (rb && rb.parentElement) rb.parentElement.style.display = on ? 'none' : ''; } catch (e) {}
+  if (!on) { box.style.display = 'block'; box.innerHTML = '<div style="text-align:right;font-size:12px"><a href="#" onclick="saH2Mode(\'new\');return false" style="color:#0369a1;text-decoration:underline">ลองหน้าหลักแบบใหม่</a></div>'; return; }
+  box.style.display = ''; var D = saH2Data(), T = D.T, off = D.off, me = (window.SA && SA.user) || {}, mine = (typeof saAllowedRooms === 'function' && saAllowedRooms()) || null;
+  SA_H2.rooms = D.rooms; var iconBg = { rose: ['#FCEBEB', '#A32D2D'], amber: ['#FFF3DC', '#BA7517'], indigo: ['#EEEDFE', '#534AB7'], orange: ['#FFF0E6', '#C2410C'], sky: ['#E6F1FB', '#185FA5'] };
+  var ch = function (t, bg, fg) { return '<span style="background:' + bg + ';color:' + fg + ';border-radius:99px;padding:3px 11px;font-size:13px;font-weight:500">' + t + '</span>'; };
+  /* --- ห้องของฉัน --- */
+  var meHtml = '';
+  if (mine) D.rooms.forEach(function (r, i) {
+    if (mine.indexOf(r.rk) < 0 || meHtml.split('h2-me').length > 3) return;
+    var bd = off ? 'วันนี้ไม่ใช่วันเรียน' : r.empty ? 'ยังไม่มีรายชื่อ' : r.done ? 'เช็คชื่อแล้ว' : 'ยังไม่เช็คชื่อ', warn = !off && !r.empty && !r.done, c = r.cnt, pres = (c['มา'] || 0) + (c['สาย'] || 0);
+    var chips = r.done ? ch('มา ' + pres, 'rgba(255,255,255,.95)', '#27500A') + (c['ลากิจ'] ? ch('ลา ' + c['ลากิจ'], 'rgba(255,255,255,.95)', '#854F0B') : '') + (c['ป่วย'] ? ch('ป่วย ' + c['ป่วย'], 'rgba(255,255,255,.95)', '#854F0B') : '') + (c['ขาด'] ? ch('ขาด ' + c['ขาด'], '#FCEBEB', '#A32D2D') : '') + (c['สาย'] ? ch('สาย ' + c['สาย'], 'rgba(255,255,255,.95)', '#5E5E5E') : '') + (c['หนี'] ? ch('หนี ' + c['หนี'], '#FCEBEB', '#A32D2D') : '') : (r.total ? ch(r.total + ' คน', 'rgba(255,255,255,.95)', '#444') : '');
+    meHtml += '<div class="h2-me" style="background:linear-gradient(145deg,#3d92e8,#1d5fb4);border-radius:18px;padding:15px;color:#fff;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(15,40,80,.08),0 8px 22px rgba(15,40,80,.14)"><div style="position:absolute;right:-28px;top:-28px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.10)"></div><div style="position:absolute;right:26px;bottom:-34px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.07)"></div>' +
+      '<div style="position:relative;font-size:13px;opacity:.92"><i class="fa-solid fa-users" style="margin-right:6px"></i>ห้องของฉัน</div><div style="position:relative;font-size:24px;font-weight:700;margin:2px 0 8px">' + esc(r.rk) + ' <span style="font-size:13px;font-weight:500;border-radius:99px;padding:2px 10px;margin-left:4px;background:' + (warn ? '#FFE9B8' : 'rgba(255,255,255,.22)') + ';color:' + (warn ? '#7a4a06' : '#fff') + '">' + bd + '</span></div>' +
+      '<div style="position:relative;display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px">' + chips + '</div><button type="button" onclick="saH2Room(' + i + ')" style="position:relative;width:100%;background:#fff;color:#0C447C;border:0;border-radius:11px;padding:10px;font-size:14px;font-weight:700;cursor:pointer">' + (warn ? 'เช็คชื่อห้องนี้' : 'ดูห้องของฉัน') + '</button></div>';
+  });
+  /* --- ต้องทำวันนี้ --- */
+  var rows = [], row = function (ic, bg, fg, t, sub, js, extra) { return '<div><div class="h2-row" onclick="' + js + '"><div class="h2-ic" style="background:' + bg + ';color:' + fg + '"><i class="fa-solid ' + ic + '"></i></div><div style="flex:1;min-width:0"><div style="font-size:15px;color:#2a3342">' + t + '</div>' + (sub ? '<div style="font-size:12px;color:#6b7a90;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + sub + '</div>' : '') + '</div><i class="fa-solid fa-chevron-right" style="color:#9aa6b8;font-size:13px"></i></div>' + (extra || '') + '</div>'; };
+  if (!mine && !off && T.unkRooms.length) rows.push(row('fa-clipboard-check', '#FFF3DC', '#BA7517', 'ยังไม่เช็คชื่อ ' + T.unkRooms.length + ' ห้อง (' + T.unk + ' คน)', T.unkRooms.slice(0, 5).map(function (r) { return esc(r.rk); }).join(', ') + (T.unkRooms.length > 5 ? ' …' : ''), 'saH2Room(' + D.rooms.indexOf(T.unkRooms[0]) + ')'));
+  var M = []; try { M = saMissedDays(); } catch (e) {}
+  if (M.length) { var th = function (k) { return +k.slice(8) + '/' + +k.slice(5, 7); }, det = ''; if (SA_H2.open.miss) { det = '<div style="margin:0 0 8px 45px;font-size:12px;color:#6b4a14;background:#FFF8E8;border-radius:10px;padding:8px 10px">' + M.map(function (m) { var ri = -1; D.rooms.forEach(function (r, i) { if (r.rk === m.rk) ri = i; }); return '<div style="padding:2px 0"><b>' + esc(m.rk) + '</b> ' + m.days.slice(0, 6).map(th).join(', ') + (m.days.length > 6 ? ' +' + (m.days.length - 6) : '') + (ri >= 0 ? ' <a href="#" onclick="saH2Room(' + ri + ');return false" style="color:#0369a1;text-decoration:underline">เปิดห้อง</a>' : '') + '</div>'; }).join('') + '<div style="margin-top:4px;color:#8a6a2a">เช็คย้อนหลังได้ที่ตาราง ปพ.รายเดือนของห้องนั้น</div></div>'; }
+    rows.push(row('fa-calendar-xmark', '#FFF0E6', '#C2410C', 'เช็คชื่อย้อนหลังค้าง ' + M.length + ' ห้อง', 'เดือนนี้ · ' + (SA_H2.open.miss ? 'กดเพื่อซ่อน' : 'กดเพื่อดูรายห้อง'), "saH2Toggle('miss')", det)); }
+  var BL = (window.SA_BELL && SA_BELL.list) || [], more = 0;
+  BL.forEach(function (x, i) { if (String(x.key).indexOf('td:chk') === 0) return; if (rows.length >= 6) { more++; return; } var t = iconBg[x.tone] || ['#EEF1F6', '#475569']; rows.push(row(x.ic || 'fa-bell', t[0], t[1], esc(x.text), x.sub ? esc(x.sub) : '', x.go ? 'saH2Bell(' + i + ')' : '')); });
+  var todoHtml = '<div class="h2c" style="padding:12px 14px 6px;border-top:4px solid ' + (rows.length ? '#EF9F27' : '#97C459') + '"><div style="font-size:13px;font-weight:700;color:' + (rows.length ? '#854F0B' : '#3B6D11') + '"><i class="fa-solid ' + (rows.length ? 'fa-triangle-exclamation' : 'fa-circle-check') + '" style="margin-right:6px"></i>' + (rows.length ? 'ต้องทำวันนี้ · ' + (rows.length + more) + ' เรื่อง' : 'วันนี้ไม่มีเรื่องค้าง') + '</div>' + rows.join('') + (more ? '<div class="h2-row" onclick="saH2Bellopen()" style="justify-content:center;color:#0369a1;font-size:13px">ดูอีก ' + more + ' เรื่องในกระดิ่ง</div>' : '') + '</div>';
+  /* --- ทั้งโรงเรียน --- */
+  var pct = T.checked ? Math.round(T.present / T.checked * 100) : 0, ringPct = T.rooms ? Math.round(T.doneRooms / T.rooms * 100) : 0, mineSet = mine || [];
+  var head;
+  if (off) head = '<div style="font-size:13px;color:#6b7a90">ทั้งโรงเรียนวันนี้</div><div style="font-size:16px;font-weight:700;color:#475569;margin-top:2px">วันนี้ไม่ใช่วันเรียน</div><div style="font-size:12px;color:#6b7a90">' + esc(String(off).replace('วันหยุด: ', '')) + '</div>';
+  else head = '<div style="font-size:13px;color:#6b7a90">ทั้งโรงเรียนวันนี้</div>' + (T.checked ? '<div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap"><span style="font-size:32px;font-weight:700;color:#27500A;line-height:1.15">' + T.present + '</span><span style="font-size:13px;color:#555">คนมาเรียน จาก ' + T.checked + ' คนที่เช็คแล้ว (' + pct + '%)</span></div><div style="font-size:12px;color:#6b7a90">ขาด ' + T.absent + ' · ป่วย ' + T.sick + ' · ลา ' + T.leave + (T.late ? ' · สาย ' + T.late : '') + (T.truant ? ' · หนี ' + T.truant : '') + (T.unk ? ' · ไม่นับ ' + T.unk + ' คนที่ยังไม่เช็ค' : '') + '</div>' : '<div style="font-size:16px;font-weight:700;color:#854F0B;margin-top:2px">ยังไม่มีการเช็คชื่อวันนี้</div><div style="font-size:12px;color:#6b7a90">นักเรียนทั้งหมด ' + T.total + ' คน ' + T.rooms + ' ห้อง</div>');
+  var ring = (!off && T.rooms) ? '<div style="width:74px;height:74px;border-radius:50%;background:conic-gradient(#639922 0 ' + ringPct + '%,#E6ECF4 ' + ringPct + '% 100%);display:flex;align-items:center;justify-content:center;flex:none"><div style="width:56px;height:56px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:17px;font-weight:700;line-height:1;color:#27500A">' + T.doneRooms + '/' + T.rooms + '</span><span style="font-size:10px;color:#6b7a90;margin-top:2px">ห้อง</span></div></div>' : '';
+  var order = ['อนุบาล', 'ประถมต้น', 'ประถมปลาย', 'มัธยม', 'อื่น ๆ'], pills = '';
+  order.forEach(function (lv) {
+    var L = []; D.rooms.forEach(function (r, i) { if (r.lv === lv) L.push([r, i]); }); if (!L.length) return;
+    pills += '<div style="margin-top:9px"><div style="font-size:12px;color:#6b7a90;margin-bottom:5px">' + lv + '</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + L.map(function (p) {
+      var r = p[0], isMe = mineSet.indexOf(r.rk) >= 0, can = true; try { can = !window.saRoomOk || saRoomOk(r.rk); } catch (e) {}
+      var st = off || r.empty ? ['#EEF1F6', '#5E6B7F', 'transparent', ''] : r.done ? ['#EAF3DE', '#27500A', 'transparent', 'fa-check'] : ['#FFF3DC', '#854F0B', '#F2C46D', 'fa-clock'];
+      if (isMe) st = ['#1b365d', '#fff', 'transparent', r.done ? 'fa-check' : 'fa-clock'];
+      return '<span class="h2-pill"' + (can && !off && !r.empty ? ' onclick="saH2Room(' + p[1] + ')" style="cursor:pointer;' : ' style="') + 'background:' + st[0] + ';color:' + st[1] + ';border-color:' + st[2] + ';font-weight:' + (r.done ? 400 : 500) + '">' + (st[3] ? '<i class="fa-solid ' + st[3] + '" style="font-size:11px"></i>' : '') + esc(r.rk) + (isMe ? ' · ฉัน' : '') + '</span>';
+    }).join('') + '</div></div>';
+  });
+  var school = '<div class="h2c" style="padding:14px"><div style="display:flex;align-items:center;gap:14px"><div style="flex:1;min-width:0">' + head + '</div>' + ring + '</div>' + pills + '</div>';
+  var wn = (document.getElementById('dash-card-risk-students') || {}).textContent || '0', fd = 0; try { fd = saFdList().filter(function (f) { return f.status === 'เก็บไว้'; }).length; } catch (e) {}
+  var watch = '<div class="h2c" onclick="switchView(\'behavior\')" style="padding:11px 14px;display:flex;align-items:center;gap:12px;cursor:pointer"><div class="h2-ic" style="background:#FCEBEB;color:#A32D2D;width:40px;height:40px;font-size:18px"><i class="fa-solid fa-eye"></i></div><div style="flex:1"><div style="font-size:22px;font-weight:700;color:#A32D2D;line-height:1.1">' + esc(wn) + '</div><div style="font-size:13px;color:#555">นักเรียนเฝ้าระวังพฤติกรรมและขาดบ่อย</div></div><i class="fa-solid fa-chevron-right" style="color:#9aa6b8;font-size:13px"></i></div>';
+  var tile = function (ic, bg, fg, t, js, n) { return '<div class="h2c" onclick="' + js + '" style="flex:1;padding:11px;display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0"><div class="h2-ic" style="background:' + bg + ';color:' + fg + '"><i class="fa-solid ' + ic + '"></i></div><span style="font-size:14px">' + t + '</span>' + (n ? '<span style="margin-left:auto;background:#E24B4A;color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 5px">' + n + '</span>' : '') + '</div>'; };
+  var short = '<div style="display:flex;gap:10px">' + tile('fa-box-open', '#E6F1FB', '#185FA5', 'ของ/เงินที่เก็บได้', "saMobGo('fnd')", fd) + tile('fa-chart-column', '#EEEDFE', '#534AB7', 'สถิติ', 'saMobStats()') + '</div>';
+  var chip = ((document.getElementById('sa-status-chip') || {}).textContent || '');
+  var foot = '<div class="h2-foot" style="font-size:11px;color:#8794a8;text-align:center">' + (me.name && !SA.demo ? esc(me.name) + ' · ' + esc(({ admin: 'ผู้ดูแลระบบ', affairs: 'ครูกิจการนักเรียน', homeroom: 'ครูประจำชั้น' })[me.role] || '') + ' · ' : '') + esc(chip) + ' · <a href="#" onclick="saH2Mode(\'old\');return false" style="color:#0369a1;text-decoration:underline">กลับไปหน้าหลักแบบเดิม</a></div>';
+  box.innerHTML = '<div class="h2-col">' + meHtml + todoHtml + '</div><div class="h2-col">' + school + watch + short + '</div>' + foot;
+}
+(function () {
+  var _r = renderMainDashboard; renderMainDashboard = function () { var r = _r.apply(this, arguments); try { saH2Render(); } catch (e) { console.error(e); } return r; };
+  var _b = saBellRefresh; saBellRefresh = function () { var r = _b.apply(this, arguments); try { saH2Render(); } catch (e) { console.error(e); } return r; };
+  [1200, 3500, 8000].forEach(function (ms) { setTimeout(function () { try { saH2Render(); } catch (e) {} }, ms); });
+})();
 function saBellSeenKey() { return 'sa_bell_seen_' + ((window.SA && SA.user && SA.user.id) || 'x'); }
 function saBellSeen() { try { return JSON.parse(localStorage.getItem(saBellSeenKey()) || '{}'); } catch (e) { return {}; } }
 function saBellMount() {
