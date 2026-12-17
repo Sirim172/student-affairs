@@ -7800,7 +7800,7 @@ var SA_HELP = [
     'ลงผิด: ลบจากแท็บ "รายการ" (ถังขยะ) หรือใช้ <b>ทะเบียนงาน → แก้ข้อมูลที่ลงผิด</b> ถ้าต้องมีเหตุผล/ผู้อนุมัติ'
   ]],
   ['บันทึกงานประจำวัน (เดิมชื่อ ทะเบียนงาน)', 'fa-folder-open', [
-    '<b>ทะเบียนของที่เก็บได้</b> บันทึกของที่เก็บได้ ติดตามจนคืนเจ้าของ • <b>ครูทุกคนรายงานได้</b> (รวมครูประจำชั้น) ระบบบันทึกชื่อผู้รายงานและวันเวลาให้เอง ทุกเครื่องเห็นรายการตรงกัน • แก้ / คืนของ / ลบ ได้เฉพาะรายการที่ตัวเองรายงาน ครูกิจการนักเรียนและผู้ดูแลจัดการได้ทุกรายการ • รายการเก่าที่ลงไว้ก่อนหน้านี้จะขึ้น "ไม่ระบุผู้รายงาน"',
+    '<b>ทะเบียนของที่เก็บได้</b> บันทึกของที่เก็บได้ ติดตามจนคืนเจ้าของ • <b>ครูทุกคนรายงานได้</b> (รวมครูประจำชั้น) ระบบบันทึกชื่อผู้รายงานและวันเวลาให้เอง (ชื่อตามไอดีที่ล็อกอิน ถ้าไม่ได้ล็อกอินให้พิมพ์ชื่อเอง ส่วนรายการเก่าที่ชื่อว่าง ครูกิจการนักเรียนกด "ระบุผู้รายงาน" เติมให้ได้) ทุกเครื่องเห็นรายการตรงกัน • แก้ / คืนของ / ลบ ได้เฉพาะรายการที่ตัวเองรายงาน ครูกิจการนักเรียนและผู้ดูแลจัดการได้ทุกรายการ • รายการเก่าที่ลงไว้ก่อนหน้านี้จะขึ้น "ไม่ระบุผู้รายงาน"',
     '<b>เกียรติบัตรปลายภาคเรียน</b> ระบบคัดนักเรียนเข้าเกณฑ์ ติ๊กเพิ่ม/ลดก่อนพิมพ์ (A4 แนวนอน)',
     '<b>ใบเปล่าเขียนมือ</b> พิมพ์ไปให้กรอกด้วยมือ แล้วนำมาลงข้อมูลที่นี่ • <b>บันทึกการแก้ไข</b> ดูประวัติการแก้ไขพฤติกรรม'
   ]],
@@ -8595,8 +8595,7 @@ function saChkState() {
     var n = list.filter(function (s) { return rec[s.id]; }).length;
     rooms.push({ rk: rk, teacher: saTT(c), total: list.length, n: n, done: n > 0 });
   });
-  var unk = 0; rooms.forEach(function (r) { unk += r.total - r.n; });
-  return { off: off, rooms: rooms, unk: unk, todo: rooms.filter(function (r) { return !r.done; }) };
+  return { off: off, rooms: rooms, todo: rooms.filter(function (r) { return !r.done; }) };
 }
 function saHomeCompact(left) {
   if (!left || document.getElementById('sa-home-css')) return; var st = document.createElement('style'); st.id = 'sa-home-css';
@@ -8615,7 +8614,7 @@ function saHomeCheck() {
   if (st.off) b.innerHTML = '<div class="rounded-xl border border-slate-300 bg-slate-100 text-slate-600 px-4 py-2 text-sm font-bold"><i class="fa-solid fa-mug-hot mr-2"></i>วันนี้ไม่ใช่วันเรียน (' + esc(String(st.off).replace('วันหยุด: ', '')) + ') — ไม่ต้องเช็คชื่อ</div>';
   else if (!st.rooms.length) b.innerHTML = '';
   else if (!st.todo.length) b.innerHTML = '<div class="rounded-xl border-2 border-emerald-400 bg-emerald-50 text-emerald-800 px-4 py-2 text-sm font-black"><i class="fa-solid fa-circle-check mr-2"></i>วันนี้เช็คชื่อครบทุกห้องแล้ว (' + st.rooms.length + '/' + st.rooms.length + ' ห้อง)</div>';
-  else b.innerHTML = '<div class="rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-900 px-4 py-2 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[220px]"><div class="text-sm font-black"><i class="fa-solid fa-triangle-exclamation mr-2"></i>วันนี้ยังไม่ได้เช็คชื่อ ' + st.todo.length + ' จาก ' + st.rooms.length + ' ห้อง • ยังไม่เช็ค ' + st.unk + ' คน</div><div class="text-xs mt-0.5">ห้องที่ยังไม่เช็ค: ' + st.todo.map(function (r) { return esc(r.rk); }).join(', ') + '</div></div><button type="button" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-sm font-black" onclick="switchView(\'attendance\');openAttendanceSheet(\'' + escJs(first.rk) + '\',\'' + escJs(first.teacher) + '\')">เริ่มเช็คชื่อ ห้อง ' + esc(first.rk) + '</button></div>';
+  else b.innerHTML = '<div class="rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-900 px-4 py-2 flex flex-wrap items-center gap-3"><div class="flex-1 min-w-[220px]"><div class="text-sm font-black"><i class="fa-solid fa-triangle-exclamation mr-2"></i>วันนี้ยังไม่ได้เช็คชื่อ ' + st.todo.length + ' จาก ' + st.rooms.length + ' ห้อง</div><div class="text-xs mt-0.5">ห้องที่ยังไม่เช็ค: ' + st.todo.map(function (r) { return esc(r.rk); }).join(', ') + '</div></div><button type="button" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-sm font-black" onclick="switchView(\'attendance\');openAttendanceSheet(\'' + escJs(first.rk) + '\',\'' + escJs(first.teacher) + '\')">เริ่มเช็คชื่อ ห้อง ' + esc(first.rk) + '</button></div>';
   var hint = box.parentElement.querySelector('.text-\\[10px\\]'); if (hint) { var hh = st.off || !st.rooms.length ? '' : 'เช็คแล้ว ' + (st.rooms.length - st.todo.length) + '/' + st.rooms.length + ' ห้อง'; hint.style.display = ''; hint.textContent = hh; hint.className = 'text-[11px] font-bold text-slate-500 whitespace-nowrap'; }
   var ttl = box.parentElement.querySelector('span.font-bold, .font-bold span, span'); 
   var all = []; (appData.config.classrooms || []).forEach(function (c) {
@@ -8722,10 +8721,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.98.9', SA_VERSION_DATE = '16 ธ.ค. 2569';
+var SA_VERSION = '1.98.9', SA_VERSION_DATE = '17 ธ.ค. 2569';
 var SA_CHANGELOG = [
-  ['1.98.9', '16 ธ.ค. 2569', '<b>หน้าแรกบนมือถือสั้นลง ไม่ซ้ำซ้อน</b> การ์ดตัวเลข 4 ใบกลับขึ้นบนสุด • ลบแถบเหลือง "ทั้งโรงเรียน" (ซ้ำกับการ์ด) แล้วรวม "ยังไม่เช็ค N คน" ไว้ในแถบเตือนห้องที่ยังไม่เช็คแถบเดียว • ลบแถบขาวของที่เก็บได้ แล้วแสดงจำนวนเป็นป้ายแดงบนปุ่ม "ของ/เงินที่เก็บได้" • ย่อปุ่มของที่เก็บได้/สถิติให้เตี้ยลงครึ่งหนึ่ง'],
-  ['1.98.8', '16 ธ.ค. 2569', '<b>ชุดแก้รวม 6 เรื่อง</b> (1) ใบเช็คชื่อ: กล่องสัญลักษณ์ต่อใต้ครูประจำชั้นเป็นกล่องเดียว (1.98.6) และวันที่ขาดในใบเป็น "วันที่ 6, 8 ก.ค. 69" (1.98.7) (2) <b>ตารางเช็คชื่อรายเดือน</b> กด ห้องก่อน/ห้องถัดไป แล้วคงเดือนที่เลือกไว้ (เดิมเด้งกลับเป็นเดือนปัจจุบันทุกห้อง) (3) <b>เมนูมือถือ</b> ท้ายเมนูมีชื่อผู้ใช้ เปลี่ยน PIN ของฉัน สำรองข้อมูล (ผู้ดูแล) และ <b>ออกจากระบบ</b> (มีกล่องถามยืนยัน) • เว้นท้ายหน้ามากขึ้น ไม่ให้แถบเมนูล่างบังเอกสาร (4) <b>เกณฑ์ขาดสะสมนับเป็น % ได้</b> เลือกวันหรือ % ของวันที่เช็คชื่อแล้ว พร้อมขั้นต่ำกี่วัน ใช้ชุดเดียวกันทั้งหน้าหลัก รายชื่อเฝ้าระวัง เคสขาดเรียน (5) <b>ของ/เงินที่เก็บได้</b> ครูทุกคนรายงานได้ บันทึกชื่อผู้รายงาน+วันเวลา ซิงก์ข้ามเครื่อง แก้/คืน/ลบเฉพาะของตัวเอง (ครูกิจการนักเรียนจัดการได้ทุกรายการ) ครูประจำชั้นเข้าแท็บนี้ได้แล้ว ไม่ขึ้น "ไม่มีสิทธิ์" (6) <b>หน้าแรกบนมือถือ</b> การ์ดตัวเลข 4 ใบอยู่บนสุด จำนวนของที่เก็บได้ที่ยังไม่คืนแสดงเป็นป้ายแดงบนปุ่ม "ของ/เงินที่เก็บได้" และ "ยังไม่เช็ค N คน" รวมอยู่ในแถบเตือนห้องที่ยังไม่เช็คชื่อ (7) <b>หน้าต่างสถิติบนมือถือ</b> เป็นกราฟแท่ง (สัดส่วนสถานะวันนี้ การมาเรียนเดือนนี้ ขาด/หนีสะสม คะแนนพฤติกรรม) และนับเฉพาะห้องที่ผู้ใช้มีสิทธิ์ (เดิมนับทั้งโรงเรียนแม้หัวเป็นห้องเดียว)'],
+  ['1.98.9', '17 ธ.ค. 2569', '<b>ของที่เก็บได้: ผู้รายงานตามไอดีที่ล็อกอิน</b> ช่อง "ผู้รายงาน" ในฟอร์มใส่ชื่อเจ้าของไอดีให้เอง (ล็อกไว้แก้ไม่ได้) • ถ้าไม่ได้ล็อกอินพิมพ์ชื่อเองได้ • รายการเก่าที่ไม่มีชื่อ ครูกิจการนักเรียน/ผู้ดูแลกด "ระบุผู้รายงาน" เติมให้ได้'],
+  ['1.98.8', '16 ธ.ค. 2569', '<b>ชุดแก้รวม 6 เรื่อง</b> (1) ใบเช็คชื่อ: กล่องสัญลักษณ์ต่อใต้ครูประจำชั้นเป็นกล่องเดียว (1.98.6) และวันที่ขาดในใบเป็น "วันที่ 6, 8 ก.ค. 69" (1.98.7) (2) <b>ตารางเช็คชื่อรายเดือน</b> กด ห้องก่อน/ห้องถัดไป แล้วคงเดือนที่เลือกไว้ (เดิมเด้งกลับเป็นเดือนปัจจุบันทุกห้อง) (3) <b>เมนูมือถือ</b> ท้ายเมนูมีชื่อผู้ใช้ เปลี่ยน PIN ของฉัน สำรองข้อมูล (ผู้ดูแล) และ <b>ออกจากระบบ</b> (มีกล่องถามยืนยัน) • เว้นท้ายหน้ามากขึ้น ไม่ให้แถบเมนูล่างบังเอกสาร (4) <b>เกณฑ์ขาดสะสมนับเป็น % ได้</b> เลือกวันหรือ % ของวันที่เช็คชื่อแล้ว พร้อมขั้นต่ำกี่วัน ใช้ชุดเดียวกันทั้งหน้าหลัก รายชื่อเฝ้าระวัง เคสขาดเรียน (5) <b>ของ/เงินที่เก็บได้</b> ครูทุกคนรายงานได้ บันทึกชื่อผู้รายงาน+วันเวลา ซิงก์ข้ามเครื่อง แก้/คืน/ลบเฉพาะของตัวเอง (ครูกิจการนักเรียนจัดการได้ทุกรายการ) ครูประจำชั้นเข้าแท็บนี้ได้แล้ว ไม่ขึ้น "ไม่มีสิทธิ์" (6) <b>หน้าต่างสถิติบนมือถือ</b> เป็นกราฟแท่ง (สัดส่วนสถานะวันนี้ การมาเรียนเดือนนี้ ขาด/หนีสะสม คะแนนพฤติกรรม) และนับเฉพาะห้องที่ผู้ใช้มีสิทธิ์ (เดิมนับทั้งโรงเรียนแม้หัวเป็นห้องเดียว)'],
   ['1.98.7', '16 ธ.ค. 2569', '<b>ใบรายงานนักเรียนขาดเรียน: รูปแบบวันที่ขาด</b> เปลี่ยนจาก "ก.ค. 2569 วันที่ 6, 8" เป็น "วันที่ 6, 8, 10 ก.ค. 69" (วันที่มาก่อนเดือน ปีย่อ 2 หลัก) ใช้กับทุกใบที่ดึงรายการวันที่ขาดชุดเดียวกัน'],
   ['1.98.6', '16 ธ.ค. 2569', '<b>ใบเช็คชื่อรายวัน: กล่องสัญลักษณ์ (มา สาย ป่วย ลากิจ ขาด หนี) ต่อใต้ช่องครูประจำชั้นเป็นกล่องเดียว</b> เดิมมีช่องว่างว่างคั่นกลางทำให้ดูเป็นสองกล่อง ตอนนี้ต่อกันทันที และแถวสัญลักษณ์ยืดให้เต็มความสูงที่เหลือ'],
 ['1.98.5','16 ธ.ค. 2569','<b>ปุ่มสถานะในใบเช็คชื่อดูสงบขึ้น</b> ปุ่มที่ยังไม่เลือกเป็นขาว/เทาเรียบ มีสีเฉพาะปุ่มที่เลือก (มาเขียว สายเหลือง ป่วยฟ้า ลากิจม่วง ขาดแดง หนีชมพู) คนที่ไม่ใช่ "มา" เด่นขึ้นทันที'],
@@ -9137,14 +9136,14 @@ function saFdInit() {
     '<label ' + SA_LB + '>วันที่พบ</label><input type="date" id="fd-date" ' + SA_IN + '><div id="fd-itemwrap"><label ' + SA_LB + '>สิ่งของ (ลักษณะ/สี/ยี่ห้อ)</label><input id="fd-item" ' + SA_IN + ' placeholder="เช่น กระเป๋าดินสอสีฟ้า มีชื่อติดว่า ด.ช.…"></div><div id="fd-amtwrap" style="display:none"><label ' + SA_LB + '>จำนวนเงิน (บาท)</label><input id="fd-amt" type="number" inputmode="decimal" min="0" ' + SA_IN + ' placeholder="เช่น 20"></div>' +
     '<label ' + SA_LB + '>ผู้เก็บได้ (ถ้าเป็นนักเรียนในระบบ เลือกห้อง/ชื่อ)</label><div class="flex gap-1.5"><select id="fd-froom" onchange="document.getElementById(\'fd-fstu\').innerHTML=saStuOpts(this.value,\'— ไม่ใช่/ไม่ระบุ —\')" ' + SA_IN + ' style="width:6.5rem"></select><select id="fd-fstu" ' + SA_IN + ' style="flex:1;min-width:0"></select></div>' +
     '<input id="fd-fname" ' + SA_IN + ' style="margin-top:4px" placeholder="หรือพิมพ์ชื่อผู้เก็บได้ (ครู/บุคคลอื่น)"><details class="mt-2"><summary class="text-sm font-bold text-sky-700 cursor-pointer py-1">รายละเอียดเพิ่ม (สถานที่พบ ผู้รับฝาก หมายเหตุ)</summary><label ' + SA_LB + '>สถานที่พบ</label><input id="fd-place" ' + SA_IN + '><label ' + SA_LB + '>ผู้รับฝากของไว้</label><input id="fd-keeper" ' + SA_IN + '><label ' + SA_LB + '>หมายเหตุ</label><input id="fd-note" ' + SA_IN + '></details>' +
-    '<button type="button" onclick="saFdSave()" class="mt-3 w-full px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-sm">บันทึกของที่เก็บได้</button></div>' +
+    '<label ' + SA_LB + '>ผู้รายงาน</label><input id="fd-by" ' + SA_IN + '><button type="button" onclick="saFdSave()" class="mt-3 w-full px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-sm">บันทึกของที่เก็บได้</button></div>' +
     '<div class="p-4 rounded-xl border border-slate-200 bg-white"><div class="flex flex-wrap items-center gap-2 mb-2"><div class="font-bold text-slate-800 flex-1">รายการของที่เก็บได้ <span id="fd-cnt" class="text-xs font-bold text-amber-700"></span></div><select id="fd-flt" onchange="saFdRender()" ' + SA_IN + ' style="width:9rem"><option value="open">ยังไม่คืน</option><option value="done">คืนแล้ว/ส่งต่อ</option><option value="all">ทั้งหมด</option></select><button type="button" onclick="saFdPrint()" class="px-3 py-1.5 bg-sky-600 text-white rounded-lg text-xs font-bold">พิมพ์รายการที่ยังไม่คืน</button></div><div id="fd-list" class="space-y-1.5 text-sm"></div></div></div>',
-    function () { saFdKind('ของ'); document.getElementById('fd-date').value = todayKey(); document.getElementById('fd-froom').innerHTML = '<option value="">ห้อง…</option>' + saRoomOpts(''); document.getElementById('fd-fstu').innerHTML = saStuOpts('__none__', '— ไม่ใช่/ไม่ระบุ —'); saFdRender(); });
+    function () { saFdKind('ของ'); document.getElementById('fd-date').value = todayKey(); saFdByInit(); document.getElementById('fd-froom').innerHTML = '<option value="">ห้อง…</option>' + saRoomOpts(''); document.getElementById('fd-fstu').innerHTML = saStuOpts('__none__', '— ไม่ใช่/ไม่ระบุ —'); saFdRender(); });
 }
 function saFdSave() {
   var g = function (i) { return (document.getElementById(i) || {}).value || ''; }, kind = g('fd-kind') === 'เงิน' ? 'เงิน' : 'ของ', amt = parseFloat(g('fd-amt')) || 0, item = kind === 'เงิน' ? (amt > 0 ? 'เงิน ' + amt + ' บาท' : '') : g('fd-item').trim();
   if (!item) return showMessageBox('แจ้งเตือน', kind === 'เงิน' ? 'ใส่จำนวนเงินที่เก็บได้ก่อน' : 'กรอกสิ่งของที่เก็บได้ก่อน');
-  var fid = g('fd-fstu'); saFdList().unshift({ kind: kind, amount: kind === 'เงิน' ? amt : 0, id: 'fd' + Date.now(), date: g('fd-date') || todayKey(), item: item, place: g('fd-place').trim(), finderId: fid, finder: fid ? saStuName(fid) : g('fd-fname').trim(), keeper: g('fd-keeper').trim(), note: g('fd-note').trim(), status: 'เก็บไว้', by: saFdMe().name, byId: saFdMe().id, at: saFdNow(), upd: Date.now() });
+  var fid = g('fd-fstu'); saFdList().unshift({ kind: kind, amount: kind === 'เงิน' ? amt : 0, id: 'fd' + Date.now(), date: g('fd-date') || todayKey(), item: item, place: g('fd-place').trim(), finderId: fid, finder: fid ? saStuName(fid) : g('fd-fname').trim(), keeper: g('fd-keeper').trim(), note: g('fd-note').trim(), status: 'เก็บไว้', by: saFdMe().name || g('fd-by').trim(), byId: saFdMe().id, at: saFdNow(), upd: Date.now() });
   saveData(); try { saAudit('บันทึกของที่เก็บได้', item); } catch (e) {} ['fd-item', 'fd-amt', 'fd-place', 'fd-fname', 'fd-note'].forEach(function (i) { var e = document.getElementById(i); if (e) e.value = ''; }); saFdRender(); try { showMessageBox('บันทึกแล้ว', item); } catch (e) {}
 }
 function saFdKind(k) { var h = document.getElementById('fd-kind'); if (!h) return; h.value = k; [].slice.call(document.querySelectorAll('#fd-kindbtn button')).forEach(function (b) { var on = b.getAttribute('data-k') === k; b.style.background = on ? '#059669' : '#fff'; b.style.color = on ? '#fff' : '#334155'; b.style.borderColor = on ? '#059669' : '#cbd5e1'; }); document.getElementById('fd-itemwrap').style.display = k === 'ของ' ? '' : 'none'; document.getElementById('fd-amtwrap').style.display = k === 'เงิน' ? '' : 'none'; }
@@ -9156,7 +9155,7 @@ function saFdRender() {
     var done = x.status !== 'เก็บไว้', old = !done && ((new Date(todayKey()) - new Date(x.date)) / 864e5) > 30;
     return '<div class="rounded-lg border ' + (done ? 'border-emerald-200 bg-emerald-50' : old ? 'border-rose-300 bg-rose-50' : 'border-amber-200 bg-amber-50') + ' p-2"><div class="flex flex-wrap items-baseline gap-x-2"><span class="text-[10px] font-bold px-1.5 rounded ' + (x.kind === 'เงิน' ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-700') + '">' + (x.kind === 'เงิน' ? 'เงิน' : 'ของ') + '</span><b>' + esc(x.item) + '</b><span class="text-xs text-slate-500">พบ ' + esc(dkDate(x.date)) + (x.place ? ' ที่ ' + esc(x.place) : '') + '</span><span class="text-[11px] font-bold ' + (done ? 'text-emerald-700' : old ? 'text-rose-700' : 'text-amber-700') + '">' + esc(x.status) + (old ? ' เกิน 30 วัน' : '') + '</span></div>' +
       '<div class="text-xs text-sky-800 font-bold">' + saFdBy(x) + '</div><div class="text-xs text-slate-600">' + (x.finder ? 'ผู้เก็บได้: ' + esc(x.finder) + ' ' : '') + (x.keeper ? '• ฝากไว้กับ ' + esc(x.keeper) + ' ' : '') + (done ? '• ' + esc(x.status) + (x.ownerName ? ' ให้ ' + esc(x.ownerName) : '') + (x.retBy ? ' (บันทึกโดย ' + esc(x.retBy) + ')' : '') + (x.returnDate ? ' เมื่อ ' + esc(dkDate(x.returnDate)) : '') + (x.receiver ? ' (ผู้รับ: ' + esc(x.receiver) + ')' : '') : '') + (x.note ? ' • ' + esc(x.note) : '') + '</div>' +
-      '<div class="flex flex-wrap gap-1.5 mt-1.5 text-xs font-bold">' + (done || !saFdCan(x) ? '' : '<button type="button" onclick="saFdReturn(\'' + x.id + '\')" class="px-2.5 py-1 rounded bg-emerald-600 text-white">คืนเจ้าของ</button><button type="button" onclick="saFdSet(\'' + x.id + '\',\'ส่งต่อ/จำหน่ายแล้ว\')" class="px-2.5 py-1 rounded bg-slate-200 text-slate-700">ไม่มีเจ้าของ-จำหน่าย</button>') + (x.finderId && saFdCan(x) ? '<button type="button" onclick="saGoodQuick(\'' + escJs(x.finderId) + '\',\'เก็บของได้และส่งคืนเจ้าของ\',5)" class="px-2.5 py-1 rounded bg-amber-500 text-white">+ ความดีให้ผู้เก็บได้</button>' : '') + (saFdCan(x) ? '<button type="button" onclick="saFdDel(\'' + x.id + '\')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-700">ลบ</button>' : '') + '</div></div>';
+      '<div class="flex flex-wrap gap-1.5 mt-1.5 text-xs font-bold">' + (done || !saFdCan(x) ? '' : '<button type="button" onclick="saFdReturn(\'' + x.id + '\')" class="px-2.5 py-1 rounded bg-emerald-600 text-white">คืนเจ้าของ</button><button type="button" onclick="saFdSet(\'' + x.id + '\',\'ส่งต่อ/จำหน่ายแล้ว\')" class="px-2.5 py-1 rounded bg-slate-200 text-slate-700">ไม่มีเจ้าของ-จำหน่าย</button>') + (x.finderId && saFdCan(x) ? '<button type="button" onclick="saGoodQuick(\'' + escJs(x.finderId) + '\',\'เก็บของได้และส่งคืนเจ้าของ\',5)" class="px-2.5 py-1 rounded bg-amber-500 text-white">+ ความดีให้ผู้เก็บได้</button>' : '') + (!x.by && saFdCan(x) ? '<button type="button" onclick="saFdSetBy(\'' + x.id + '\')" class="px-2.5 py-1 rounded bg-sky-100 text-sky-800">ระบุผู้รายงาน</button>' : '') + (saFdCan(x) ? '<button type="button" onclick="saFdDel(\'' + x.id + '\')" class="px-2.5 py-1 rounded bg-rose-100 text-rose-700">ลบ</button>' : '') + '</div></div>';
   }).join('') : '<div class="text-slate-400 text-sm py-6 text-center">ไม่มีรายการ</div>';
 }
 function saFdReturn(id) {
@@ -9167,6 +9166,20 @@ function saFdReturnGo(id) {
   var x = saFdList().filter(function (r) { return r.id === id; })[0]; if (!x) return; var sid = document.getElementById('fr-stu').value, nm = sid ? saStuName(sid) : document.getElementById('fr-name').value.trim();
   if (!nm) return showMessageBox('แจ้งเตือน', 'ระบุเจ้าของของ (เลือกนักเรียนหรือพิมพ์ชื่อ)'); x.status = 'คืนแล้ว'; x.ownerId = sid; x.ownerName = nm; x.receiver = document.getElementById('fr-recv').value.trim(); x.returnDate = document.getElementById('fr-date').value || todayKey(); x.retBy = saFdMe().name; x.upd = Date.now();
   saveData(); try { saAudit('คืนของที่เก็บได้', x.item + ' → ' + nm); } catch (e) {} saModClose(); saFdRender();
+}
+function saFdByInit() {
+  var e = document.getElementById('fd-by'); if (!e) return; var m = saFdMe();
+  if (m.name) { e.value = m.name; e.readOnly = true; e.style.background = '#f1f5f9'; }
+  else { e.value = ''; e.readOnly = false; e.placeholder = 'ไม่ได้ล็อกอิน — พิมพ์ชื่อผู้รายงาน'; }
+}
+function saFdSetBy(id) {
+  var x = saFdList().filter(function (r) { return r.id === id; })[0]; if (!x || !saFdGuard(id)) return;
+  saMod('<div class="font-black text-base mb-1">ระบุผู้รายงาน</div><div class="text-xs text-slate-500 mb-1">' + esc(x.item) + '</div><input id="fb-name" ' + SA_IN + ' placeholder="ชื่อผู้รายงาน"><div class="flex gap-2 mt-3"><button type="button" onclick="saFdSetByGo(\'' + id + '\')" class="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg font-bold text-sm">บันทึก</button><button type="button" onclick="saModClose()" class="px-4 py-2 bg-slate-200 rounded-lg font-bold text-sm">ยกเลิก</button></div>');
+}
+function saFdSetByGo(id) {
+  var x = saFdList().filter(function (r) { return r.id === id; })[0]; if (!x) return; var n = ((document.getElementById('fb-name') || {}).value || '').trim();
+  if (!n) return showMessageBox('แจ้งเตือน', 'พิมพ์ชื่อผู้รายงานก่อน'); x.by = n; x.upd = Date.now();
+  saveData(); try { saAudit('ระบุผู้รายงานของที่เก็บได้', x.item + ' → ' + n); } catch (e) {} saModClose(); saFdRender();
 }
 function saFdSet(id, st) { var x = saFdList().filter(function (r) { return r.id === id; })[0]; if (!x || !saFdGuard(id)) return; saAsk('เปลี่ยนสถานะ "' + x.item + '" เป็น ' + st + ' ?', function () { x.status = st; x.returnDate = todayKey(); x.retBy = saFdMe().name; x.upd = Date.now(); saveData(); saFdRender(); }); }
 function saFdDel(id) { if (!saFdGuard(id)) return; saAsk('ลบรายการนี้ออกจากทะเบียน?', function () { appData.foundItems = saFdList().filter(function (r) { return r.id !== id; }); saveData(); saFdRender(); }); }
@@ -20715,9 +20728,8 @@ window.saSyncRefetch = function () {
     '@media (max-width:640px){' +
     '.sa-mq{display:block}' +
     '.sa-mq-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
-    '.sa-mq-b{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:9px 6px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-weight:800;font-size:14px;color:#1e293b}' +
-    '.sa-mq-b i{display:inline;font-size:20px;margin:0;font-style:normal}' +
-    '.sa-mq-b[data-n]:after{content:attr(data-n);background:#ef4444;color:#fff;border-radius:999px;font-size:12px;line-height:20px;min-width:20px;padding:0 6px}' +
+    '.sa-mq-b{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:16px 6px;text-align:center;font-weight:800;font-size:15px;color:#1e293b}' +
+    '.sa-mq-b i{display:block;font-size:26px;margin-bottom:6px}' +
     '#view-attendance table,#view-attendance tbody{display:block;width:100%!important;min-width:0!important;max-width:100%!important}#view-attendance .overflow-x-auto{overflow-x:hidden!important}' +
     '#view-attendance thead{display:none}' +
     'html body #attendance-table-body tr{width:100%!important;max-width:100%!important;display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 6px;padding:8px 8px;border-bottom:1px solid #e2e8f0;width:100%;box-sizing:border-box}' +
@@ -20777,7 +20789,7 @@ window.saSyncRefetch = function () {
     var st = document.getElementById('sa-mq-st'); if (!st) return;
     var ch = document.getElementById('sa-status-chip'); st.textContent = '● ' + (ch ? ch.textContent : '');
     var all = appData.students || [], rooms = (window.saAllowedRooms && saAllowedRooms()) || null, groups = [];
-    if (rooms) rooms.slice(0, 3).forEach(function (r) { groups.push([r, all.filter(function (x) { return x.classroom === r; })]); }); /* 1.98.9 ทั้งโรงเรียน: ไม่แสดงแถบ (ซ้ำกับการ์ดตัวเลข) */
+    if (rooms) rooms.slice(0, 3).forEach(function (r) { groups.push([r, all.filter(function (x) { return x.classroom === r; })]); }); else groups.push(['ทั้งโรงเรียน', all]);
     var day = (appData.attendance || {})[todayKey()] || {}, html = '';
     groups.forEach(function (g) {
       var ids = g[1], n = ids.length, c = {}, mk = 0; ids.forEach(function (x) { var a = day[x.id]; if (a && a.status) { mk++; c[a.status] = (c[a.status] || 0) + 1; } });
@@ -20788,7 +20800,7 @@ window.saSyncRefetch = function () {
       html += '<button type="button" onclick="saMobGo(\'att\')" style="display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:14px;border:1px solid;background:' + (tone === 'amber' ? '#fffbeb;border-color:#fcd34d' : tone === 'emerald' ? '#ecfdf5;border-color:#6ee7b7' : '#f1f5f9;border-color:#cbd5e1') + '"><div style="font-weight:900;font-size:15px;color:#1e293b">' + esc(rooms ? 'ห้อง ' + g[0] : g[0]) + ' <span style="font-weight:600;font-size:12px;color:#64748b">(' + n + ' คน)</span></div><div style="font-size:14px;font-weight:700;color:#334155;margin-top:2px">' + esc(txt) + '</div></button>';
     });
     var fd = 0; try { fd = saFdList().filter(function (f) { return f.status === 'เก็บไว้'; }).length; } catch (e) {}
-    try { var ft = document.querySelector('#sa-mq-home .sa-mq-b[onclick*="fnd"]'); if (ft) { if (fd) ft.setAttribute('data-n', fd); else ft.removeAttribute('data-n'); } } catch (e) {}
+    if (fd) html += '<button type="button" onclick="saMobGo(\'fnd\')" style="display:block;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;border-radius:14px;border:1px solid #cbd5e1;background:#fff;font-weight:700;font-size:14px">🎒 ของ/เงินที่เก็บได้ยังไม่คืน ' + fd + ' รายการ</button>';
     document.getElementById('sa-mq-room').innerHTML = html;
   }
   window.saMobHomeRefresh = homeRefresh;
@@ -21032,7 +21044,7 @@ window.saSyncRefetch = function () {
     '@media (max-width:640px){' +
     'html body #sa-mtog{display:none!important}' +
     'html body #view-main > .grid.grid-cols-2 > div > div:last-child{display:none!important}' +
-    'html body #view-main > .grid.grid-cols-2{order:-1!important}' +   /* 1.98.3 การ์ดตัวเลขสรุปขึ้นบนสุดต่อจากเมนูลัด (เดิมอยู่ล่างสุด) */
+    'html body #view-main > .grid.grid-cols-2{order:0!important}' +   /* 1.98.3 การ์ดตัวเลขสรุปขึ้นบนสุดต่อจากเมนูลัด (เดิมอยู่ล่างสุด) */
     'html body .sa-onb .w-40{display:none!important}' +
     'html body #sa-nav.sa-open{top:auto!important;bottom:86px!important;max-height:calc(100vh - 150px)!important;overflow-y:auto!important;border-radius:18px!important;box-shadow:0 -8px 30px rgba(15,23,42,.35)!important}' +
     'html body #sa-mq-back{top:0!important}' +
