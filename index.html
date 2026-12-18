@@ -5671,7 +5671,7 @@ html body #sa-att-nav>.sa-att-date{order:8}html body #sa-att-nav>.sa-att-more,ht
 html body #sa-att-nav:not([data-md="daily"])>.sa-att-pr{display:inline-flex;align-items:center;height:38px;padding:0 12px!important}
 html body #sa-att-nav>.sa-att-date label{display:none}
 html body #sa-att-nav>.sa-att-date input{font-size:12px!important}
-html body #sa-att-nav>.sa-att-more{display:none!important}html body #sa-att-nav[data-md="daily"]>.sa-att-pr{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0!important;font-size:0}html body #sa-att-nav[data-md="daily"]>.sa-att-pr i{font-size:16px;margin:0}html body #sa-att-nav>select{min-width:64px!important}html body #sa-att-nav>span:not(.w-full){flex:0 1 auto}html body #sa-att-nav[data-md="daily"]>.sa-att-auto{display:inline-flex;align-items:center;gap:5px;order:21;font-size:11px;font-weight:800;color:#475569;margin-left:auto}html body #sa-att-nav>.sa-att-auto input{width:16px;height:16px}
+html body #sa-att-nav>.sa-att-more{display:none!important}html body #sa-att-nav[data-md="daily"]>.sa-att-pr{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0!important;font-size:0}html body #sa-att-nav[data-md="daily"]>.sa-att-pr i{font-size:16px;margin:0}html body #sa-att-nav>select{min-width:64px!important}html body #sa-att-nav>span:not(.w-full){flex:0 1 auto}html body #sa-att-nav[data-md="daily"]>.sa-att-auto{display:inline-flex;align-items:center;gap:5px;order:21;font-size:11px;font-weight:800;color:#475569;margin-left:auto}html body #sa-att-nav>.sa-att-auto input{width:16px;height:16px}html body #sa-hdr-who{display:block!important;margin:4px 0 0!important;font-size:13px!important;white-space:normal!important;line-height:1.3}html body #sa-hdr-who::before{content:none}html body #sa-hdr-who .sa-hw-n{font-size:13px;color:#fff}html body #sa-hdr-who .sa-hw-r{font-size:12px;font-weight:600;color:#bfdbfe}
 html body #sa-att-sum>div{gap:4px!important}
 html body #sa-att-sum>div>span.px-3{flex:1;text-align:center;padding:2px 2px!important;font-size:12px!important;white-space:nowrap}
 html body #sa-att-sum .text-amber-700{display:none!important}
@@ -9024,8 +9024,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.99.53', SA_VERSION_DATE = '19 ธ.ค. 2569';
+var SA_VERSION = '1.99.55', SA_VERSION_DATE = '19 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.99.55', '19 ธ.ค. 2569', '<b>แถบหัวบนสุด (จอเล็ก) ใหญ่ขึ้น</b> โลโก้ ชื่อระบบ ป้ายออนไลน์ และชื่อผู้ใช้ขยายขึ้นและเว้นขอบมากขึ้น'],
+  ['1.99.54', '19 ธ.ค. 2569', '<b>แถบหัว (จอเล็ก)</b> ชื่อผู้ใช้ย้ายลงมาอยู่บรรทัดใต้ป้ายออนไลน์ ไม่ถูกปุ่มค้นหากับกระดิ่งบังแล้ว และตัวอักษรใหญ่ขึ้นเล็กน้อย'],
   ['1.99.53', '19 ธ.ค. 2569', '<b>หน้าเช็คชื่อ (จอเล็ก)</b> ปุ่มพิมพ์ออกมาอยู่แถวเดียวกับเลือกห้อง (เป็นไอคอน) และช่อง “บันทึกแล้วไปห้องถัดไป” อยู่ใต้แถวนั้น เลิกใช้ปุ่ม ⋯ และไม่มีปุ่มเช็คมาทั้งหมดในจอเล็ก (ทุกคนเป็น “มา” อยู่แล้ว) ช่องเลือกห้องแคบลงเล็กน้อย'],
   ['1.99.52', '19 ธ.ค. 2569', '<b>ตารางเช็คชื่อรายเดือน (จอเล็ก)</b> เปิดมาเป็นตารางเต็มเลื่อนซ้ายขวาเลย (ยังกด “ดูแบบการ์ด” สลับได้) และแถวหัวตาราง (วันที่) กลับมาแสดงแล้ว'],
   ['1.99.51', '19 ธ.ค. 2569', '<b>เอาคำว่า “ตามข้อ 3 / ข้อ 5” ออกทั้งระบบ</b> (เลือกเดือน, ช่วงเวลาประเมิน, วันหยุดประจำเดือน, ป้ายคำนวณอัตโนมัติ ฯลฯ) เพราะเลขข้อถูกเอาออกแล้ว • แท็บ ปพ. (จอเล็ก): ปุ่ม “มาหมด (เติมช่องว่าง)” ขึ้นมาอยู่แถวเดียวกับช่องเลือกเดือน และสรุป มา/สาย/ป่วย/ลากิจ/ขาด/หนี เหลือแถวเดียวเหมือนหน้าเช็คชื่อรายวัน'],
@@ -21492,6 +21494,7 @@ window.saSyncRefetch = function () {
     '#header-logo-container{width:32px!important;height:32px!important}' +
     '#header-school-label{display:none!important}' +
     '#header-main-title{font-size:14px!important;line-height:1.25}' +
+    'html body #header-logo-container{width:46px!important;height:46px!important}html body #header-main-title{font-size:17px!important}html body header>div{padding:10px 12px!important;gap:8px!important}html body #sa-net{font-size:12.5px!important;line-height:22px!important;padding:1px 11px!important;margin-top:4px!important}html body #sa-hdr-who{font-size:14px!important;margin-top:5px!important}html body #sa-hdr-who .sa-hw-n{font-size:14px}html body #sa-hdr-who .sa-hw-r{font-size:12.5px}' +
     'html body #sa-mtog{flex:0 0 auto!important;width:auto!important;padding:7px 12px!important;margin:0!important}' +
     'html body #sa-mtog .sa-cur,html body #sa-mtog .fa-chevron-down{display:none!important}' +
     'html body #sa-nav.sa-open{box-sizing:border-box!important;width:auto!important;max-width:calc(100vw - 16px)!important;left:8px!important;right:8px!important}' +
