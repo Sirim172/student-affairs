@@ -5607,6 +5607,8 @@ html{overflow-y:scroll}
  html,body{overflow-x:hidden!important;overscroll-behavior-x:none}
 }
 @media(min-width:1024px){body{padding-left:252px!important}header.sticky{width:252px!important}}
+/* 1.99.29 ปุ่มทุกปุ่มกดรัว ๆ ไม่ซูมหน้าจอบน iPhone/iPad */
+button,[role=button],select,summary{touch-action:manipulation}
 #sa-who-chip{display:none!important}
 #sa-hdr-school{display:none}
 #sa-hdr-who::before{content:"· "}#sa-hdr-who .sa-hw-r::before{content:" ("}#sa-hdr-who .sa-hw-r::after{content:")"}
@@ -6624,14 +6626,14 @@ function saPinChanged() {
 }
 function saLockRemember() {
   var u = document.getElementById('sa-li-user'), pin = document.getElementById('sa-li-pin'); if (!u || !pin) return; var r = null; try { r = JSON.parse(localStorage.getItem('sa_remember_name') || 'null'); } catch (e) {}
-  if (!document.getElementById('sa-lock-css')) { var cs = document.createElement('style'); cs.id = 'sa-lock-css'; cs.textContent = '@keyframes sa-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}.sa-shake{animation:sa-shake .4s}.sa-padk{background:#f1f5f9;border-radius:12px;height:50px;font-size:22px;color:#1e293b;border:0}.sa-padk:active{background:#cbd5e1}'; document.head.appendChild(cs); }
+  if (!document.getElementById('sa-lock-css')) { var cs = document.createElement('style'); cs.id = 'sa-lock-css'; cs.textContent = '@keyframes sa-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}.sa-shake{animation:sa-shake .4s}.sa-padk{background:#f1f5f9;border-radius:12px;height:50px;font-size:22px;color:#1e293b;border:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.sa-padk:active{background:#e2e8f0}.sa-padk:active{background:#cbd5e1}'; document.head.appendChild(cs); }
   pin.setAttribute('oninput', 'saPinChanged()'); pin.style.textAlign = 'center'; pin.style.letterSpacing = '4px'; pin.removeAttribute('onkeydown'); pin.setAttribute('onkeydown', "if(event.key==='Enter')saLogin()");
   if (r && r.v) { u.value = r.v; var box = u.parentNode, nm = r.n || r.v; box.style.display = 'none'; box.insertAdjacentHTML('beforebegin', '<div id="sa-li-hello" class="text-center"><div class="text-base font-bold text-slate-800">สวัสดี ' + esc(nm) + '</div><button type="button" class="text-xs text-sky-700 underline" onclick="saLockSwitch()">เปลี่ยนบัญชี</button></div>'); }
   if (saLockTouch()) {
     pin.setAttribute('readonly', 'readonly'); pin.setAttribute('inputmode', 'none');
     var k = function (d, t) { return '<button type="button" class="sa-padk" onclick="saPadKey(\'' + d + '\')">' + t + '</button>'; }, h = '';
     for (var n = 1; n <= 9; n++) h += k(String(n), n);
-    h += '<button type="button" class="sa-padk" style="background:#0284c7;color:#fff" onclick="saPadKey(\'go\')" aria-label="เข้าสู่ระบบ">✓</button>' + k('0', 0) + '<button type="button" class="sa-padk" onclick="saPadKey(\'b\')" aria-label="ลบ">⌫</button>';
+    h += '<button type="button" class="sa-padk" style="background:#0284c7;color:#fff" onclick="saPadKey(\'go\')" aria-label="เข้าสู่ระบบ">✓</button>' + k('0', 0) + '<button type="button" class="sa-padk" onclick="saPadKey(\'b\')" aria-label="ลบ"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button>';
     pin.parentNode.insertAdjacentHTML('afterend', '<div id="sa-pad" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' + h + '</div>');
     var big = document.querySelector('#sa-lock button[onclick="saLogin()"]'); if (big) big.style.display = 'none';
   }
@@ -8872,8 +8874,9 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.99.28', SA_VERSION_DATE = '18 ธ.ค. 2569';
+var SA_VERSION = '1.99.29', SA_VERSION_DATE = '18 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.99.29', '18 ธ.ค. 2569', '<b>ปุ่มลบบนแป้นใส่ PIN</b> ไอคอนใหญ่ขึ้นเห็นชัด (แทนสัญลักษณ์เล็ก ๆ) และกดลบรัว ๆ ไม่ทำให้หน้าจอซูมเข้าอีก (ปุ่มทั้งระบบกันซูมจากการแตะสองครั้ง)'],
   ['1.99.28', '18 ธ.ค. 2569', '<b>แถบด้านข้างบน iPad แนวตั้งแคบลง</b> ลดเหลือ 180 px ตัวอักษรเล็กลงนิด ป้ายข้างเมนูแสดงเป็นตัวเลขอย่างเดียว (เช่น 37) และล็อกไม่ให้แถบหรือหน้าจอขยับซ้ายขวาเลย ปัดได้เฉพาะขึ้นลง'],
   ['1.99.27', '18 ธ.ค. 2569', '<b>แถบด้านข้างบนคอมไม่ล้นขอบ</b> ป้ายตัวเลขข้างเมนู (ค้าง / เสี่ยง / ยังไม่เช็ก) ไม่ถูกตัดแล้ว ไม่มีแถบเลื่อนแนวนอน ล็อกไม่ให้แถบขยับซ้ายขวาตอนลากนิ้วบน iPad ขยายแถบเป็น 252 px บนจอกว้าง (218 px บน iPad แนวตั้ง) ชื่อเมนูที่ยาวเกินย่อด้วย … แทนการดันป้ายออกนอกกรอบ'],
   ['1.99.26', '18 ธ.ค. 2569', '<b>หน้าพฤติกรรม เมนูไม่ซ้ำซ้อน</b> เมนู "+ ลงข้อมูล" เหลือแค่ ตัดคะแนน/บันทึกพฤติกรรม และ เพิ่มความดี (ใช้ลงข้อมูลใหม่) • เอา "ลงผลดำเนินการเคส" และ "รับใบแก้ไขคืน / คืนคะแนน" ออก เพราะมีอยู่แล้วที่เมนู "งานปกครอง" และแท็บ "ใบแก้ไข" (มีตัวเลขงานค้างบอกด้วย)'],
@@ -15513,7 +15516,7 @@ function saPinAutoMin() { var m = appData.meta || {}; return m.pinAuto == null ?
 function saPinLock() {
   if (!saPinOn()) return; SA_PIN.locked = true; var el = document.getElementById('sa-pin'); if (el) el.remove();
   el = document.createElement('div'); el.id = 'sa-pin'; el.style.cssText = 'position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#12294d,#1b365d 60%,#0f4c81);display:flex;align-items:center;justify-content:center;padding:16px';
-  var k = function (t, v) { return '<button type="button" data-v="' + v + '" style="height:64px;border-radius:16px;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:700">' + t + '</button>'; };
+  var k = function (t, v) { return '<button type="button" data-v="' + v + '" style="height:64px;border-radius:16px;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:700;touch-action:manipulation;-webkit-user-select:none;user-select:none">' + (t === '⌫' ? '<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>' : t) + '</button>'; };
   el.innerHTML = '<div style="width:100%;max-width:320px;text-align:center;color:#fff"><div style="font-size:40px">🔒</div><div style="font-weight:800;font-size:20px;margin-top:4px">' + esc(appData.config.schoolName || 'ระบบบริหารกิจการนักเรียน') + '</div><div style="opacity:.8;font-size:14px;margin-bottom:14px">ใส่รหัส PIN เพื่อเข้าใช้งาน</div>' +
     '<div id="pin-dots" style="display:flex;gap:12px;justify-content:center;height:22px;margin-bottom:6px"></div><div id="pin-err" style="min-height:20px;color:#fecaca;font-size:13px;font-weight:700"></div>' +
     '<input id="pin-in" type="password" inputmode="numeric" autocomplete="off" style="position:absolute;opacity:0;width:1px;height:1px">' +
@@ -16019,6 +16022,7 @@ function saFlowPrint() {
     '<b>บัญชีผู้ใช้ไม่ทับกันข้ามเครื่องแล้ว:</b> ตั้งแต่ 1.89.3 รายชื่อแยกเป็นผู้ใช้ละ 1 รายการ เพิ่มคนที่เครื่องหนึ่งแล้วอีกเครื่องเพิ่มอีกคน ทั้งสองคนจะอยู่ครบ ไม่ทับกันเหมือนเดิม และบัญชีที่ตกค้างอยู่ตามเครื่องต่าง ๆ จะถูกผสานกลับมาเองตอนซิงก์',
     '<b>ซิงก์ช้าหรือไม่ขึ้น ทำยังไง:</b> ตั้งแต่ 1.88.0 ระบบ<b>ส่งวนเองจนหมด</b> กดปุ่ม “ซิงก์เดี๋ยวนี้” ครั้งเดียวพอ ระหว่างส่งจะขึ้นความคืบหน้าว่าส่งแล้วกี่รายการ เหลืออีกเท่าไหร่ • ถ้าเครื่องไหนมีรูปนักเรียนเยอะ ระบบจะส่งข้อมูลตัวหนังสือก่อนแล้วทยอยส่งรูปทีละ 2–3 คน จึงอาจใช้เวลาหลายรอบ แต่ไม่ต้องกดเอง • ถ้าข้อมูลกลางไม่ตอบใน 45 วินาที ระบบจะลองใหม่ด้วยก้อนเล็กลงให้เอง และถ้าค้างจริงจะปลดล็อกให้กดใหม่ได้เองใน 2 นาที • <b>อย่าล้างข้อมูลหรือถอนการจับคู่เครื่องที่ยังส่งไม่ขึ้น</b> เพราะของที่ค้างยังอยู่แค่ในเครื่องนั้น',
     '<b>การ์ดขาดเรียน (1.99.3):</b> บอกช่วงที่นับ (ภาคเรียนไหน) จำนวนวันที่เช็กชื่อแล้ว วันที่ขาด/หนี และเลขสะสมทั้งปี • ถ้าขึ้นป้ายเหลือง "ยังไม่ได้เช็กชื่อ N วัน" แปลว่ามีวันเรียนที่ไม่มีข้อมูล ระบบไม่นับเป็นขาดและตัดการนับติดต่อกัน ให้เติมในตารางเช็กชื่อก่อนดูตัวเลข • "เสี่ยงสูง" จากกฎมาเรียนต่ำกว่าเกณฑ์สิทธิ์สอบ จะขึ้นเมื่อเช็กชื่อแล้วอย่างน้อย 10 วัน ถ้าน้อยกว่าจะบอกว่าข้อมูลยังน้อย',
+    '<b>แป้นใส่ PIN (1.99.29):</b> ปุ่มลบเป็นไอคอนใหญ่ เห็นชัด กดรัว ๆ ไม่ซูมหน้าจอ<br>' +
     '<b>แถบด้านข้างบน iPad แนวตั้ง (1.99.28):</b> แถบแคบลงเหลือ 180 px ป้ายข้างเมนูแสดงเป็นตัวเลขอย่างเดียว (ชี้ที่เมนูเพื่อดูความหมาย) แถบและหน้าจอไม่ขยับซ้ายขวา<br>' +
     '<b>แถบด้านข้างบนคอม (1.99.27):</b> ป้ายตัวเลขข้างเมนูไม่ล้นขอบแล้ว แถบกว้างขึ้นเล็กน้อย ชื่อเมนูที่ยาวมากจะย่อด้วย …<br>' +
     '<b>เมนูหน้าพฤติกรรม (1.99.26):</b> ปุ่ม “+ ลงข้อมูล” ใช้ลงข้อมูลใหม่ (ตัดคะแนน / เพิ่มความดี) ส่วนการลงผลดำเนินการเคสอยู่ที่เมนู “งานปกครอง” และการรับใบแก้ไขคืนอยู่ที่แท็บ “ใบแก้ไข”<br>' +
