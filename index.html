@@ -4962,8 +4962,8 @@ sendAiMessage = function(){
 (function (g) {
   var MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
   var FORMS = [
-    { id: 'out',    name: 'ใบออกนอกบริเวณ',       size: 'A5 portrait',  hint: 'กระดาษ A5 แนวตั้ง · ส่วนบนเก็บเข้าแฟ้ม · ส่วนล่างซ้ายใส่ป้ายห้อยคอ (74×103 มม.) · ส่วนล่างขวาพับใส่ซอง', max: 1 },
-    { id: 'home',   name: 'ใบขอกลับบ้านก่อนเวลา', size: 'A5 landscape', hint: 'กระดาษ A5 แนวนอน · 1 ใบต่อแผ่น', max: 1 },
+    { id: 'out',    name: 'ใบออกนอกบริเวณ',       size: 'A5 portrait',  hint: 'กระดาษ A5 แนวตั้ง · ส่วนบนเก็บเข้าแฟ้ม · ส่วนล่างซ้ายใส่ป้ายห้อยคอ (74×103 มม.) · ส่วนล่างขวาพับใส่ซอง', max: 60 },
+    { id: 'home',   name: 'ใบขอกลับบ้านก่อนเวลา', size: 'A5 landscape', hint: 'กระดาษ A5 แนวนอน', max: 60 },
     { id: 'found',  name: 'บันทึกเก็บของได้',     size: 'A5 portrait',  hint: 'กระดาษ A5 แนวตั้ง · 2 ใบต่อแผ่น (ตัดครึ่ง)', max: 1 },
     { id: 'deduct', name: 'หักคะแนนพฤติกรรม',     size: 'A5 landscape', hint: 'กระดาษ A5 แนวนอน · 2 ใบต่อแผ่น (ตัดครึ่ง) · ใบแรกกรอกชื่อให้แล้ว ใบที่สองเว้นว่างไว้เขียนเอง', max: 5 },
     { id: 'att',    name: 'ใบเช็คชื่อรายเดือน',   size: 'A4 landscape', hint: 'A4 แนวนอน ช่องวันเสาร์-อาทิตย์แรเงาตามเดือนที่เลือก', max: 0 }
@@ -4973,6 +4973,7 @@ sendAiMessage = function(){
     '.sf-sheet{background:#fff;color:#000;margin:0 auto 14px;font-family:SaraNat,"TH SarabunPSK","TH Sarabun New","Sarabun","Noto Sans Thai","Prompt",sans-serif;font-size:calc(13.5px*var(--k,1));line-height:var(--lh,1.35);position:relative;overflow:hidden;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.sf-sheet *{box-sizing:border-box}' +
     '.sf-p{width:148mm;height:210mm}.sf-l{width:210mm;height:148mm}.sf-a4l{width:297mm;height:210mm}' +
+    '.sf-pair{display:flex;gap:1mm;background:#fff}.sf-pair.sf-a4l{height:209.5mm}.sf-pair.sf-a4p{width:210mm;height:297mm;flex-direction:column}.sf-pair>.sf-sheet,.sf-stage .sf-pair>.sf-sheet{margin:0!important;box-shadow:none!important;transform:none!important;flex:none}.sf-pair .sf-cut{position:absolute;pointer-events:none;border:0 dashed #555}.sf-pair.sf-a4l .sf-cut{left:148.5mm;top:0;bottom:0;border-left-width:1px}.sf-pair.sf-a4p .sf-cut{top:148.5mm;left:0;right:0;border-top-width:1px}' +
     '.sf-col{display:flex;flex-direction:column;justify-content:space-between;height:100%}' +
     '.sf-r{display:flex;align-items:flex-end;gap:4px;white-space:nowrap}' +
     '.sf-r>span{flex:none}' +
@@ -5031,7 +5032,7 @@ sendAiMessage = function(){
     '.sf-prevhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;font-size:12px;color:#475569}' +
     '.sf-prevhead b{color:#0f172a;font-size:13px}' +
     '.sf-stage{--z:1;overflow:auto;padding:18px 10px 6px;background:#e8edf3;border:1px solid #dbe3ec;border-radius:12px;max-height:78vh}' +
-    '.sf-stage .sf-sheet{--sh:210mm;transform-origin:0 0;transform:scale(var(--z));box-shadow:0 2px 10px rgba(15,23,42,.22);margin-bottom:calc(18px - var(--sh)*(1 - var(--z)))}.sf-stage .sf-l{--sh:148mm}' +
+    '.sf-stage .sf-sheet{--sh:210mm;transform-origin:0 0;transform:scale(var(--z));box-shadow:0 2px 10px rgba(15,23,42,.22);margin-bottom:calc(18px - var(--sh)*(1 - var(--z)))}.sf-stage .sf-l{--sh:148mm}.sf-stage .sf-pair.sf-a4p{--sh:297mm}' +
     '.sf-f:focus,.sf-fi:focus{background:#fef9c3}' +
     '.sf-cfg summary{cursor:pointer;font-size:12px;font-weight:700;color:#334155;list-style:none}' +
     '.sf-cfg summary::before{content:"▸ ";color:#94a3b8}.sf-cfg[open] summary::before{content:"▾ "}' +
@@ -5074,6 +5075,7 @@ sendAiMessage = function(){
     var cur = 'out';
     var sel = [];           // นักเรียนที่เลือก
     var pickCls = '';
+    var curIdx = 0;         // ใบที่กำลังสร้างอยู่ (ลำดับนักเรียนที่เลือก, -1 = ใบเปล่า)
     var el = {};
     var autoDate = o.autoDate !== false ? true : false;
     if (o.autoDate === false) autoDate = false;
@@ -5101,7 +5103,7 @@ sendAiMessage = function(){
     function dmy(k) { var t = autoDate ? today() : { d: '', m: '', y: '' }; return t; }
 
     function pf() { // ข้อมูลนักเรียนคนแรกที่เลือก
-      var s = sel[0] || {};
+      var s = sel[curIdx] || {};
       return { name: s.name || '', cls: s.cls || '', no: s.no || '', phone: s.phone || '' };
     }
 
@@ -5250,7 +5252,29 @@ sendAiMessage = function(){
       }
       return out;
     }
-    var BUILD = { out: fOut, home: fHome, found: fFound, deduct: fDeduct, att: fAtt };
+    /* 1.99.22 ใบออกนอกบริเวณ/ขอกลับบ้าน: หลายคน · จัด 2 ใบต่อ A4 เอง (ไม่พึ่งตัวเลือก "หลายหน้าต่อแผ่น" ของเครื่องพิมพ์) · หรือ 1 ใบต่อแผ่น */
+    function slipIdx() {
+      var per = el.per ? (parseInt(el.per.value, 10) || 1) : 1, a = [];
+      sel.forEach(function (x, i) { for (var k = 0; k < per; k++) a.push(i); });
+      return a.length ? a : [-1];
+    }
+    function oneSlip(i) {
+      curIdx = i; var h = (cur === 'home' ? fHome() : fOut()); curIdx = 0;
+      return h.replace('<div class="sf-sheet', '<div data-si="' + i + '" class="sf-sheet');
+    }
+    function isA5() { return cur === 'out' || cur === 'home' || cur === 'found' || cur === 'deduct'; }
+    function stackV() { return cur === 'home' || cur === 'deduct'; }   // แผ่น A5 แนวนอน → ซ้อนบน-ล่างบน A4 แนวตั้ง
+    function pairMode() { return isA5() && el.lay && el.lay.value === 'a4'; }
+    function pairSize() { return stackV() ? 'A4 portrait' : 'A4 landscape'; }
+    function dupPair(fn) { if (!pairMode()) return fn(); var h = fn(); return '<div class="sf-sheet sf-pair ' + (stackV() ? 'sf-a4p' : 'sf-a4l') + '">' + h + h + '<i class="sf-cut"></i></div>'; }
+    function fSlips() {
+      var a = slipIdx(), out = '';
+      if (!pairMode()) return a.map(oneSlip).join('');
+      if (a.length % 2) a.push(-1);
+      for (var j = 0; j < a.length; j += 2) out += '<div class="sf-sheet sf-pair ' + (stackV() ? 'sf-a4p' : 'sf-a4l') + '">' + oneSlip(a[j]) + oneSlip(a[j + 1]) + '<i class="sf-cut"></i></div>';
+      return out;
+    }
+    var BUILD = { out: fSlips, home: fSlips, found: function () { return dupPair(fFound); }, deduct: function () { return dupPair(fDeduct); }, att: fAtt };
 
     /* ---------- หน้าควบคุม ---------- */
     root.innerHTML =
@@ -5259,8 +5283,15 @@ sendAiMessage = function(){
       '<div class="sf-main"><aside class="sf-side">' +
         '<section class="sf-card" id="sfPick" style="display:none"><h4>เลือกนักเรียน <em id="sfCount"></em></h4>' +
           '<label class="sf-fld">ชั้น/ห้อง<select id="sfCls"></select></label>' +
-          '<div id="sfListWrap"><div class="sf-hint" id="sfMaxHint" style="margin-top:8px"></div><div class="sf-list" id="sfList"></div></div>' +
+          '<div id="sfListWrap"><div class="sf-hint" id="sfMaxHint" style="margin-top:8px"></div>' +
+          '<div id="sfMulti" style="display:none;gap:6px;margin-top:6px"><button type="button" class="sf-btn g" id="sfAll" style="padding:5px 10px;font-size:12px">เลือกทั้งห้อง</button><button type="button" class="sf-btn g" id="sfNone" style="padding:5px 10px;font-size:12px">ล้างที่เลือก</button></div>' +
+          '<div class="sf-list" id="sfList"></div></div>' +
         '</section>' +
+        '<section class="sf-card" id="sfLaySec" style="display:none"><h4>การจัดหน้ากระดาษ</h4><div class="sf-grid">' +
+          '<label class="sf-fld" style="grid-column:1/-1">วิธีพิมพ์<select id="sfLay"><option value="a4">2 ใบต่อ A4 (ตัดครึ่ง)</option><option value="a5">1 ใบต่อแผ่น (A5)</option></select></label>' +
+          '<label class="sf-fld" id="sfPerLab" style="grid-column:1/-1">จำนวนใบต่อคน<select id="sfPer"><option value="1">1 ใบ</option><option value="2">2 ใบ (ซ้ำ)</option></select></label>' +
+          '<div class="sf-hint" id="sfLayHint" style="grid-column:1/-1"></div>' +
+        '</div></section>' +
         '<section class="sf-card" id="sfAtt" style="display:none"><h4>ตั้งค่าใบเช็คชื่อ</h4><div class="sf-grid">' +
           '<label class="sf-fld">เดือน<select id="aMonth"></select></label>' +
           '<label class="sf-fld">ปี พ.ศ.<input id="aYear" type="number"></label>' +
@@ -5286,6 +5317,15 @@ sendAiMessage = function(){
     el.tabs = q('.sf-tabs'); el.stage = q('#sfStage'); el.cls = q('#sfCls'); el.list = q('#sfList');
     el.aMonth = q('#aMonth'); el.aYear = q('#aYear'); el.aClass = q('#aClass'); el.aTeacher = q('#aTeacher'); el.aRows = q('#aRows'); el.aNames = q('#aNames'); el.aFill = q('#aFill');
     el.auto = q('#sfAuto'); el.save = q('#sfSave'); el.logs = q('#sfLogs');
+    el.lay = q('#sfLay'); el.per = q('#sfPer');
+    try { var lv = localStorage.getItem('sa_slip_lay'); if (lv === 'a4' || lv === 'a5') el.lay.value = lv; var pv0 = localStorage.getItem('sa_slip_per'); if (pv0 === '1' || pv0 === '2') el.per.value = pv0; } catch (e) {}
+    el.lay.addEventListener('change', function () { try { localStorage.setItem('sa_slip_lay', el.lay.value); } catch (e) {} refresh(); });
+    el.per.addEventListener('change', function () { try { localStorage.setItem('sa_slip_per', el.per.value); } catch (e) {} renderStage(); });
+    q('#sfAll').onclick = function () {
+      sel = stuList().filter(function (x) { return x.cls === pickCls; }).map(function (x, i) { return { id: x.id, name: x.name, cls: x.cls, no: String(i + 1), phone: x.phone || '' }; });
+      fillList(); renderStage();
+    };
+    q('#sfNone').onclick = function () { sel = []; fillList(); renderStage(); };
     el.auto.checked = autoDate;
     MONTHS.forEach(function (n, i) { var op = document.createElement('option'); op.value = i; op.textContent = n; el.aMonth.appendChild(op); });
     var now = new Date(); el.aMonth.value = now.getMonth(); el.aYear.value = now.getFullYear() + 543;
@@ -5325,7 +5365,10 @@ sendAiMessage = function(){
       if (!hasStu) return;
       var f = FORMS.filter(function (x) { return x.id === cur; })[0];
       var list = stuList().filter(function (s) { return s.cls === pickCls; });
-      q('#sfMaxHint').textContent = f.max > 1 ? 'เลือกได้ไม่เกิน ' + f.max + ' คน (กรอกลงใบให้อัตโนมัติ)' : 'แตะชื่อนักเรียนเพื่อกรอกลงใบ'; q('#sfCount').textContent = sel.length ? 'เลือกแล้ว ' + sel.length + (f.max > 1 ? '/' + f.max : '') : '';
+      var multi = (cur === 'out' || cur === 'home');
+      q('#sfMaxHint').textContent = multi ? 'ติ๊กได้หลายคน (กรอกชื่อ/ชั้นลงใบให้อัตโนมัติ คนละ 1 ใบ)' : (f.max > 1 ? 'เลือกได้ไม่เกิน ' + f.max + ' คน (กรอกลงใบให้อัตโนมัติ)' : 'แตะชื่อนักเรียนเพื่อกรอกลงใบ');
+      q('#sfMulti').style.display = multi ? 'flex' : 'none';
+      q('#sfCount').textContent = sel.length ? 'เลือกแล้ว ' + sel.length + ' คน' : '';
       el.list.innerHTML = list.map(function (s, i) {
         var on = sel.some(function (x) { return x.id === s.id; });
         return '<label class="' + (on ? 'sf-sel' : '') + '"><input type="checkbox" data-id="' + esc(s.id) + '" data-i="' + i + '"' + (on ? ' checked' : '') + '><span class="sf-no">' + (i + 1) + '</span><span>' + esc(s.name) + '</span></label>';
@@ -5372,7 +5415,11 @@ sendAiMessage = function(){
     function refresh() {
       var f = FORMS.filter(function (x) { return x.id === cur; })[0];
       el.tabs.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.id === cur); });
-      q('#sfHint').textContent = f.hint;
+      var mu = (cur === 'out' || cur === 'home'), a5 = isA5();
+      q('#sfLaySec').style.display = a5 ? 'block' : 'none';
+      q('#sfPerLab').style.display = mu ? '' : 'none';
+      q('#sfHint').textContent = a5 ? (pairMode() ? (stackV() ? 'A4 แนวตั้ง · 2 แผ่น A5 (แนวนอน) ซ้อนบน-ล่าง · ตัดกลางตามเส้นประ' : 'A4 แนวนอน · 2 แผ่น A5 (แนวตั้ง) เรียงซ้าย-ขวา · ตัดกลางตามเส้นประ') : f.hint + (mu ? ' · 1 ใบต่อแผ่น' : '')) : f.hint;
+      if (a5) q('#sfLayHint').textContent = pairMode() ? (mu ? 'แอปจัดวาง 2 ใบลงกระดาษ A4 ให้เอง ตั้งเครื่องพิมพ์เป็นกระดาษ A4 ปกติ ไม่ต้องเลือก "หลายหน้าต่อแผ่น" ถ้าเลือกไม่ครบคู่ ช่องที่เหลือเป็นใบเปล่าให้เขียนเอง' : 'แอปวางแผ่น A5 ซ้ำ 2 แผ่นลงกระดาษ A4 ให้เอง ตั้งเครื่องพิมพ์เป็น A4 ปกติ ตัดกลางตามเส้นประ') : 'แผ่นละ 1 ใบ กระดาษ ' + (stackV() ? 'A5 แนวนอน' : 'A5 แนวตั้ง') + ' (เครื่องที่ใส่ A5 ไม่ได้ ให้ตั้งกระดาษ A4 แล้วจะได้ใบอยู่ครึ่งแผ่น)';
       q('#sfPick').style.display = (hasStu && (cur !== 'att' ? true : true)) ? 'block' : 'none';
       q('#sfListWrap').style.display = cur === 'att' ? 'none' : '';
       q('#sfAtt').style.display = cur === 'att' ? 'block' : 'none';
@@ -5395,9 +5442,16 @@ sendAiMessage = function(){
         msg('สำเร็จ', 'บันทึกการหักคะแนน ' + pts + ' คะแนน ให้นักเรียน ' + n + ' คนแล้ว');
       } else {
         if (!sel.length) return msg('แจ้งเตือน', 'เลือกนักเรียนก่อน');
-        var cz = val('cause'); if (!cz) return msg('แจ้งเตือน', 'กรอกสาเหตุในใบก่อน');
-        o.saveLog({ type: cur, studentId: sel[0].id, name: sel[0].name, cls: sel[0].cls, cause: (cz + ' ' + val('cause2')).trim(), timeOut: val('tOut'), timeBack: cur === 'out' ? val('tBack') : val('tHome') });
-        msg('สำเร็จ', 'บันทึกประวัติ' + (cur === 'out' ? 'การออกนอกบริเวณ' : 'การกลับบ้านก่อนเวลา') + 'แล้ว');
+        var saved = 0, nocause = [];
+        sel.forEach(function (st, i) {
+          var sc = el.stage.querySelector('[data-si="' + i + '"]') || el.stage;
+          var vin = function (k) { var n = sc.querySelector('[data-k="' + k + '"]'); return n ? n.innerText.replace(/\s+/g, ' ').trim() : ''; };
+          var cz = vin('cause'); if (!cz) { nocause.push(st.name); return; }
+          o.saveLog({ type: cur, studentId: st.id, name: st.name, cls: st.cls, cause: (cz + ' ' + vin('cause2')).trim(), timeOut: vin('tOut'), timeBack: cur === 'out' ? vin('tBack') : vin('tHome') });
+          saved++;
+        });
+        if (!saved) return msg('แจ้งเตือน', 'กรอกสาเหตุในใบก่อน');
+        msg('สำเร็จ', 'บันทึกประวัติ' + (cur === 'out' ? 'การออกนอกบริเวณ' : 'การกลับบ้านก่อนเวลา') + ' ' + saved + ' คนแล้ว' + (nocause.length ? ' (ข้าม ' + nocause.join(', ') + ' เพราะยังไม่กรอกสาเหตุ)' : ''));
         renderLogs();
       }
     };
@@ -5416,7 +5470,7 @@ sendAiMessage = function(){
     q('#sfPrint').onclick = function () {
       var f = FORMS.filter(function (x) { return x.id === cur; })[0];
       var html = el.stage.innerHTML.replace(/ contenteditable="true"/g, '');
-      var wrap = '<div data-pgsize="' + f.size + '"><style>' + sheetVars(o.thSarabun) + '#print-area .sf-sheet{margin:0!important;box-shadow:none!important;page-break-after:always;break-after:page}#print-area .sf-sheet:last-child{page-break-after:auto;break-after:auto}</style>' + html + '</div>';
+      var wrap = '<div data-pgsize="' + (pairMode() ? pairSize() : f.size) + '"><style>' + sheetVars(o.thSarabun) + '#print-area .sf-sheet{margin:0!important;box-shadow:none!important;page-break-after:always;break-after:page}#print-area .sf-pair>.sf-sheet{page-break-after:auto!important;break-after:auto!important}#print-area .sf-sheet:last-child{page-break-after:auto;break-after:auto}</style>' + html + '</div>';
       if (typeof saDirectPrint === 'function') saDirectPrint(wrap); else msg('พิมพ์ไม่ได้', 'ระบบพิมพ์ยังไม่พร้อม ลองโหลดหน้าใหม่');
     };
 
@@ -5530,6 +5584,26 @@ html{overflow-y:scroll}
 #sa-side-foot{display:block}
 @media(min-width:700px){header.sticky>div{display:flex}#sa-nav{flex:0 0 auto}}
 @media(max-width:699px){#sa-side-foot{display:none}}
+/* 1.99.21 แถบด้านข้างบนคอม: ชื่อผู้ใช้+กระดิ่งอยู่แถวเดียว · ป้ายสถานะบรรทัดเดียว · ตัดชื่อเขตพื้นที่ที่ยาวออก · ซ่อนป้ายผู้ใช้งานที่ซ้ำในหน้าหลัก */
+/* 1.99.22 ปุ่มสถานะในป๊อปอัพแก้ไขเช็กชื่อ มุมเท่ากันทั้ง 6 ปุ่ม */
+#quick-cell-edit-popover .grid button{border-radius:10px!important;box-shadow:0 1px 2px rgba(15,23,42,.22)!important}
+#sa-who-chip{display:none!important}
+#sa-hdr-school{display:none}
+#sa-hdr-who::before{content:"· "}#sa-hdr-who .sa-hw-r::before{content:" ("}#sa-hdr-who .sa-hw-r::after{content:")"}
+@media(min-width:700px){
+ header.sticky>div>div:first-child{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+ header.sticky>div>div:first-child>div:not(#header-logo-container){display:contents}
+ header.sticky #header-logo-container{grid-row:1/3;grid-column:1}
+ header.sticky #header-main-title{grid-column:2/4;grid-row:1;font-size:15px;line-height:1.25}
+ header.sticky #header-school-label{display:none}
+ #sa-hdr-school{display:block;grid-column:2/4;grid-row:2;font-size:11px;color:#bae6fd;line-height:1.25}
+ #sa-hdr-who{grid-column:1/3;grid-row:3;margin:6px 0 0!important;background:rgba(255,255,255,.10);border-radius:12px;padding:5px 10px;min-width:0}
+ #sa-hdr-who::before,#sa-hdr-who .sa-hw-r::before,#sa-hdr-who .sa-hw-r::after{content:none}
+ #sa-hdr-who .sa-hw-n{display:block;font-size:13px;color:#fff;line-height:1.2}
+ #sa-hdr-who .sa-hw-r{display:block;font-size:10.5px;font-weight:600;color:#bfdbfe;line-height:1.2}
+ header.sticky #sa-bell{grid-column:3;grid-row:3;margin:6px 0 0!important}
+ header.sticky #sa-net{grid-column:1/-1;grid-row:4;justify-self:start;white-space:nowrap;margin:4px 0 0}
+}
 #attendance-table-body [id^="att-buttons-"]{width:auto!important;min-width:330px;gap:6px!important;padding:6px!important}
 #attendance-table-body [id^="att-buttons-"] button{min-height:40px;font-size:15px!important;font-weight:700;border-radius:10px!important}
 #attendance-table-body td:nth-child(3){font-size:15px}
@@ -8778,8 +8852,11 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.99.20', SA_VERSION_DATE = '17 ธ.ค. 2569';
+var SA_VERSION = '1.99.23', SA_VERSION_DATE = '18 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.99.23', '18 ธ.ค. 2569', '<b>จัด 2 แผ่นต่อ A4 ครบทุกใบที่ไม่ใช่ A4</b> ใบเก็บของได้ และใบหักคะแนนพฤติกรรม ก็เลือก "2 ใบต่อ A4 (ตัดครึ่ง)" หรือ "1 ใบต่อแผ่น (A5)" ได้เหมือนใบออกนอกบริเวณ/ขอกลับบ้านก่อนเวลา (แอปวางแผ่น A5 ซ้ำ 2 แผ่นลง A4 ให้เอง ไม่ต้องตั้งหลายหน้าต่อแผ่นในเครื่องพิมพ์)'],
+  ['1.99.22', '18 ธ.ค. 2569', '<b>พิมพ์ใบออกนอกบริเวณ/ขอกลับบ้านหลายคน · 2 ใบต่อ A4</b> ติ๊กเลือกนักเรียนได้หลายคน (มีปุ่ม เลือกทั้งห้อง / ล้างที่เลือก) • แอปจัดวาง 2 ใบต่อแผ่น A4 ให้เอง มีเส้นตัดกลาง ไม่ต้องตั้ง "หลายหน้าต่อแผ่น" ในเครื่องพิมพ์ • สลับเป็น 1 ใบต่อแผ่นได้สำหรับเครื่องที่พิมพ์ 2 ใบต่อแผ่นไม่ได้ • เลือก 1 หรือ 2 ใบต่อคนได้ • บันทึกประวัติได้ทุกคนที่เลือก • แก้ปุ่มสถานะในป๊อปอัพแก้ไขเช็กชื่อให้มุมเท่ากันทั้ง 6 ปุ่ม'],
+  ['1.99.21', '18 ธ.ค. 2569', '<b>แถบด้านข้างบนคอมไม่แน่น</b> ชื่อผู้ใช้ + ตำแหน่ง + กระดิ่งอยู่แถวเดียวกัน • ป้ายสถานะอยู่บรรทัดเดียว • ตัดข้อความ "สำนักงานเขตพื้นที่…" ที่ยาวออกจากแถบ เหลือแต่ชื่อโรงเรียน • แก้ป้าย "ผู้ใช้งาน: …" ในหน้าหลักที่โผล่ซ้ำกับชื่อในแถบด้านข้างบนคอม ตอนนี้ซ่อนแล้วทั้งคอมและมือถือ'],
   ['1.99.20', '17 ธ.ค. 2569', '<b>หน้าหลักเรียบขึ้น</b> เปิดมาเป็นหน้าหลักแบบเดิมเป็นค่าเริ่มต้น (ยังกด "ลองหน้าหลักแบบใหม่" ได้) • ชื่อผู้ใช้และตำแหน่งย้ายไปอยู่ที่แถบหัวข้างป้ายสถานะ • บรรทัด "บันทึกในเครื่องแล้ว/สำรองล่าสุด" ซ่อนไว้ จะขึ้นเป็นป้ายเหลืองเฉพาะตอนไม่ได้สำรองเกิน 3 วัน หรือบันทึกไม่สำเร็จ'],
   ['1.99.19', '17 ธ.ค. 2569', '<b>หน้าหลักแบบใหม่ (มือถือ ไอแพด คอม)</b> เรียงตามงาน: (1) การ์ด “ห้องของฉัน” สำหรับครูประจำชั้น (2) กล่อง “ต้องทำวันนี้” รวมเช็คชื่อย้อนหลัง/ของที่เก็บได้/แจ้งผู้ปกครอง/นัดหมาย (3) “ทั้งโรงเรียนวันนี้” ตัวเลขมาเรียนคิดจากคนที่เช็คแล้ว + วงแหวนความคืบหน้า + ป้ายห้องแยกตามระดับ (เขียว เช็คแล้ว ส้ม ยังไม่เช็ค) (4) แถบเฝ้าระวัง และทางลัด (5) ข้อมูลผู้ใช้/บันทึก/สำรองย่อเป็นบรรทัดท้ายหน้า มีลิงก์ “กลับไปหน้าหลักแบบเดิม” ข้อมูลและหน้าอื่นไม่เปลี่ยน'],
   ['1.99.18', '17 ธ.ค. 2569', '<b>หน้ารอล็อกอินแบบวงหมุน</b> หลังกด ✓ ช่อง PIN แป้นตัวเลข และปุ่มหายหมด เหลือชื่อทักทายกับวงหมุนและข้อความ “กำลังเข้าสู่ระบบ…” ค้างอยู่ตลอดทั้งช่วงตรวจข้อมูลกลางและช่วงโหลดหน้า จนเข้าหน้าหลัก ถ้า PIN ผิดหรือเข้าไม่ได้ ฟอร์มและแป้นกลับมาให้กดใหม่พร้อมข้อความ'],
@@ -10543,7 +10620,7 @@ saCertPrev = function () {
   function scan(stage, form) {
     var mirror = form === 'out' || form === 'home', cols = [].slice.call(stage.querySelectorAll('.sf-col')), first = cols[0] || stage, items = [], seen = {}, last = '', lastKey = '', groups = {};
     [].slice.call(stage.querySelectorAll('.sf-f,.sf-fi,.sf-chk')).forEach(function (f) {
-      var col = f.closest('.sf-col') || stage; if (!mirror && col !== first) return;
+      var col = f.closest('.sf-col') || stage; if (!mirror && col !== first && !(col.closest('.sf-pair') && col === (col.closest('.sf-sheet') || {}).querySelector('.sf-col'))) return;
       var ci = cols.indexOf(col);
       if (f.classList.contains('sf-chk')) { var lb = txt(f.children[1] || f); if (lb) addItem(f, 'chk', lb, 0, ci, null); return; }
       var k = f.getAttribute('data-k'); if (k && txt(f)) return; /* ช่องที่ระบบกรอกให้แล้ว (ชื่อ/ชั้น/วันที่) */
@@ -10598,7 +10675,7 @@ saCertPrev = function () {
   function build() {
     var stage = document.getElementById('sfStage'), pick = document.getElementById('sfPick'); if (!stage || !pick) return;
     var form = curForm(), card = document.getElementById('saFill');
-    if (!card) { card = document.createElement('section'); card.className = 'sf-card'; card.id = 'saFill'; pick.parentNode.insertBefore(card, pick.nextSibling); }
+    if (!card) { card = document.createElement('section'); card.className = 'sf-card'; card.id = 'saFill'; var ls0 = document.getElementById('sfLaySec'); pick.parentNode.insertBefore(card, (ls0 && ls0.previousElementSibling === pick ? ls0 : pick).nextSibling); }
     if (!form || form === 'att' || !stage.querySelector('.sf-f,.sf-fi')) { card.style.display = 'none'; return; }
     busy = true;
     var items = scan(stage, form); store[form] = store[form] || {};
@@ -15911,6 +15988,9 @@ function saFlowPrint() {
     '<b>บัญชีผู้ใช้ไม่ทับกันข้ามเครื่องแล้ว:</b> ตั้งแต่ 1.89.3 รายชื่อแยกเป็นผู้ใช้ละ 1 รายการ เพิ่มคนที่เครื่องหนึ่งแล้วอีกเครื่องเพิ่มอีกคน ทั้งสองคนจะอยู่ครบ ไม่ทับกันเหมือนเดิม และบัญชีที่ตกค้างอยู่ตามเครื่องต่าง ๆ จะถูกผสานกลับมาเองตอนซิงก์',
     '<b>ซิงก์ช้าหรือไม่ขึ้น ทำยังไง:</b> ตั้งแต่ 1.88.0 ระบบ<b>ส่งวนเองจนหมด</b> กดปุ่ม “ซิงก์เดี๋ยวนี้” ครั้งเดียวพอ ระหว่างส่งจะขึ้นความคืบหน้าว่าส่งแล้วกี่รายการ เหลืออีกเท่าไหร่ • ถ้าเครื่องไหนมีรูปนักเรียนเยอะ ระบบจะส่งข้อมูลตัวหนังสือก่อนแล้วทยอยส่งรูปทีละ 2–3 คน จึงอาจใช้เวลาหลายรอบ แต่ไม่ต้องกดเอง • ถ้าข้อมูลกลางไม่ตอบใน 45 วินาที ระบบจะลองใหม่ด้วยก้อนเล็กลงให้เอง และถ้าค้างจริงจะปลดล็อกให้กดใหม่ได้เองใน 2 นาที • <b>อย่าล้างข้อมูลหรือถอนการจับคู่เครื่องที่ยังส่งไม่ขึ้น</b> เพราะของที่ค้างยังอยู่แค่ในเครื่องนั้น',
     '<b>การ์ดขาดเรียน (1.99.3):</b> บอกช่วงที่นับ (ภาคเรียนไหน) จำนวนวันที่เช็กชื่อแล้ว วันที่ขาด/หนี และเลขสะสมทั้งปี • ถ้าขึ้นป้ายเหลือง "ยังไม่ได้เช็กชื่อ N วัน" แปลว่ามีวันเรียนที่ไม่มีข้อมูล ระบบไม่นับเป็นขาดและตัดการนับติดต่อกัน ให้เติมในตารางเช็กชื่อก่อนดูตัวเลข • "เสี่ยงสูง" จากกฎมาเรียนต่ำกว่าเกณฑ์สิทธิ์สอบ จะขึ้นเมื่อเช็กชื่อแล้วอย่างน้อย 10 วัน ถ้าน้อยกว่าจะบอกว่าข้อมูลยังน้อย',
+    '<b>จัด 2 แผ่นต่อ A4 (1.99.23):</b> ใบเก็บของได้และใบหักคะแนนพฤติกรรมมีช่อง "วิธีพิมพ์" เหมือนกัน เลือก "2 ใบต่อ A4" แอปจะวางแผ่น A5 ซ้ำ 2 แผ่นให้ (ได้ใบกรอกแล้ว 2 ใบ ใบเปล่า 2 ใบ) หรือ "1 ใบต่อแผ่น (A5)" สำหรับเครื่องที่ใส่ A5 ได้<br>' +
+    '<b>พิมพ์ใบออกนอกบริเวณ/ขอกลับบ้านหลายคน (1.99.22):</b> หน้า "พิมพ์แบบฟอร์ม" → ใบออกนอกบริเวณ หรือ ใบขอกลับบ้านก่อนเวลา ติ๊กชื่อนักเรียนได้หลายคน หรือกด "เลือกทั้งห้อง" ช่อง "วิธีพิมพ์": "2 ใบต่อแผ่น A4" แอปจัดวางให้เอง ตัดกลางตามเส้นประ (ตั้งเครื่องพิมพ์เป็น A4 ปกติ ไม่ต้องเลือกหลายหน้าต่อแผ่น) หรือ "1 ใบต่อแผ่น" สำหรับเครื่องที่พิมพ์ 2 ใบต่อแผ่นไม่ได้ ถ้าเลือกจำนวนคี่ ช่องที่เหลือเป็นใบเปล่าให้เขียนเอง ตัวเลือก "จำนวนใบต่อคน" ใช้เมื่อต้องการใบซ้ำ กด "บันทึกประวัติลงระบบ" จะบันทึกให้ทุกคนที่ใส่สาเหตุแล้ว<br>' +
+    '<b>แถบด้านข้างบนคอม (1.99.21):</b> ชื่อผู้ใช้ ตำแหน่ง และกระดิ่งแจ้งเตือนอยู่แถวเดียวกัน ป้ายสถานะซิงก์อยู่บรรทัดเดียวใต้แถวนั้น แถบแสดงเฉพาะชื่อโรงเรียน (ไม่แสดงชื่อเขตพื้นที่) ส่วนชื่อเต็มดูได้ที่แถบหัวหน้าหลัก<br><br>' +
     '<b>หน้าหลัก (1.99.20):</b> ชื่อผู้ใช้อยู่ที่แถบหัวข้างป้ายสถานะ ป้ายเหลือง "สำรองข้อมูลล่าสุด" จะขึ้นเมื่อไม่ได้สำรองเกิน 3 วัน • หน้าหลักแบบใหม่เป็นตัวเลือก กดลิงก์ที่ท้ายหน้าหลักเพื่อสลับ',
     '<b>หน้าหลักแบบใหม่ (1.99.19):</b> บนสุดคือ “ห้องของฉัน” (ครูประจำชั้น) ถัดมา “ต้องทำวันนี้” แตะแต่ละแถวเพื่อไปทำ ถัดไป “ทั้งโรงเรียนวันนี้” แตะป้ายห้องเพื่อเปิดห้อง (ครูประจำชั้นเปิดได้เฉพาะห้องตัวเอง) ถ้าไม่ถนัด กด “กลับไปหน้าหลักแบบเดิม” ท้ายหน้าได้',
     '<b>หน้าล็อกอิน (1.99.18):</b> หลังกด ✓ จะเหลือแค่ชื่อกับวงหมุนรอจนเข้าหน้าหลัก ไม่ต้องกดซ้ำ ถ้า PIN ผิดแป้นจะกลับมา',
@@ -21816,10 +21896,16 @@ window.saSyncRefetch = function () {
     if (!on && !st && hd) { st = document.createElement('div'); st.id = 'sa-offbar'; st.className = 'no-print'; st.style.cssText = 'background:#dc2626;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:4px 10px'; st.textContent = 'ออฟไลน์ — ใช้งานได้ตามปกติ ข้อมูลจะซิงก์เมื่อมีอินเทอร์เน็ต'; (window.innerWidth > 900 ? document.body : hd).appendChild(st); if (!document.getElementById('sa-offbar-css')) { var cs = document.createElement('style'); cs.id = 'sa-offbar-css'; cs.textContent = '@media (min-width:901px){#sa-offbar{position:fixed;top:0;left:0;right:0;z-index:100002;padding:3px 10px!important;display:block}}'; document.head.appendChild(cs); } }
     if (on && st) st.remove();
     try {
+      var sc = document.getElementById('sa-hdr-school');
+      if (!sc) { sc = document.createElement('div'); sc.id = 'sa-hdr-school'; lb.parentNode.insertBefore(sc, lb.nextSibling); }
+      var full = (lb.textContent || '').trim(), sh = (typeof dkSchoolShort === 'function' ? dkSchoolShort(full) : full) || full;
+      if (sc.textContent !== sh) sc.textContent = sh;
+    } catch (e) {}
+    try {
       var w = document.getElementById('sa-hdr-who');
       if (typeof SA !== 'undefined' && SA.user && !SA.demo) {
         if (!w) { w = document.createElement('span'); w.id = 'sa-hdr-who'; w.style.cssText = 'margin-left:6px;font-size:11px;font-weight:700;color:#e0f2fe;white-space:nowrap'; el.parentNode.appendChild(w); }
-        w.textContent = '· ' + SA.user.name + ' (' + ({ admin: 'ผู้ดูแลระบบ', affairs: 'ครูกิจการนักเรียน', homeroom: 'ครูประจำชั้น', director: 'ผู้อำนวยการ' }[SA.user.role] || '') + (SA.user.role === 'homeroom' && SA.user.rooms && SA.user.rooms.length ? ' ' + SA.user.rooms.join(', ') : '') + ')';
+        w.innerHTML = '<span class="sa-hw-n">' + esc(SA.user.name) + '</span><span class="sa-hw-r">' + ({ admin: 'ผู้ดูแลระบบ', affairs: 'ครูกิจการนักเรียน', homeroom: 'ครูประจำชั้น', director: 'ผู้อำนวยการ' }[SA.user.role] || '') + (SA.user.role === 'homeroom' && SA.user.rooms && SA.user.rooms.length ? ' ' + esc(SA.user.rooms.join(', ')) : '') + '</span>';
       } else if (w) w.remove();
     } catch (e) {}
   }
