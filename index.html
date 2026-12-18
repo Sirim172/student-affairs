@@ -5613,7 +5613,7 @@ html{overflow-y:scroll}
 /* 1.99.29 ปุ่มทุกปุ่มกดรัว ๆ ไม่ซูมหน้าจอบน iPhone/iPad */
 button,[role=button],select,summary{touch-action:manipulation}
 /* 1.99.48 หน้าเช็คชื่อ (จอเล็ก): จัดแถวควบคุมให้เหลือน้อยลง ใช้ปุ่ม/สีเดิมทั้งหมด */
-.sa-att-more,.sa-att-pr{display:none}
+.sa-att-more,.sa-att-pr,.sa-att-auto{display:none}
 @media (max-width:767px){html body #sa-gsearch{position:absolute!important;right:62px;top:50%;margin:0!important;transform:translateY(-50%)}}
 /* 1.99.50 หน้าอื่น ๆ (จอเล็ก): จัดแถวปุ่มให้เหลือน้อยลง ใช้ปุ่ม/สีเดิม */
 @media (max-width:700px){
@@ -5665,13 +5665,13 @@ html body #sa-att-nav>button:nth-of-type(1)::before{content:'\2039'}
 html body #sa-att-nav>button:nth-of-type(2)::before{content:'\203A'}
 html body #sa-att-nav>select{flex:1;min-width:84px!important;height:38px;padding:0 6px!important}
 html body #sa-att-nav>label{display:none!important}
-html body #sa-att-nav>span:not(.w-full){order:20;flex-basis:100%;font-size:11px}
+html body #sa-att-nav>span:not(.w-full){order:20;flex-basis:auto;font-size:11px}
 html body #sa-att-nav>.sa-att-date{padding:0 6px!important;height:38px;margin:0!important}
 html body #sa-att-nav>.sa-att-date{order:8}html body #sa-att-nav>.sa-att-more,html body #sa-att-nav>.sa-att-pr{order:9}
 html body #sa-att-nav:not([data-md="daily"])>.sa-att-pr{display:inline-flex;align-items:center;height:38px;padding:0 12px!important}
 html body #sa-att-nav>.sa-att-date label{display:none}
 html body #sa-att-nav>.sa-att-date input{font-size:12px!important}
-html body #sa-att-nav[data-md="daily"]>.sa-att-more{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0!important;font-size:20px}
+html body #sa-att-nav>.sa-att-more{display:none!important}html body #sa-att-nav[data-md="daily"]>.sa-att-pr{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0!important;font-size:0}html body #sa-att-nav[data-md="daily"]>.sa-att-pr i{font-size:16px;margin:0}html body #sa-att-nav>select{min-width:64px!important}html body #sa-att-nav>span:not(.w-full){flex:0 1 auto}html body #sa-att-nav[data-md="daily"]>.sa-att-auto{display:inline-flex;align-items:center;gap:5px;order:21;font-size:11px;font-weight:800;color:#475569;margin-left:auto}html body #sa-att-nav>.sa-att-auto input{width:16px;height:16px}
 html body #sa-att-sum>div{gap:4px!important}
 html body #sa-att-sum>div>span.px-3{flex:1;text-align:center;padding:2px 2px!important;font-size:12px!important;white-space:nowrap}
 html body #sa-att-sum .text-amber-700{display:none!important}
@@ -9024,8 +9024,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.99.51', SA_VERSION_DATE = '19 ธ.ค. 2569';
+var SA_VERSION = '1.99.53', SA_VERSION_DATE = '19 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.99.53', '19 ธ.ค. 2569', '<b>หน้าเช็คชื่อ (จอเล็ก)</b> ปุ่มพิมพ์ออกมาอยู่แถวเดียวกับเลือกห้อง (เป็นไอคอน) และช่อง “บันทึกแล้วไปห้องถัดไป” อยู่ใต้แถวนั้น เลิกใช้ปุ่ม ⋯ และไม่มีปุ่มเช็คมาทั้งหมดในจอเล็ก (ทุกคนเป็น “มา” อยู่แล้ว) ช่องเลือกห้องแคบลงเล็กน้อย'],
+  ['1.99.52', '19 ธ.ค. 2569', '<b>ตารางเช็คชื่อรายเดือน (จอเล็ก)</b> เปิดมาเป็นตารางเต็มเลื่อนซ้ายขวาเลย (ยังกด “ดูแบบการ์ด” สลับได้) และแถวหัวตาราง (วันที่) กลับมาแสดงแล้ว'],
   ['1.99.51', '19 ธ.ค. 2569', '<b>เอาคำว่า “ตามข้อ 3 / ข้อ 5” ออกทั้งระบบ</b> (เลือกเดือน, ช่วงเวลาประเมิน, วันหยุดประจำเดือน, ป้ายคำนวณอัตโนมัติ ฯลฯ) เพราะเลขข้อถูกเอาออกแล้ว • แท็บ ปพ. (จอเล็ก): ปุ่ม “มาหมด (เติมช่องว่าง)” ขึ้นมาอยู่แถวเดียวกับช่องเลือกเดือน และสรุป มา/สาย/ป่วย/ลากิจ/ขาด/หนี เหลือแถวเดียวเหมือนหน้าเช็คชื่อรายวัน'],
   ['1.99.50', '19 ธ.ค. 2569', '<b>จัดหน้าให้โล่งขึ้น (จอเล็ก) + ค้นหานักเรียนรวม</b> พฤติกรรม: ปุ่มลงข้อมูลกับพิมพ์สรุปอยู่แถวเดียว แท็บเลื่อนข้างได้ • รายชื่อนักเรียน: ปุ่มนำเข้า/ส่งออกเรียง 2 คอลัมน์ ซ่อนคำอธิบายใต้ปุ่ม • พิมพ์เอกสาร: แตะหัวหมวดเพื่อพับ/ขยาย (เปิดหมวดแรกไว้) • รายงานสรุป: ปุ่มรายงานเรียง 2 คอลัมน์ • แท็บ ปพ.: กล่องเลือกเดือน วันหยุด และการ์ดสรุปเล็กลง • <b>สรุปภาพรวมโรงเรียน (A4 2 หน้า)</b> ใช้ผู้ลงนามชุดเดียวกับเอกสารอื่น (ตั้งที่เดียวกัน) และเปลี่ยนหัวรายงานเป็น “สรุปภาพรวมโรงเรียน” • ปุ่มแว่นขยายข้างกระดิ่ง ค้นหานักเรียนจากชื่อ/รหัส แตะแล้วเปิดข้อมูลนักเรียน'],
   ['1.99.49', '19 ธ.ค. 2569', '<b>หัวเพจทุกหน้า (จอเล็ก) เล็กลง</b> ป้ายเล็กด้านบน ไอคอน ชื่อหน้า และคำอธิบายลดขนาดลง (ไม่ตัดออก) ได้พื้นที่คืนต่อหน้าราว 30–40 พิกเซล เนื้อหาขึ้นมาใกล้ส่วนบนขึ้น • จอกว้างเหมือนเดิม'],
@@ -14954,7 +14956,11 @@ function saAttMoreDo(k) {
     var pb = document.getElementById('sa-att-pr');
     if (!pb) { pb = document.createElement('button'); pb.type = 'button'; pb.id = 'sa-att-pr'; pb.className = 'sa-att-pr px-3 py-2 rounded-lg text-sm font-black border transition bg-amber-500 hover:bg-amber-600 border-amber-600 text-white'; pb.innerHTML = '<i class="fa-solid fa-print mr-1"></i> พิมพ์'; pb.onclick = function () { saAttMoreDo('print'); }; }
     var r = _nr.apply(this, arguments), host = document.getElementById('sa-att-nav');
-    if (host) { if (db && db.contains(dt)) { db.classList.add('sa-att-date'); host.appendChild(db); } host.appendChild(mb); host.appendChild(pb); host.setAttribute('data-md', SA_ANV.mode || 'daily'); }
+    if (host) { if (db && db.contains(dt)) { db.classList.add('sa-att-date'); host.appendChild(db); } host.appendChild(mb); host.appendChild(pb);
+      var al = document.getElementById('sa-att-auto');
+      if (!al) { al = document.createElement('div'); al.id = 'sa-att-auto'; al.className = 'sa-att-auto'; al.innerHTML = '<label style="display:flex;align-items:center;gap:5px"><input type="checkbox" onchange="try{localStorage.setItem(\'sa_att_autonext\',this.checked?\'1\':\'0\')}catch(e){}"> บันทึกแล้วไปห้องถัดไป</label>'; }
+      al.querySelector('input').checked = !!saNavAuto(); host.appendChild(al);
+      host.setAttribute('data-md', SA_ANV.mode || 'daily'); }
     return r;
   };
 })();
@@ -21462,6 +21468,7 @@ window.saSyncRefetch = function () {
     '.sa-mq-b[data-n]:after{content:attr(data-n);background:#ef4444;color:#fff;border-radius:999px;font-size:12px;line-height:20px;min-width:20px;padding:0 6px}' +
     '#view-attendance table,#view-attendance tbody{display:block;width:100%!important;min-width:0!important;max-width:100%!important}#view-attendance .overflow-x-auto{overflow-x:hidden!important}' +
     '#view-attendance thead{display:none}' +
+    'html body #view-attendance #att-monthgrid-wrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch}html body #view-attendance #att-monthgrid-wrap table{display:table!important;width:auto!important;min-width:880px!important;max-width:none!important}html body #view-attendance #att-monthgrid-wrap thead{display:table-header-group!important}html body #view-attendance #att-monthgrid-wrap tbody{display:table-row-group!important;width:auto!important;min-width:0!important;max-width:none!important}' +
     'html body #attendance-table-body tr{width:100%!important;max-width:100%!important;display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 6px;padding:8px 8px;border-bottom:1px solid #e2e8f0;width:100%;box-sizing:border-box}' +
     'html body #attendance-table-body td{display:block;border:0!important;padding:0!important;width:auto!important;text-align:left!important}' +
     'html body #attendance-table-body td:nth-child(1){color:#94a3b8;font-size:16px;line-height:1.3}' +
@@ -23299,7 +23306,7 @@ document.addEventListener('click', function (e) {
     '.mg-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:#475569}' +
     '.mg-top button{padding:5px 10px;border-radius:8px;border:1px solid #94a3b8;background:#fff;font-weight:800;font-size:12px}';
   document.head.appendChild(st);
-  var open = {}, full = false;
+  var open = {}, full = true;
   var TONE = { '/': ['#ecfdf5', '#047857'], 'ส': ['#fffbeb', '#b45309'], 'ป': ['#eff6ff', '#1d4ed8'], 'ก': ['#faf5ff', '#7e22ce'], 'ข': ['#fff1f2', '#be123c'], 'น': ['#fee2e2', '#b91c1c'], '?': ['#fff7ed', '#c2410c'] };
   var NAMES = ['มา', 'สาย', 'ป่วย', 'ลา', 'ขาด', 'หนี'], CH = ['/', 'ส', 'ป', 'ก', 'ข', 'น'];
   function lay() {
