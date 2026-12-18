@@ -5587,6 +5587,26 @@ html{overflow-y:scroll}
 /* 1.99.21 แถบด้านข้างบนคอม: ชื่อผู้ใช้+กระดิ่งอยู่แถวเดียว · ป้ายสถานะบรรทัดเดียว · ตัดชื่อเขตพื้นที่ที่ยาวออก · ซ่อนป้ายผู้ใช้งานที่ซ้ำในหน้าหลัก */
 /* 1.99.22 ปุ่มสถานะในป๊อปอัพแก้ไขเช็กชื่อ มุมเท่ากันทั้ง 6 ปุ่ม */
 #quick-cell-edit-popover .grid button{border-radius:10px!important;box-shadow:0 1px 2px rgba(15,23,42,.22)!important}
+/* 1.99.27 แถบด้านข้างบนคอม: ป้ายตัวเลขไม่ล้นขอบ ไม่มีแถบเลื่อนแนวนอน ชื่อเมนูยาวย่อด้วย … แทนการดันป้ายออกนอกกรอบ */
+@media(min-width:700px){
+ header.sticky{overflow-x:hidden!important;touch-action:pan-y;overscroll-behavior-x:none}
+ #sa-nav button{gap:9px!important;padding:9px 9px 9px 11px!important;font-size:13px!important;min-width:0}
+ #sa-nav button i{width:18px!important;flex:none}
+ #sa-nav button .sa-lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #sa-nav button .sa-nav-n,#sa-nav button .sa-badge{flex:none;white-space:nowrap;padding:1px 6px!important}
+}
+/* 1.99.28 iPad แนวตั้ง: แถบแคบ 180 px ตัวเล็กลงนิด ป้ายเหลือแค่ตัวเลข ล็อกไม่ให้ขยับซ้ายขวา */
+@media(min-width:700px) and (max-width:1023px){
+ html body{padding-left:180px!important}
+ html body header.sticky{width:180px!important;max-width:180px!important;overflow-x:hidden!important;touch-action:pan-y!important;overscroll-behavior-x:none!important}
+ html body #sa-nav{overflow-x:hidden!important;touch-action:pan-y}
+ html body #sa-nav button{font-size:12px!important;gap:7px!important;padding:9px 7px 9px 9px!important}
+ html body #sa-nav button i{width:16px!important}
+ html body #sa-nav button .sa-nav-n{font-size:0!important;padding:1px 6px!important;min-width:20px;text-align:center}
+ html body #sa-nav button .sa-nav-n::after{content:attr(data-n);font-size:10px;font-weight:800}
+ html,body{overflow-x:hidden!important;overscroll-behavior-x:none}
+}
+@media(min-width:1024px){body{padding-left:252px!important}header.sticky{width:252px!important}}
 #sa-who-chip{display:none!important}
 #sa-hdr-school{display:none}
 #sa-hdr-who::before{content:"· "}#sa-hdr-who .sa-hw-r::before{content:" ("}#sa-hdr-who .sa-hw-r::after{content:")"}
@@ -8852,8 +8872,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.99.26', SA_VERSION_DATE = '18 ธ.ค. 2569';
+var SA_VERSION = '1.99.28', SA_VERSION_DATE = '18 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.99.28', '18 ธ.ค. 2569', '<b>แถบด้านข้างบน iPad แนวตั้งแคบลง</b> ลดเหลือ 180 px ตัวอักษรเล็กลงนิด ป้ายข้างเมนูแสดงเป็นตัวเลขอย่างเดียว (เช่น 37) และล็อกไม่ให้แถบหรือหน้าจอขยับซ้ายขวาเลย ปัดได้เฉพาะขึ้นลง'],
+  ['1.99.27', '18 ธ.ค. 2569', '<b>แถบด้านข้างบนคอมไม่ล้นขอบ</b> ป้ายตัวเลขข้างเมนู (ค้าง / เสี่ยง / ยังไม่เช็ก) ไม่ถูกตัดแล้ว ไม่มีแถบเลื่อนแนวนอน ล็อกไม่ให้แถบขยับซ้ายขวาตอนลากนิ้วบน iPad ขยายแถบเป็น 252 px บนจอกว้าง (218 px บน iPad แนวตั้ง) ชื่อเมนูที่ยาวเกินย่อด้วย … แทนการดันป้ายออกนอกกรอบ'],
   ['1.99.26', '18 ธ.ค. 2569', '<b>หน้าพฤติกรรม เมนูไม่ซ้ำซ้อน</b> เมนู "+ ลงข้อมูล" เหลือแค่ ตัดคะแนน/บันทึกพฤติกรรม และ เพิ่มความดี (ใช้ลงข้อมูลใหม่) • เอา "ลงผลดำเนินการเคส" และ "รับใบแก้ไขคืน / คืนคะแนน" ออก เพราะมีอยู่แล้วที่เมนู "งานปกครอง" และแท็บ "ใบแก้ไข" (มีตัวเลขงานค้างบอกด้วย)'],
   ['1.99.25', '18 ธ.ค. 2569', '<b>หน้า "คัดกรองนักเรียน" บอกเหตุที่ติดป้าย เฝ้าระวัง/เสี่ยง</b> ใต้ชื่อนักเรียนแต่ละคนมีบรรทัด "เหตุที่ติดป้าย…" เช่น พฤติกรรม: หักคะแนนสะสม 20 หรือถึงเกณฑ์ขาดเรียน จะได้ไม่งงเมื่อมาเรียน 100% แต่ยังติดป้าย'],
   ['1.99.24', '18 ธ.ค. 2569', '<b>หน้า "แนวทางแก้ไข" ช่องข้อความพอดีกับข้อความ</b> แต่ละข้อสูงตามจำนวนบรรทัดจริง ไม่เหลือที่ว่างเกิน และขยายเองเมื่อพิมพ์ยาวขึ้น • ปุ่ม ▲ ▼ เรียงข้างกันแถวเดียว'],
@@ -9554,7 +9576,7 @@ function saWorkBuild() {
     b.onclick = function () { saWorkTab(w[0]); }; tabs.appendChild(b);
   });
   var nb = document.createElement('button'); nb.id = 'btn-view-work'; nb.onclick = function () { switchView('work'); };
-  nb.className = 'px-3 py-1.5 bg-[#1b365d] text-slate-200 border border-white/20 rounded text-xs font-semibold hover:bg-white/10 transition'; nb.innerHTML = '<i class="fa-solid fa-folder-open mr-1"></i> บันทึกงานประจำวัน<span class="sa-nav-fd"></span>';
+  nb.className = 'px-3 py-1.5 bg-[#1b365d] text-slate-200 border border-white/20 rounded text-xs font-semibold hover:bg-white/10 transition'; nb.innerHTML = '<i class="fa-solid fa-folder-open mr-1"></i><span class="sa-lbl">บันทึกงานประจำวัน</span><span class="sa-nav-fd"></span>';
   var ref = document.getElementById('btn-view-behavior'); ref.parentNode.insertBefore(nb, ref.nextSibling); nb.setAttribute('data-g', 'งานประจำวัน'); try { saNavApply(); } catch (e) {}
 }
 var SA_WK_CUR = 'fnd';
@@ -15997,6 +16019,8 @@ function saFlowPrint() {
     '<b>บัญชีผู้ใช้ไม่ทับกันข้ามเครื่องแล้ว:</b> ตั้งแต่ 1.89.3 รายชื่อแยกเป็นผู้ใช้ละ 1 รายการ เพิ่มคนที่เครื่องหนึ่งแล้วอีกเครื่องเพิ่มอีกคน ทั้งสองคนจะอยู่ครบ ไม่ทับกันเหมือนเดิม และบัญชีที่ตกค้างอยู่ตามเครื่องต่าง ๆ จะถูกผสานกลับมาเองตอนซิงก์',
     '<b>ซิงก์ช้าหรือไม่ขึ้น ทำยังไง:</b> ตั้งแต่ 1.88.0 ระบบ<b>ส่งวนเองจนหมด</b> กดปุ่ม “ซิงก์เดี๋ยวนี้” ครั้งเดียวพอ ระหว่างส่งจะขึ้นความคืบหน้าว่าส่งแล้วกี่รายการ เหลืออีกเท่าไหร่ • ถ้าเครื่องไหนมีรูปนักเรียนเยอะ ระบบจะส่งข้อมูลตัวหนังสือก่อนแล้วทยอยส่งรูปทีละ 2–3 คน จึงอาจใช้เวลาหลายรอบ แต่ไม่ต้องกดเอง • ถ้าข้อมูลกลางไม่ตอบใน 45 วินาที ระบบจะลองใหม่ด้วยก้อนเล็กลงให้เอง และถ้าค้างจริงจะปลดล็อกให้กดใหม่ได้เองใน 2 นาที • <b>อย่าล้างข้อมูลหรือถอนการจับคู่เครื่องที่ยังส่งไม่ขึ้น</b> เพราะของที่ค้างยังอยู่แค่ในเครื่องนั้น',
     '<b>การ์ดขาดเรียน (1.99.3):</b> บอกช่วงที่นับ (ภาคเรียนไหน) จำนวนวันที่เช็กชื่อแล้ว วันที่ขาด/หนี และเลขสะสมทั้งปี • ถ้าขึ้นป้ายเหลือง "ยังไม่ได้เช็กชื่อ N วัน" แปลว่ามีวันเรียนที่ไม่มีข้อมูล ระบบไม่นับเป็นขาดและตัดการนับติดต่อกัน ให้เติมในตารางเช็กชื่อก่อนดูตัวเลข • "เสี่ยงสูง" จากกฎมาเรียนต่ำกว่าเกณฑ์สิทธิ์สอบ จะขึ้นเมื่อเช็กชื่อแล้วอย่างน้อย 10 วัน ถ้าน้อยกว่าจะบอกว่าข้อมูลยังน้อย',
+    '<b>แถบด้านข้างบน iPad แนวตั้ง (1.99.28):</b> แถบแคบลงเหลือ 180 px ป้ายข้างเมนูแสดงเป็นตัวเลขอย่างเดียว (ชี้ที่เมนูเพื่อดูความหมาย) แถบและหน้าจอไม่ขยับซ้ายขวา<br>' +
+    '<b>แถบด้านข้างบนคอม (1.99.27):</b> ป้ายตัวเลขข้างเมนูไม่ล้นขอบแล้ว แถบกว้างขึ้นเล็กน้อย ชื่อเมนูที่ยาวมากจะย่อด้วย …<br>' +
     '<b>เมนูหน้าพฤติกรรม (1.99.26):</b> ปุ่ม “+ ลงข้อมูล” ใช้ลงข้อมูลใหม่ (ตัดคะแนน / เพิ่มความดี) ส่วนการลงผลดำเนินการเคสอยู่ที่เมนู “งานปกครอง” และการรับใบแก้ไขคืนอยู่ที่แท็บ “ใบแก้ไข”<br>' +
     '<b>เหตุที่ติดป้ายเฝ้าระวัง (1.99.25):</b> หน้า "คัดกรองนักเรียน" ใต้ชื่อนักเรียนมีบรรทัดบอกว่าติดป้ายเพราะอะไร (หักคะแนนสะสม ขาดเรียน หรือมาเรียนต่ำกว่าเกณฑ์)<br>' +
     '<b>แนวทางแก้ไข (1.99.24):</b> ช่องข้อความแต่ละข้อปรับความสูงให้พอดีกับข้อความเอง<br>' +
@@ -23329,7 +23353,7 @@ window.saFdOpenFromBell = function () { saFdSeenNow(); try { switchView('work');
   };
   var _nb = saNavBadges; saNavBadges = function () {
     var r = _nb.apply(this, arguments);
-    try { var n = saFdNewList().length, bt = document.getElementById('btn-view-work'), tg = bt && bt.querySelector('.sa-nav-n'); if (n && tg && (tg.style.display === 'none' || !tg.textContent)) { tg.style.display = ''; tg.style.background = '#d97706'; tg.textContent = 'ของเก็บได้ ' + n; } } catch (e) {}
+    try { var n = saFdNewList().length, bt = document.getElementById('btn-view-work'), tg = bt && bt.querySelector('.sa-nav-n'); if (n && tg && (tg.style.display === 'none' || !tg.textContent)) { tg.style.display = ''; tg.style.background = '#d97706'; tg.textContent = 'ของเก็บได้ ' + n; tg.setAttribute('data-n', String(n)); } } catch (e) {}
     return r;
   };
   var _fr = saFdRender; saFdRender = function () {
@@ -23489,7 +23513,7 @@ window.addEventListener('scroll', function (e) { var p = document.getElementById
 document.addEventListener('click', function (e) { var p = document.getElementById('sa-bell-panel'); if (p && !e.target.closest('#sa-bell-panel') && !e.target.closest('#sa-bell')) p.remove(); });
 function saNavBadges(L) {
   L = L || SA_BELL.list; var hr = false; try { hr = saIsHR(); } catch (e) {}
-  var set = function (id, txt, bg) { var bt = document.getElementById(id); if (!bt) return; var tg = bt.querySelector('.sa-nav-n'); if (!tg) { tg = document.createElement('span'); tg.className = 'sa-nav-n'; tg.style.cssText = 'margin-left:auto;font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;color:#fff'; bt.appendChild(tg); } if (!txt) { tg.style.display = 'none'; return; } tg.style.display = ''; tg.textContent = txt; tg.style.background = bg; };
+  var set = function (id, txt, bg) { var bt = document.getElementById(id); if (!bt) return; var tg = bt.querySelector('.sa-nav-n'); if (!tg) { tg = document.createElement('span'); tg.className = 'sa-nav-n'; tg.style.cssText = 'margin-left:auto;font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px;color:#fff'; bt.appendChild(tg); } if (!txt) { tg.style.display = 'none'; return; } tg.style.display = ''; tg.textContent = txt; tg.setAttribute('data-n', (String(txt).match(/\d+/) || [txt])[0]); tg.style.background = bg; };
   var td = L.filter(function (x) { return x.day === 'วันนี้'; }).length, tm = L.filter(function (x) { return x.day === 'พรุ่งนี้'; }).length;
   set('btn-view-schedule', td ? String(td) : tm ? String(tm) : '', td ? '#e11d48' : '#f59e0b'); try { document.querySelector('#btn-view-schedule .sa-nav-n').title = td ? 'วันนี้มี ' + td + ' รายการ' : 'พรุ่งนี้มี ' + tm + ' รายการ'; } catch (e) {}
   var M = SA_BELL.meta || {};
