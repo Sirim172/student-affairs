@@ -4439,7 +4439,9 @@ function renderScheduleCalendar(){
     const key=`${schCalYear}-${pad2(schCalMonth)}-${pad2(d)}`;
     const _t=new Date(), isToday=(d===_t.getDate() && schCalMonth===_t.getMonth()+1 && schCalYear===_t.getFullYear());
     const hol=(appData.config.holidays||[]).find(h=>h.date===key && h.active);
-    let badges = hol ? `<div class="p-1 rounded bg-rose-100 text-rose-800 text-[10px] font-bold truncate mb-1" title="${esc(hol.name)}">🏖️ ${esc(hol.name)}</div>` : '';
+    const holTx = hol ? hol.name + (hol.from ? ' (เลื่อนจาก ' + saHolD(hol.from) + ')' : '') : '';
+    let badges = hol ? `<div class="p-1 rounded bg-rose-100 text-rose-800 text-[10px] font-bold mb-1 leading-tight" title="${esc(holTx)}">🏖️ ${esc(holTx)}</div>` : '';
+    (appData.config.holidays||[]).forEach(x=>{ const t = x.from===key && x.active && x.date!==key ? 'หยุดเลื่อนไป ' + saHolD(x.date) : (!x.active && x.date===key ? 'ยกเลิกหยุด: ' + x.name : ''); if(t) badges+=`<div class="p-1 rounded border border-dashed border-slate-400 text-slate-600 text-[10px] font-semibold mb-1 leading-tight" title="${esc(x.name + ' ' + t)}">${esc(t)}</div>`; });
     const exd=saExtraDay(key); if(exd) badges=`<div class="p-1 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold truncate mb-1" title="${esc(exd.name)}">🏫 วันเรียน: ${esc(exd.name)}</div>`;
     schedOn(schCalYear,schCalMonth,d).forEach(s=>{ badges+=`<div class="p-1 rounded bg-sky-100 text-sky-900 text-[10px] font-semibold truncate mb-1" title="${esc(s.title)}">📌 ${esc(s.title)}</div>`; });
     html+=`<div onclick="openScheduleForDate('${d} ${THAI_MONTH_NAMES_SHORT[schCalMonth]} ${schCalYear+543}')" class="min-h-[95px] p-1.5 rounded-lg border transition text-left cursor-pointer ${isToday?'bg-sky-50 border-sky-400 shadow-sm':'bg-white hover:bg-slate-50 border-slate-200'}"><div class="flex justify-between items-center mb-1"><span class="font-black text-xs ${isToday?'text-sky-700 bg-sky-200 px-1.5 rounded-full':'text-slate-700'}">${d}</span>${isToday?'<span class="text-[9px] font-bold text-sky-600">วันนี้</span>':''}</div><div class="space-y-0.5 overflow-hidden">${badges}</div></div>`;
@@ -5432,6 +5434,7 @@ function openFormsView() {
 </script>
 <style>
 /* ช่องวันที่ (iPad/Safari) ไม่ให้ล้นกรอบ */
+select{-webkit-appearance:menulist-button}select.py-2{min-height:2.625rem}
 input[type=date],input[type=time],input[type=month]{max-width:100%;min-width:0!important;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left;min-height:2.25rem;overflow:hidden}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-height:1.4em;margin:0}
 input[type=date]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit{padding:0}
@@ -5679,8 +5682,15 @@ body::after{content:"";display:block;height:16px}
  #sa-hdr-who::before,#sa-hdr-who .sa-hw-r::before,#sa-hdr-who .sa-hw-r::after{content:none}
  #sa-hdr-who .sa-hw-n{display:block;font-size:13px;color:#fff;line-height:1.2}
  #sa-hdr-who .sa-hw-r{display:block;font-size:10.5px;font-weight:600;color:#bfdbfe;line-height:1.2}
- header.sticky #sa-bell{grid-column:3;grid-row:3;margin:6px 0 0!important}
+ header.sticky #sa-bell{grid-column:3;grid-row:3;justify-self:end;margin:6px 0 0!important}
+ header.sticky #sa-gsearch{grid-column:3;grid-row:3;justify-self:start;margin:6px 48px 0 0!important}
  header.sticky #sa-net{grid-column:1/-1;grid-row:4;justify-self:start;white-space:nowrap;margin:4px 0 0}
+}
+@media(min-width:700px) and (max-width:1023px){
+ html body header.sticky #sa-hdr-who{grid-column:1/-1}
+ html body header.sticky #sa-bell,html body header.sticky #sa-gsearch{grid-column:1/-1;grid-row:4;justify-self:start;margin:6px 0 0!important}
+ html body header.sticky #sa-gsearch{margin-left:50px!important}
+ html body header.sticky #sa-net{grid-row:5}
 }
 #attendance-table-body [id^="att-buttons-"]{width:auto!important;min-width:330px;gap:6px!important;padding:6px!important}
 #attendance-table-body [id^="att-buttons-"] button{min-height:40px;font-size:15px!important;font-weight:700;border-radius:10px!important}
@@ -7596,26 +7606,93 @@ function saDfInit() {
 })();
 
 
-/* ===== วันหยุด: แก้วันที่/ชื่อได้ในตาราง (เช่น เลื่อนวันหยุดชดเชยไปวันอื่น) ===== */
-function saEditHoliday(idx, field, val) {
-  var h = (appData.config.holidays || [])[idx]; if (!h) return;
-  if (field === 'date') { if (!val) return; h.date = val; } else h.name = val;
+/* ===== 1.99.71 วันหยุด: ปุ่มแก้ + จดวันเดิมเมื่อเลื่อน + ขึ้น "บันทึกแล้ว" =====
+   h.from = วันเดิมก่อนเลื่อน (ติดไปกับการตั้งค่าโรงเรียน จึงซิงก์ไปทุกเครื่อง) */
+function saHolD(k) { var p = String(k || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + THAI_MONTH_NAMES_SHORT[+p[1]] + ' ' + String((+p[0]) + 543).slice(-2) : String(k || ''); }
+function saSavedToast(msg) {
+  var t = document.getElementById('sa-saved'); if (t) t.remove();
+  t = document.createElement('div'); t.id = 'sa-saved'; t.className = 'no-print'; t.setAttribute('role', 'status'); t.textContent = msg || 'บันทึกแล้ว ✓';
+  t.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:90;background:#047857;color:#fff;font-weight:800;font-size:15px;padding:9px 20px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center';
+  document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600);
+}
+function saHolAfter(h) {
   saveData(); renderConfigHolidaysTable(); try { calculateTermDays(); } catch (e) {}
   try { if (document.getElementById('view-main') && !document.getElementById('view-main').classList.contains('hidden')) renderMainDashboard(); } catch (e) {}
+  var i = (appData.config.holidays || []).indexOf(h), tr = i < 0 ? null : document.querySelectorAll('#config-holidays-tbody tr')[i];
+  if (tr) { try { tr.scrollIntoView({ block: 'nearest' }); } catch (e) {} tr.style.transition = 'background-color .8s'; tr.style.backgroundColor = '#fde68a'; setTimeout(function () { tr.style.backgroundColor = ''; }, 2500); }
+}
+function saHolApply(h, date, name) {
+  if (date !== h.date) { var from = h.from || h.date; h.date = date; if (date === from) delete h.from; else h.from = from; }
+  h.name = name;
+}
+function saHolEdit(i) {
+  var h = (appData.config.holidays || [])[i]; if (!h) return;
+  var IN = 'width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:9px 11px;font-size:16px;background:#fff';
+  saMod('<div class="font-bold text-slate-800 mb-3">แก้วันหยุด</div>' +
+    '<label class="block text-xs font-bold text-slate-600 mb-2">วันที่<input type="date" id="sa-hol-d" value="' + esc(h.date) + '" style="' + IN + '"></label>' +
+    '<label class="block text-xs font-bold text-slate-600 mb-2">ชื่อวันหยุด<input type="text" id="sa-hol-n" value="' + esc(h.name) + '" style="' + IN + '"></label>' +
+    '<div id="sa-hol-hint" class="text-xs rounded-lg mb-3" aria-live="polite"></div>' +
+    '<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" onclick="saModClose()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-bold bg-white">ยกเลิก</button><button type="button" id="sa-hol-ok" class="px-4 py-2 rounded-lg bg-[#1b365d] text-white text-sm font-bold">บันทึก</button></div>');
+  var d = document.getElementById('sa-hol-d'), hint = document.getElementById('sa-hol-hint');
+  var show = function () {
+    var v = d.value, out = [];
+    if (v && v !== h.date) {
+      var w = new Date(v + 'T00:00:00').getDay();
+      out.push(v === h.from ? 'ย้ายกลับวันเดิม' : 'เลื่อนจาก ' + saHolD(h.from || h.date) + ' ไป ' + saHolD(v) + (h.active ? ' • วันที่ ' + saHolD(h.date) + (function () { var o = h.active; h.active = false; var r = dayOffReason(h.date); h.active = o; return r ? ' ยังหยุดอยู่ (' + r.replace(/^วันหยุด: /, '') + ')' : ' จะกลายเป็นวันเรียน'; })() : ''));
+      if (w === 0 || w === 6) out.push('⚠ วันที่เลือกเป็นเสาร์/อาทิตย์ (หยุดอยู่แล้ว)');
+      if ((appData.config.holidays || []).some(function (x) { return x !== h && x.active && x.date === v; })) out.push('⚠ วันนั้นมีวันหยุดอื่นอยู่แล้ว');
+      if (Object.keys((appData.attendance || {})[v] || {}).length) out.push('⚠ วันนั้นมีการเช็คชื่อไว้แล้ว');
+    }
+    hint.innerHTML = out.map(esc).join('<br>'); hint.style.cssText = out.length ? 'background:#fffbeb;color:#92400e;padding:8px 10px' : '';
+  };
+  d.addEventListener('input', show); d.addEventListener('change', show);
+  document.getElementById('sa-hol-ok').onclick = function () {
+    var v = d.value, n = document.getElementById('sa-hol-n').value.trim();
+    if (!v || !n) { hint.textContent = 'ใส่วันที่และชื่อให้ครบก่อน'; hint.style.cssText = 'background:#fef2f2;color:#b91c1c;padding:8px 10px'; return; }
+    var same = v === h.date && n === h.name; saModClose(); if (same) return;
+    var moved = v !== h.date; saHolApply(h, v, n); saHolAfter(h);
+    try { saAudit(moved ? 'เลื่อน/แก้วันหยุด' : 'แก้ชื่อวันหยุด', n + ' ' + saHolD(v)); } catch (e) {}
+    saSavedToast(moved && h.from ? 'บันทึกแล้ว ✓ เลื่อนเป็น ' + saHolD(v) : 'บันทึกแล้ว ✓');
+  };
+}
+function saHolBack(i) {
+  var h = (appData.config.holidays || [])[i]; if (!h || !h.from) return;
+  var f = h.from; h.date = f; delete h.from; saHolAfter(h); saSavedToast('บันทึกแล้ว ✓ กลับเป็น ' + saHolD(f));
 }
 (function () {
   var _rh = renderConfigHolidaysTable;
   renderConfigHolidaysTable = function () {
     _rh();
-    var inp = 'class="w-full px-1.5 py-1 border border-slate-300 rounded bg-white text-xs"';
-    document.querySelectorAll('#config-holidays-tbody tr').forEach(function (tr, i) {
+    var body = document.getElementById('config-holidays-tbody'); if (!body) return;
+    var table = body.closest('table'), hr = table.querySelector('thead tr');
+    if (!hr.querySelector('.sa-hol-mv')) { var th = document.createElement('th'); th.className = 'p-2 border text-center sa-hol-mv'; th.textContent = 'การเลื่อน'; hr.insertBefore(th, hr.children[2]); }
+    table.style.minWidth = '600px';
+    [].forEach.call(body.querySelectorAll('tr'), function (tr, i) {
       var h = (appData.config.holidays || [])[i]; if (!h) return;
-      var td = tr.children;
-      td[0].innerHTML = '<input type="date" value="' + esc(h.date) + '" onchange="saEditHoliday(' + i + ',\'date\',this.value)" ' + inp + '>';
-      td[1].innerHTML = '<input type="text" value="' + esc(h.name) + '" onchange="saEditHoliday(' + i + ',\'name\',this.value)" ' + inp + '>';
+      tr.children[0].textContent = saHolD(h.date); tr.children[0].style.whiteSpace = 'nowrap';
+      var td = document.createElement('td'); td.className = 'p-1.5 border text-center';
+      td.innerHTML = !h.active ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">ยกเลิกหยุด</span>'
+        : h.from ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-900">เลื่อนจาก ' + esc(saHolD(h.from)) + '</span> <button type="button" onclick="saHolBack(' + i + ')" class="text-[11px] font-bold text-sky-700 underline px-1 py-1">ย้อนกลับ</button>'
+        : '<span class="text-[11px] text-slate-500">ปกติ</span>';
+      tr.insertBefore(td, tr.children[2]);
+      var m = tr.children[4]; m.style.whiteSpace = 'nowrap';
+      m.insertAdjacentHTML('afterbegin', '<button type="button" onclick="saHolEdit(' + i + ')" class="px-2 py-0.5 mr-1 rounded text-[11px] font-bold border border-slate-300 bg-white text-slate-700">แก้</button>');
     });
-    var hd = document.querySelector('#config-holidays-tbody').closest('table').querySelector('thead');
-    if (hd && !document.getElementById('sa-hol-tip')) { var tip = document.createElement('div'); tip.id = 'sa-hol-tip'; tip.className = 'text-[11px] text-slate-500 mb-1'; tip.textContent = 'แก้วันที่/ชื่อได้ตรงช่อง เช่น เลื่อนวันหยุดชดเชยไปวันอื่น แล้วกด "บันทึกข้อมูลทั้งหมด" (ระบบคำนวณวันเรียนใหม่ให้เอง)'; hd.closest('div').parentNode.insertBefore(tip, hd.closest('div')); }
+    var wrap = table.parentNode;
+    if (!document.getElementById('sa-hol-tip')) { var tip = document.createElement('div'); tip.id = 'sa-hol-tip'; tip.className = 'text-[11px] text-slate-500 mb-1'; tip.textContent = 'กด “แก้” เพื่อเลื่อนวันหรือเปลี่ยนชื่อ ระบบบันทึกให้ทันที ไม่ต้องกดบันทึกข้อมูลทั้งหมด'; wrap.parentNode.insertBefore(tip, wrap); }
+  };
+  var _tg = toggleHolidayActive;
+  toggleHolidayActive = function (i) { var h = (appData.config.holidays || [])[i]; if (!h) return; _tg(i); saHolAfter(h); saSavedToast(); };
+  var _rm = removeHoliday;
+  removeHoliday = function (i) { _rm(i); saSavedToast('ลบแล้ว ✓'); };
+  var _nw = saveNewHoliday;
+  saveNewHoliday = function () { var n = (appData.config.holidays || []).length; _nw(); if ((appData.config.holidays || []).length > n) saSavedToast(); };
+  if (typeof saExtraEdit === 'function') { var _ex = saExtraEdit; saExtraEdit = function () { var r = _ex.apply(this, arguments); saSavedToast(); return r; }; }
+  var _ld = loadAcademicYearHolidays;
+  loadAcademicYearHolidays = function () {
+    var n = (appData.config.holidays || []).filter(function (h) { return h.from || !h.active; }).length;
+    if (!n) return _ld();
+    saAsk('มีวันหยุดที่เลื่อนหรือยกเลิกไว้ ' + n + ' รายการ ถ้ารันชุดใหม่ รายการเหล่านี้จะกลับเป็นค่าเดิมทั้งหมด ต้องการรันต่อหรือไม่', function () { _ld(); });
   };
 })();
 
@@ -7986,6 +8063,10 @@ function saAttRoomsRender() {
     document.getElementById('att-sort').onchange = function () { appData.config.attSort = this.value; saveData(); saAttRoomsRender(); };
     var d = document.getElementById('attendance-date'); if (d) d.addEventListener('change', function () { try { saAttRoomsRender(); } catch (e) {} });
   }
+  try {   /* 1.99.71 จอกว้าง: ช่องวันที่อยู่แถวเดียวกับมุมมอง */
+    var di0 = document.getElementById('attendance-date'), wrapD = di0 && di0.parentNode;
+    if (wrapD && window.innerWidth >= 768 && wrapD.parentNode !== bar) { var headRow = wrapD.parentNode; bar.insertBefore(wrapD, bar.firstChild); if (headRow && headRow.offsetHeight < 30) { headRow.style.display = 'none'; } }
+  } catch (e) {}
   document.getElementById('att-sort').value = P.s;
   document.getElementById('att-vb').innerHTML = [['card', 'fa-table-cells-large', 'การ์ด'], ['list', 'fa-list', 'รายการ'], ['table', 'fa-table', 'ตาราง']].map(function (x) { var on = P.v === x[0]; return '<button type="button" onclick="appData.config.attView=\'' + x[0] + '\';saveData();saAttRoomsRender()" class="px-3 py-1.5 rounded-lg border text-sm font-semibold ' + (on ? 'bg-[#1b365d] text-white border-[#1b365d]' : 'bg-white text-slate-700 border-slate-300') + '"><i class="fa-solid ' + x[1] + ' mr-1"></i>' + x[2] + '</button>'; }).join('');
 }
@@ -8025,6 +8106,7 @@ var SA_HELP = [
     '<b>ต้องกด "บันทึกผลเช็คชื่อ"</b> ท้ายตารางทุกครั้ง ไม่เช่นนั้นข้อมูลยังไม่ถูกเก็บ',
     'ป้าย <b>เช็คแล้ว / ยังไม่เช็ค</b> ที่หน้าเลือกห้อง บอกว่าวันที่เลือกเช็คครบหรือยัง — เรียงตาม "ห้องที่ยังไม่เช็คก่อน" เพื่อไล่ตามงาน',
     'ในห้องมีโหมดอื่น: <b>ตาราง ปพ. ประจำเดือน</b> (แก้ย้อนหลังทั้งเดือน) และ <b>สรุปเวลาเรียน (%)</b> (แสดงร้อยละ และผ่าน/ต่ำกว่าเกณฑ์เวลาเรียนรายคน)',
+    'เลื่อนวันหยุดหรือเปลี่ยนชื่อ: กด “แก้” ในตารางวันหยุด ระบบบันทึกให้ทันที ช่อง “การเลื่อน” จะบอกว่าเลื่อนจากวันไหน และกดย้อนกลับได้',
     'วันเสาร์-อาทิตย์และวันหยุดที่ตั้งไว้ จะไม่นับเป็นวันเรียน ถ้าต้องเรียนวันเสาร์ อาทิตย์ (เช่น เรียนชดเชย) ให้ไป <b>ข้อมูลโรงเรียน → แท็บ ภาคเรียน / วันหยุด → + เพิ่มวันเรียนพิเศษ</b> วันนั้นจะเช็คชื่อได้ทั้งรายวัน รายสัปดาห์ และรายเดือน ถ้าต้องการให้นับเวลาเรียนรายวิชาด้วย ให้เลือก “เรียนแทนวันไหน” ในหน้าต่างเดียวกัน (วันกิจกรรมปล่อยเป็น “ไม่นับรายวิชา”) • แก้วันที่ ชื่อ หรือวันที่เรียนแทนทีหลังได้ในตารางใต้วันหยุด ถ้าวันนั้นเช็คชื่อไว้แล้ว ระบบเตือนก่อนย้ายหรือลบ'
   ]],
   ['พฤติกรรม (ตัดคะแนน/ความดี/ใบแก้ไข)', 'fa-scale-balanced', [
@@ -8965,8 +9047,10 @@ function saSampleMany() {
 function saSampleManyBtn() { var r = saSampleMany(); try { renderMainDashboard(); } catch (e) {} showMessageBox(r.rooms ? 'เพิ่มแล้ว' : 'มีห้องเหล่านี้อยู่แล้ว', r.rooms ? 'เพิ่ม ' + r.rooms + ' ห้อง นักเรียน ' + r.students + ' คน (ชื่อสมมติ ห้องละ 20-33 คน) และเช็คชื่อ "มา" ของเดือนนี้ให้แล้ว (' + r.filled.toLocaleString() + ' ช่อง) — ล้างได้ด้วยปุ่ม "เริ่มใช้งานจริง"' : 'ไม่ได้เพิ่มอะไร'); }
 
 /* ===== เลขเวอร์ชัน (เพิ่มทุกครั้งที่อัปเดต — เปลี่ยนที่นี่ที่เดียว) ===== */
-var SA_VERSION = '1.99.69', SA_VERSION_DATE = '27 ธ.ค. 2569';
+var SA_VERSION = '1.99.71', SA_VERSION_DATE = '27 ธ.ค. 2569';
 var SA_CHANGELOG = [
+  ['1.99.71', '27 ธ.ค. 2569', 'วันหยุด: ปุ่ม “แก้” เลื่อนวันได้ มีช่อง “การเลื่อน” ย้อนกลับได้ ปฏิทินขึ้นวันที่เลื่อน และขึ้น “บันทึกแล้ว” • หน้าเช็คชื่อจอกว้าง ช่องวันที่อยู่แถวเดียวกับมุมมอง • แก้ข้อความ “ข้อมูลชนกัน” ที่ขึ้นทั้งที่แก้อยู่เครื่องเดียว'],
+  ['1.99.70', '27 ธ.ค. 2569', 'เลขที่หนังสือไม่ออกซ้ำกับเลขในทะเบียนแล้ว • ป้าย “แจ้งผู้ปกครอง” ย้ายไปนับรวมที่เมนูพฤติกรรม • ปุ่มค้นหาอยู่คู่กระดิ่ง • ช่องเลือกบน Safari สูงเท่าช่องพิมพ์'],
   ['1.99.69', '27 ธ.ค. 2569', 'ลบข้อความ “เครื่องหลัก” ที่ตกค้างทุกหน้า (เลิกใช้ตั้งแต่ 1.78.9) ผู้ดูแลระบบแก้ค่าโรงเรียนได้จากทุกเครื่อง'],
   ['1.99.68', '25 ธ.ค. 2569', '<b>เมนูใหม่ “ระบบดูแล”</b> รวมนักเรียนที่มีเรื่องต้องดูแลจากการมาเรียน พฤติกรรม เยี่ยมบ้าน SDQ และการส่งต่อ กด “จัดการ” ได้รายคน ผู้ดูแล/ครูกิจการเปิด-ปิดให้ครูประจำชั้นได้<br><b>SDQ</b> กรอกคะแนนรวมรายด้านจากใบกระดาษ ระบบรวมและแปลผลให้ เลือกเกณฑ์ได้ 2 ชุด<br><b>ส่งต่อ</b> ติดตามเรื่องจนปิด มีวันนัด บันทึกการติดตาม และเปิดเอกสาร กจ.นร.17–20 พร้อมเติมข้อมูลให้<br><b>เยี่ยมบ้าน</b> เพิ่มช่องเรื่องอ่อนไหว (เปิดใช้เป็นรอบ ไม่ลงในใบพิมพ์)<br><b>สำรองรูป (.zip)</b> และกู้คืนรูป ที่หน้าเกณฑ์และระบบ'],
   ['1.99.67', '24 ธ.ค. 2569', '<b>ระบบเยี่ยมบ้าน</b> ผู้ดูแล/ครูกิจการเปิด-ปิดรอบได้ ปิดแล้วเมนูของครูประจำชั้นหายไปแต่ข้อมูลอยู่ครบ • บันทึกบนมือถือแบบแตะเลือก ถ่ายรูปได้ 3 รูป พิมพ์รายคน/ทั้งห้อง และมีสรุปในรายงาน<br><b>หน้าใส่ PIN</b> รับเลขทันทีที่แตะ กดเร็วหรือนิ้วขยับก็ไม่หลุด<br><b>รายงานสรุป</b> เปิดมาเจอภาพรวมก่อน รวมศูนย์สารสนเทศไว้ที่เดียว ชื่อแท็บสั้นลง เริ่มที่เทอมและเดือนปัจจุบัน • ช่วงที่ยังไม่มีข้อมูลไม่ขึ้น 100% ผ่านเกณฑ์แล้ว • รายชื่อต้องติดตามใช้เกณฑ์เดียวกับหน้าคัดกรอง (เดิมตกคนที่ขาดเรียนมากอย่างเดียว) • เกณฑ์ผ่านใช้ค่าที่ตั้งไว้ ไม่ใช่ 80% ตายตัว<br><b>แก้พิมพ์จากคอมแล้วเอกสารเยื้องขวา ขอบขวาขาด มีหน้าว่างแทรก</b> เกิดตั้งแต่รุ่น 1.99.28 ใบแก้ไขพฤติกรรม ใบชดเชย และรายงาน ผอ. กลับมาเต็มหน้าพอดี เอกสารกิจการนักเรียนขอบซ้าย 3 ซม. ขวา 2 ซม.<br><b>หน้าจออัปเดตเองเมื่อมีข้อมูลจากเครื่องอื่น</b> ไม่ต้องสลับหน้า • ปุ่มแก้ไข/ลบนักเรียนบนมือถือกดง่ายขึ้น'],
@@ -11258,13 +11342,24 @@ function dkGaruda(x, mm) { var g = saGrSrc(); return (g && dkFmt().gr) ? '<img s
 function dkLogo(x, mm) { var l = dkFmt().logo ? x.c.schoolLogo : ''; return l ? '<img src="' + l + '" style="display:inline-block;height:' + (mm || 17) + 'mm;width:' + (mm || 17) + 'mm;object-fit:contain">' : '<span style="display:inline-block;width:' + (mm || 17) + 'mm"></span>'; }
 function dkPage(inner) { var f = dkFmt(); return '<div data-portrait="1" data-logo="1" class="print-page-break" style="font-family:SaraTH,TH SarabunPSK,TH Sarabun New,Sarabun,sans-serif;color:#000;font-size:' + f.fs + 'px;line-height:' + f.lh + ';padding:12mm ' + f.mg + 'mm 10mm ' + (f.mg + 9) + 'mm;min-height:270mm;box-sizing:border-box">' + inner + '</div>'; }
 function dkNo(v) { return (v._no || v._pk) ? esc(String(v._no || v._pk).replace(/^\s*ที่\s*/, '')) : '.................../' + ((new Date(v._dt || todayKey())).getFullYear() + 543); }
+/* 1.99.70 เลขถัดไป = มากกว่าเลขสูงสุดที่ลงทะเบียนไว้ของปีนั้นเสมอ กันออกเลขซ้ำ */
+function dkSeqFor(yr) {
+  var c = appData.config, pf = String(c.docPrefix || '').replace(/\s/g, ''), n = (c.certYr && yr > c.certYr) ? 1 : (c.certSeq || 1);
+  [['docLog'], ['certs'], ['noReg']].forEach(function (k) {
+    (appData[k[0]] || []).forEach(function (r) {
+      var s = String((r && r.no) || '').replace(/\s/g, '').replace(/^ที่/, ''); if (pf && s.indexOf(pf) !== 0) return;
+      var m = /^(\d+)\/(\d{4})$/.exec(s.slice(pf.length)); if (m && +m[2] === yr && +m[1] >= n) n = +m[1] + 1;
+    });
+  });
+  return n;
+}
 function dkIssueNo(dt) {
   var c = appData.config, yr = new Date(dt || todayKey()).getFullYear() + 543;
   if (!c.certYr) c.certYr = yr; else if (yr > c.certYr) { c.certYr = yr; c.certSeq = 1; }
-  var n = c.certSeq || 1; c.certSeq = n + 1; return (c.docPrefix || '') + n + '/' + yr;
+  var n = dkSeqFor(yr); c.certSeq = n + 1; return (c.docPrefix || '') + n + '/' + yr;
 }
 function dkPeekNo(dt) {
-  var c = appData.config, yr = new Date(dt || todayKey()).getFullYear() + 543, n = (c.certYr && yr > c.certYr) ? 1 : (c.certSeq || 1);
+  var c = appData.config, yr = new Date(dt || todayKey()).getFullYear() + 543, n = dkSeqFor(yr);
   return (c.docPrefix || '') + n + '/' + yr;
 }
 function dkLogGet(sid, docId) { var L = appData.stuLog || {}; return ((L[sid] || {})[docId] || []).slice(); }
@@ -11751,7 +11846,7 @@ function saDkRegView() {
   if (ys.indexOf(DKR.yr) < 0) DKR.yr = ys[0];
   var P = document.getElementById('sa-dkreg'); if (!P) return;
   var foc = document.activeElement && document.activeElement.closest && document.activeElement.closest('#sa-dkreg') ? document.activeElement.getAttribute('data-k') : '';
-  var rows = dkRegRows(DKR.yr), nxt = (c.certYr && dkBE() > c.certYr) ? 1 : (c.certSeq || 1), pk = dkPeekNo(todayKey());
+  var rows = dkRegRows(DKR.yr), nxt = dkSeqFor(dkBE()), pk = dkPeekNo(todayKey());
   var types = DK.list.filter(function (d) { return d.num; }).map(function (d) { return '<option value="' + esc((d.code ? d.code + ' ' : '') + d.title) + '">'; }).join('') + '<option value="หนังสือรับรองนักเรียน">';
   var th = 'class="p-2 text-left text-xs font-bold text-slate-600 bg-slate-100 border-b border-slate-300"';
   var seqOf = {}; rows.forEach(function (r, i) { seqOf[r] = i + 1; });
@@ -19228,6 +19323,7 @@ window.saSyncPairGo = function () {
           var srvHash = hash({ kind: it.kind, room: it.room, data: it.data });
           if (!localNow && !it.deleted && s.hash[it.key] && (s.hash[it.key] === srvHash || /^(beh|fnd):/.test(it.key))) { s.rev[it.key] = it.rev; return; }   /* 1.99.0 พฤติกรรม/ของที่เก็บได้ ที่เคยซิงก์แล้วลบในเครื่อง การลบชนะเสมอ แม้อีกเครื่องจะแตะรายการนั้นก่อน (เดิมเทียบ hash ต้องตรงเป๊ะ เลยหลุด แล้วรายการโผล่กลับ) */   /* 1.76.4 ของที่เครื่องนี้ส่งขึ้นไปเอง แล้วลบในเครื่องแล้ว ห้ามดึงกลับมา (ไม่งั้นป้ายลบไม่ถูกส่ง) */
           if (/^(prp|dst|hvr|hv|sdr|sdq|rfr):/.test(it.key) && !it.deleted) { applyItem(it); s.rev[it.key] = it.rev; s.hash[it.key] = srvHash; return; }   /* 1.83.0 ผสานตามเวลาแก้ล่าสุด ไม่ถามชน */
+          if (localNow && !it.deleted && s.hash[it.key] && srvHash === s.hash[it.key] && hash(localNow) !== srvHash) { s.rev[it.key] = it.rev; return; }   /* 1.99.71 ข้อมูลกลางยังเท่ากับที่เครื่องนี้ซิงก์ล่าสุด มีแค่เครื่องนี้ที่แก้ต่อ ไม่ใช่การชนกัน เก็บของในเครื่องไว้ส่งขึ้น */
           var first = (it.key === CFG_KEY || it.key === USR_KEY || it.key === 'sch:main') && localNow && !s.hash[it.key] && hash(localNow) !== srvHash;   /* เครื่องนี้มีค่าของตัวเองแล้วแต่ยังไม่เคยซิงก์ค่านี้ ห้ามทับเงียบ ๆ */
           if (first || (localNow && s.hash[it.key] && hash(localNow) !== s.hash[it.key] && hash(localNow) !== srvHash)) {
             conflicts.push({ it: it, local: localNow, srvHash: srvHash });
@@ -24002,9 +24098,11 @@ function saNavBadges(L) {
   var td = L.filter(function (x) { return x.day === 'วันนี้'; }).length, tm = L.filter(function (x) { return x.day === 'พรุ่งนี้'; }).length;
   set('btn-view-schedule', td ? String(td) : tm ? String(tm) : '', td ? '#e11d48' : '#f59e0b'); try { document.querySelector('#btn-view-schedule .sa-nav-n').title = td ? 'วันนี้มี ' + td + ' รายการ' : 'พรุ่งนี้มี ' + tm + ' รายการ'; } catch (e) {}
   var M = SA_BELL.meta || {};
-  set('btn-view-behavior', M.slip ? 'ค้าง ' + M.slip : '', '#e11d48');
+  var bn = (M.slip || 0) + (M.np || 0);   /* 1.99.70 แจ้งผู้ปกครองอยู่หน้าพฤติกรรม จึงนับรวมที่เมนูนี้ */
+  set('btn-view-behavior', bn ? 'ค้าง ' + bn : '', '#e11d48');
+  try { document.querySelector('#btn-view-behavior .sa-nav-n').title = 'ใบแก้ไขพฤติกรรม ' + (M.slip || 0) + ' • ยังไม่แจ้งผู้ปกครอง ' + (M.np || 0); } catch (e) {}
   set('btn-view-screen', M.riskN ? 'เสี่ยง ' + M.riskN : '', '#ea580c');
-  set('btn-view-work', M.np ? 'แจ้งผู้ปกครอง ' + M.np : '', '#ea580c');
+  set('btn-view-work', '', '#ea580c');
 }
 (function () {
   var _sd = saveData, tm = null; saveData = function () { var r = _sd.apply(this, arguments); clearTimeout(tm); tm = setTimeout(function () { try { saBellRefresh(); } catch (e) {} }, 900); return r; };
