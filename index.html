@@ -9312,8 +9312,9 @@ function saMeritCard() {
     (C.mode === 'offset' ? '<div class="text-xs font-bold text-slate-600 mt-2 mb-1">ความผิดที่ชดเชยได้ (ร้ายแรงชดเชยไม่ได้)</div>' + ck('sev', 'เบา', 'เบา') + ck('sev', 'ปานกลาง', 'ปานกลาง') + '<div class="text-xs font-bold text-slate-600 mt-2 mb-1">คนที่กดชดเชยได้ (ผู้ดูแลระบบได้เสมอ)</div>' + ck('who', 'homeroom', 'ครูประจำชั้น') + ck('who', 'affairs', 'ครูกิจการ') : '');
 }
 
-var SA_VERSION = '1.99.99', SA_VERSION_DATE = '2 ม.ค. 2570';
+var SA_VERSION = '1.99.100', SA_VERSION_DATE = '2 ม.ค. 2570';
 var SA_CHANGELOG = [
+  ['1.99.100', '2 ม.ค. 2570', '<b>แก้หน้าข้อมูลโรงเรียน</b> เนื้อหาไม่หายหลังเปิดหัวข้ออื่น ๆ แล้ว และแถวเลือกห้องหน้าหักคะแนน / ความดี ไม่ขยับขึ้นลง'],
   ['1.99.99', '2 ม.ค. 2570', '<b>จัดหน้าบนโทรศัพท์ใหม่ให้โล่ง</b> รายชื่อเป็นแถวอ่านง่าย แตะชื่อเพื่อทำงานกับคนนั้น ปุ่มพิมพ์ และ Excel อยู่ในปุ่ม ⋯<br><b>ย้ายห้อง</b> แตะชื่อเด็กก่อน แล้วเลือกห้องจากปุ่ม<br><b>หัวข้อ</b> อยู่ในการ์ดด้านบน รายงานเลือกจากช่องเดียว<br><b>หน้าหลักวันหยุด</b> บอกห้องที่ยังไม่เช็คของวันเรียนล่าสุด แตะแล้วไปเช็คได้เลย<br>iPad และคอมหน้าตาเหมือนเดิม'],
   ['1.99.97', '2 ม.ค. 2570', '<b>เปิดหน้านุ่มขึ้น</b> แตะเมนูแล้วหน้าใหม่ขึ้นครั้งเดียว ไม่เห็นหน้าเก่าแวบ ไม่ขยับซ้ำ'],
   ['1.99.96', '2 ม.ค. 2570', '<b>หน้าความดีและหน้าหักคะแนน</b> หัวใช้สีและลายของโรงเรียนเหมือนกัน และบอกชื่อหน้าไว้ในหัว'],
@@ -27038,7 +27039,7 @@ html.th body #view-work #wk-tabs#wk-tabs{padding:0!important;margin:0 0 10px!imp
   }
   function emptyBox(v) {   /* กล่องขาวเปล่าที่เหลือหลังย้ายปุ่มหัวข้อ */
     QA(':scope>div:not(.sa-tabbar):not(.sa-saveend)', v).forEach(function (e) {
-      if (e.dataset.saEmpty) e.style.display = '';
+      if (e.dataset.saEmpty) { e.style.display = ''; delete e.dataset.saEmpty; } e.classList.contains('th-empty') && e.classList.remove('th-empty');   /* การ์ดที่ว่างในหัวข้อก่อน ต้องเปิดคืนก่อนเช็คใหม่ */
       if (e.offsetHeight && e.offsetHeight < 70 && !(e.innerText || '').trim() && !QA('input,select,button', e).some(function (x) { return x.offsetHeight; })) { e.dataset.saEmpty = 1; e.style.display = 'none'; }
     });
   }
@@ -27236,7 +27237,7 @@ html.th body #view-work #wk-tabs#wk-tabs{padding:0!important;margin:0 0 10px!imp
 @media(min-width:700px){body[data-view=students] #th-h .th-go{display:none!important}.sa-pf>summary{display:none!important}}
 @media(max-width:699px){
 .sa-po{display:block!important}
-html.th.th.th:not(#_):not(#_) body .sa-ph.sa-ph.sa-ph{display:none!important}
+html.th.th.th:not(#_):not(#_) body .sa-mhid.sa-mhid.sa-mhid{display:none!important}
 /* แถวชื่อเรื่อง + ปุ่ม ⋯ */
 html.th.th.th:not(#_):not(#_) body .sa-pt.sa-pt.sa-pt{display:flex!important;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1;width:100%!important;min-height:42px;margin:0!important;font-size:16px!important;font-weight:700!important;color:#1e293b!important;text-align:left!important;order:-9}
 html.th.th.th:not(#_):not(#_) body button.sa-dots.sa-dots{display:inline-flex!important;position:relative;align-items:center;justify-content:center;flex:none;width:44px!important;height:42px!important;min-width:44px!important;padding:0!important;margin:0 0 0 auto!important;border:1px solid #cbd5e1!important;border-radius:12px!important;background:#fff!important;color:#334155!important;font-size:20px!important;line-height:1!important;box-shadow:none!important}
@@ -27283,12 +27284,12 @@ html.th.th.th:not(#_):not(#_) body table.sa-rows.sa-rows>tbody>tr:not(.r){displa
 .sa-pf>div{padding:0 0 10px}
 .sa-pf.box{background:#fff;border:1px solid #dbe3f0;border-radius:14px;margin-top:10px!important;padding:0 16px}.sa-pf.box>div>*{border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;margin:0!important;background:none!important}
 /* หัวข้อไม่เกิน 4 ชื่อสั้น: แถวเดียว */
-html.th.th.th:not(#_):not(#_) body .sa-seg.sa-seg.sa-seg{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1.1fr) minmax(0,1.35fr)!important;width:100%!important;box-sizing:border-box;gap:0!important;background:#fff!important;border:1px solid #cbd5e1!important;border-radius:14px!important;padding:3px!important}
-html.th.th.th:not(#_):not(#_) body .sa-seg.sa-seg.sa-seg>button{border:0!important;box-shadow:none!important;border-radius:11px!important;min-height:42px!important;padding:0 2px!important;margin:0!important;font-size:14px!important;white-space:nowrap!important;background:none;flex-direction:row!important}
-html.th.th.th:not(#_):not(#_) body .sa-seg.sa-seg.sa-seg>button:not(.sa-sel){background:none!important}
-html.th.th.th:not(#_):not(#_) body .sa-seg.sa-seg.sa-seg>#sa-bt-grp{grid-column:1/-1;margin-top:3px!important}html.th.th.th:not(#_):not(#_) body .sa-seg.sa-seg.sa-seg>#sa-bt-grp:not(.cur){display:none!important}
+html.th.th.th:not(#_):not(#_) body .sa-mseg.sa-mseg.sa-mseg{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1.1fr) minmax(0,1.35fr)!important;width:100%!important;box-sizing:border-box;gap:0!important;background:#fff!important;border:1px solid #cbd5e1!important;border-radius:14px!important;padding:3px!important}
+html.th.th.th:not(#_):not(#_) body .sa-mseg.sa-mseg.sa-mseg>button{border:0!important;box-shadow:none!important;border-radius:11px!important;min-height:42px!important;padding:0 2px!important;margin:0!important;font-size:14px!important;white-space:nowrap!important;background:none;flex-direction:row!important}
+html.th.th.th:not(#_):not(#_) body .sa-mseg.sa-mseg.sa-mseg>button:not(.sa-sel){background:none!important}
+html.th.th.th:not(#_):not(#_) body .sa-mseg.sa-mseg.sa-mseg>#sa-bt-grp{grid-column:1/-1;margin-top:3px!important}html.th.th.th:not(#_):not(#_) body .sa-mseg.sa-mseg.sa-mseg>#sa-bt-grp:not(.cur){display:none!important}
 .sa-sheet button.it.pi{display:flex;align-items:center;gap:12px;text-align:left;padding:0 14px;font-size:15px}.sa-sheet button.it.pi i{width:22px;text-align:center;color:var(--m,#1f4fa8)}.sa-sheet button.it.pi em{margin-left:auto;font-style:normal;background:#e11d48;color:#fff;border-radius:10px;font-size:12px;padding:1px 8px}.sa-sheet button.it.pi.del,.sa-sheet button.it.pi.del i{color:#be123c}
-html.th.th.th:not(#_):not(#_) body .sa-seg .sa-bt-n{margin-left:4px!important}
+html.th.th.th:not(#_):not(#_) body .sa-mseg .sa-bt-n{margin-left:4px!important}
 html.th.th.th:not(#_):not(#_) body .sa-rcard.sa-rcard{background:#fff!important;border:1px solid #dbe3f0!important;border-radius:16px!important;padding:0 14px!important}
 html.th.th.th:not(#_):not(#_) body .sa-rcard tbody>tr.r:first-child,html.th.th.th:not(#_):not(#_) body .sa-rows tbody>tr.r:first-child{border-top:0!important}
 html.th.th.th:not(#_):not(#_) body .sa-flat.sa-flat{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
@@ -27311,6 +27312,7 @@ html.th.th.th:not(#_):not(#_) body.sa-hs #th-h :is(.th-d,.th-sp,.th-go,.th-ok){d
 html.th.th.th:not(#_):not(#_) body.sa-hs #th-h .th-st{display:flex!important;flex:none;width:auto!important;gap:12px!important;margin:0!important}html.th.th.th:not(#_):not(#_) body.sa-hs #th-h .th-st>*{background:none!important;border:0!important;padding:0!important;text-align:center;font-size:12px!important;white-space:nowrap;min-width:0!important}html.th.th.th:not(#_):not(#_) body.sa-hs #th-h .th-st b{display:block;font-size:20px!important;line-height:1.25}
 html.th.th.th:not(#_):not(#_) body .sa-rh.sa-rh{flex-wrap:nowrap!important;gap:8px}html.th.th.th:not(#_):not(#_) body .sa-rh.sa-rh>div{flex:1;min-width:0;font-size:15px!important}html.th.th.th:not(#_):not(#_) body .sa-rh.sa-rh>button{white-space:nowrap}
 html.th.th.th:not(#_):not(#_) body #sa-en{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin:0 0 12px!important}html.th.th.th:not(#_):not(#_) body.sa-hs #th-h .th-st>*{min-height:0!important;width:auto!important}html.th.th.th:not(#_):not(#_) body.sa-hs #th-h .th-k{white-space:nowrap}
+#view-mob .ch{overflow-y:hidden!important;align-items:center}
 /* ย้ายห้อง: เลือกเด็กก่อน */
 #sa-en .c{background:#fff;border:1px solid #dbe3f0;border-radius:16px}#sa-en .t2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 #sa-en .t2>button{display:flex;align-items:center;gap:10px;text-align:left;min-height:64px;padding:10px 12px;color:#1e293b;font-weight:700;font-size:14.5px;line-height:1.35}#sa-en .t2 i{color:var(--m,#1f4fa8);font-size:18px;width:22px;text-align:center}#sa-en .t2 small{display:block;font-weight:500;font-size:13px;color:#5b6b83}
@@ -27322,7 +27324,7 @@ html.th.th.th:not(#_):not(#_) body #sa-en :is(select,input){height:46px!importan
 #sa-en .who{display:flex;align-items:center;gap:12px;padding:10px 16px}#sa-en .sg{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:3px;margin:12px 0}#sa-en .sg button{min-height:42px;border-radius:11px;font-weight:700;font-size:15px;color:#334155}#sa-en .sg .on{background:var(--m,#1f4fa8);color:#fff}
 #sa-en .f{padding:2px 16px 16px}#sa-en h5{font-size:14px;font-weight:700;color:#334155;margin:16px 0 8px}#sa-en .ch{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}#sa-en .ch.two{grid-template-columns:1fr 1fr}#sa-en .ch button{min-height:44px;border-radius:12px;border:1px solid #c5d3ea;background:#fff;color:#334155;font-weight:700;font-size:14.5px;padding:0 4px}#sa-en .ch .on{background:var(--m,#1f4fa8);border-color:var(--m,#1f4fa8);color:#fff}
 html.th.th.th:not(#_):not(#_) body #sa-en .sv{display:block;width:100%;min-height:50px;border-radius:13px;background:var(--m,#1f4fa8)!important;color:#fff!important;font-weight:700;font-size:16px;margin-top:18px}html.th.th.th:not(#_):not(#_) body #sa-en .sv[disabled]{opacity:.45}
-html.th.th.th:not(#_):not(#_) body #view-enroll>.sa-unbox:not(.sa-ph){display:block!important}
+html.th.th.th:not(#_):not(#_) body #view-enroll>.sa-unbox:not(.sa-mhid){display:block!important}
 #sa-en .bk{display:flex;align-items:center;min-height:44px;font-weight:700;font-size:15px;color:var(--m,#1f4fa8);margin-bottom:6px;background:none}
 html.th.th.th:not(#_):not(#_) body button.sa-dots.one{width:auto!important;padding:0 14px!important;font-size:14px!important;font-weight:700!important;border-color:#15803d!important;color:#0b6b4b!important}
 /* ช่องเลือกรายงาน / แถวงานปกครอง */
@@ -27331,7 +27333,7 @@ html.th.th.th:not(#_):not(#_) body button.sa-wrow{display:flex!important;align-i
 .sa-wrow i{color:var(--m,#1f4fa8);width:22px;text-align:center}.sa-wrow em{margin-left:auto;font-style:normal;background:#e11d48;color:#fff;border-radius:10px;font-size:13px;padding:1px 9px}.sa-wrow::after{content:"›";color:#94a3b8;font-size:20px;font-weight:400}.sa-wrow:not(:has(em))::after{margin-left:auto}
 /* ใบรายคน: ลูกศรสองข้างชื่อ */
 html.th.th.th:not(#_):not(#_) body .sa-pb.sa-ar.sa-ar{grid-template-columns:48px minmax(0,1fr) 48px!important}html.th.th.th:not(#_):not(#_) body .sa-pb.sa-ar.sa-ar>#ind-room{grid-column:1/-1}html.th.th.th:not(#_):not(#_) body .sa-pb.sa-ar.sa-ar>#ind-stu{grid-column:2;grid-row:3}html.th.th.th:not(#_):not(#_) body .sa-pb.sa-ar.sa-ar>.ar1{grid-column:1;grid-row:3;padding:0!important}html.th.th.th:not(#_):not(#_) body .sa-pb.sa-ar.sa-ar>.ar2{grid-column:3;grid-row:3;padding:0!important}
-html.th.th.th:not(#_):not(#_) body .sa-full1>button:not(.sa-ph){width:100%!important;min-height:46px;font-size:15px!important}
+html.th.th.th:not(#_):not(#_) body .sa-full1>button:not(.sa-mhid){width:100%!important;min-height:46px;font-size:15px!important}
 /* คัดกรอง */
 html.th.th.th:not(#_):not(#_) body #scr-root>.p-3.mb-2>div:first-child>.min-w-0{flex:1 1 100%!important;min-width:100%!important}
 html.th.th.th:not(#_):not(#_) body #scr-root>.p-3.mb-2{border:1px solid #dbe3f0!important}
@@ -27366,7 +27368,7 @@ html.th.th.th:not(#_):not(#_) body #sa-beh-pan>[id^=sa-p-]>div{box-sizing:border
   function phone() { return innerWidth < 700; }
   function view(n) { var v = $('view-' + n); return v && !v.classList.contains('hidden') ? v : null; }
   function add(e, c) { if (e && !e.classList.contains(c)) e.classList.add(c); return e; }
-  function ph(e) { return add(e, 'sa-ph'); }
+  function ph(e) { return add(e, 'sa-mhid'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ico(t) { return /Excel/i.test(t) ? 'fa-file-excel' : /พิมพ์/.test(t) ? 'fa-print' : /^ลบ/.test(t) ? 'fa-trash' : /แก้ไข/.test(t) ? 'fa-pen' : /ตั้ง|เกณฑ์/.test(t) ? 'fa-sliders' : /นำเข้า/.test(t) ? 'fa-file-import' : /วัน/.test(t) ? 'fa-calendar-days' : /ภาพรวม|เปิด/.test(t) ? 'fa-user' : 'fa-list-ul'; }
   /* แผ่นเมนูล่างจอ: L = [{t, go, n, i}] */
@@ -27424,8 +27426,8 @@ html.th.th.th:not(#_):not(#_) body #sa-beh-pan>[id^=sa-p-]>div{box-sizing:border
   function hideXl(r) { QA('.sa-xlbtn,.sa-exp', r).forEach(ph); }
 
   function behavior(v) {
-    var tb = Q('#sa-beh-tabs>div', v); if (!tb) return; add(tb, 'sa-seg'); var g = $('sa-bt-grp'), gb = $('sa-bt-grpb'); if (g && gb && g.classList.contains('cur') !== gb.classList.contains('on')) g.classList.toggle('cur', gb.classList.contains('on'));
-    var pa = QA(':scope>button.sa-qp', tb)[0]; ph(pa); var bc = $('sa-beh-tabs'), sub = gb && gb.classList.contains('on'); if (bc && bc.classList.contains('sa-ph') === !!sub) bc.classList.toggle('sa-ph', !sub);
+    var tb = Q('#sa-beh-tabs>div', v); if (!tb) return; add(tb, 'sa-mseg'); var g = $('sa-bt-grp'), gb = $('sa-bt-grpb'); if (g && gb && g.classList.contains('cur') !== gb.classList.contains('on')) g.classList.toggle('cur', gb.classList.contains('on'));
+    var pa = QA(':scope>button.sa-qp', tb)[0]; ph(pa); var bc = $('sa-beh-tabs'), sub = gb && gb.classList.contains('on'); if (bc && bc.classList.contains('sa-mhid') === !!sub) bc.classList.toggle('sa-mhid', !sub);
     var n = gb ? parseInt(T(Q('.sa-bt-gn', gb)), 10) || 0 : 0, more = function (L) { return L; }, gov = function () { return QA('#sa-bt-menu button').map(function (b) { var c = parseInt(T(Q('span', b)), 10) || 0; return { t: b.firstChild.nodeValue.trim(), n: c, i: 'fa-user-shield', go: function () { b.click(); } }; });
     };
     var W = Q('.sa-wrow', v); if (!W) { W = document.createElement('button'); W.type = 'button'; W.className = 'sa-po sa-wrow no-print'; var bx = $('sa-beh-ov'); if (bx) bx.insertBefore(W, bx.firstChild); } if (W.parentNode) { var wh = '<i class="fa-solid fa-user-shield"></i>งานปกครอง' + (n ? '<em>ค้าง ' + n + '</em>' : ''); if (W._h !== wh) { W._h = wh; W.innerHTML = wh; } W.onclick = function () { menu('งานปกครอง', gov()); }; }
@@ -27502,7 +27504,7 @@ html.th.th.th:not(#_):not(#_) body #sa-beh-pan>[id^=sa-p-]>div{box-sizing:border
   function dateUi(t) { return '<h5>' + t + '</h5>' + chips([{ v: '0', t: 'วันนี้' }, { v: '1', t: 'เลือกวันอื่น' }], String(E.od), 'od', ' two') + (E.od ? '<input type="date" data-f="d" aria-label="' + t + '" value="' + esc(E.d) + '" style="margin-top:8px!important">' : ''); }
   function draw() {
     var P = $('sa-en'), v = view('enroll'); if (!P || !v) return; var C = Q('.sa-unbox', v), s = kid(E.sid), h = ''; if (E.m === 'act' && !s) E.m = 'list';
-    var orig = E.m === 'in' || E.m === 'up'; C.classList.toggle('sa-ph', !orig);
+    var orig = E.m === 'in' || E.m === 'up'; C.classList.toggle('sa-mhid', !orig);
     if (E.m === 'list') {
       EH = '<small>ย้ายห้อง ย้ายออก</small><b>เลือกนักเรียน</b><span>แตะชื่อ แล้วเลือกว่าจะย้ายไปไหน</span>';
       h = '<div class="t2"><button type="button" class="c" data-a="in"><i class="fa-solid fa-user-plus"></i><span>เด็กย้ายเข้าใหม่<small>เพิ่มกลางปี</small></span></button><button type="button" class="c" data-a="up"><i class="fa-solid fa-arrow-up-right-dots"></i><span>ขึ้นชั้น / ปิดปี<small>ทำปลายปี</small></span></button></div><div class="c ls"><div class="fl"><select data-f="room" aria-label="เลือกห้อง"><option value="">ทุกห้อง</option>' + enrRooms().map(function (r) { return '<option' + (r === E.room ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select><input type="search" data-f="q" placeholder="ชื่อหรือรหัส" aria-label="ค้นหานักเรียน" value="' + esc(E.q) + '"></div><div class="rs">' + listHtml() + '</div></div>';
@@ -27517,7 +27519,7 @@ html.th.th.th:not(#_):not(#_) body #sa-beh-pan>[id^=sa-p-]>div{box-sizing:border
           : '<h5>สาเหตุ</h5>' + chips(QA('#enr-out-reason option').map(function (o) { return { v: o.value, t: o.value }; }), E.why, 'w', ' two') + dateUi('วันแรกที่ไม่มาแล้ว') + '<button type="button" class="sv" data-a="save">บันทึก' + esc(E.why === 'อื่น ๆ' ? 'การออก' : E.why) + '</button>') + '</div>';
     }
     P.innerHTML = h; if (orig) { var tb = QA('.enr-tabs button', v).filter(function (b) { return E.m === 'in' ? /ย้ายเข้า/.test(T(b)) : /ขึ้นชั้น/.test(T(b)); })[0]; if (tb) tb.click(); }
-    QA(':scope>.sa-pf', v).forEach(function (d) { d.classList.toggle('sa-ph', E.m !== 'list'); }); head();
+    QA(':scope>.sa-pf', v).forEach(function (d) { d.classList.toggle('sa-mhid', E.m !== 'list'); }); head();
   }
   function go2(m) { E.m = m; draw(); scrollTo(0, 0); }
   function save() {
@@ -27551,7 +27553,7 @@ html.th.th.th:not(#_):not(#_) body #sa-beh-pan>[id^=sa-p-]>div{box-sizing:border
       if (hi) { hi.classList.remove('enr-fold'); ph(Q('h3', hi)); fold('en1', 'ประวัติห้องรายคน', [hi], v, null, 'แก้ย้อนหลังได้', 1); } if (re) { ph(Q('h3', re)); fold('en2', 'ความเคลื่อนไหวล่าสุด', [re], v, null, '', 1); }
       if (ca) { fold('en3', 'คะแนนพฤติกรรมยกมา', [ca], v, null, '', 1); } if (tk) { var old = tk.parentNode; fold('en4', 'วันเริ่มนับสถิติมาเรียน', [tk], v, null, '', 1); if (!T(old)) ph(old); }
     }
-    ph(t); var cn = $('sa-carry'); if (cn && !cn.closest('.sa-pf')) { var of = Q('.sa-pf[data-f=en3]>div', v); if (of) of.innerHTML = ''; fold('en3', 'คะแนนพฤติกรรมยกมา', [cn], v, Q('.sa-pf[data-f=en4]', v), '', 1); } enPanel(v); QA(':scope>.sa-pf', v).forEach(function (d) { if (d.classList.contains('sa-ph') !== (E.m !== 'list')) d.classList.toggle('sa-ph', E.m !== 'list'); });
+    ph(t); var cn = $('sa-carry'); if (cn && !cn.closest('.sa-pf')) { var of = Q('.sa-pf[data-f=en3]>div', v); if (of) of.innerHTML = ''; fold('en3', 'คะแนนพฤติกรรมยกมา', [cn], v, Q('.sa-pf[data-f=en4]', v), '', 1); } enPanel(v); QA(':scope>.sa-pf', v).forEach(function (d) { if (d.classList.contains('sa-mhid') !== (E.m !== 'list')) d.classList.toggle('sa-mhid', E.m !== 'list'); });
     var x = Q('.sa-pf[data-f=en4] small', v), d = $('enr-track'); if (x && d) { var s = d.value ? formatDateThaiShort(d.value) : 'ทั้งภาคเรียน'; if (x.textContent !== s) x.textContent = s; }
     var rc = Q('.sa-pf[data-f=en2] small', v), rb = $('enr-recent'); if (rc && rb) { var n = QA(':scope>tr', rb).filter(function (r) { return r.cells.length > 2; }).length; s = n ? n + ' รายการ' : 'ยังไม่มี'; if (rc.textContent !== s) rc.textContent = s; rows(rb.closest('table'), [['ชื่อ', 'n'], ['วันที่', 's'], ['รหัส', 's'], ['รายการ', 's'], ['ห้องใหม่', 't']]); }
   }
@@ -27596,7 +27598,7 @@ html.th.th.th:not(#_):not(#_) body #sa-beh-pan>[id^=sa-p-]>div{box-sizing:border
     if (E.dirty && view('enroll')) { E.dirty = 0; draw(); return; }
     if (H) { var hh = Q(':scope>.sa-hh', H); if (HH && !hh) { hh = document.createElement('div'); hh.className = 'sa-po sa-hh'; H.insertBefore(hh, H.firstChild); } if (hh && hh._h !== HH) { hh._h = HH; hh.innerHTML = HH; } }
     if (b.classList.contains('sa-hs') !== hs) b.classList.toggle('sa-hs', hs); if (b.classList.contains('sa-h0') !== h0) b.classList.toggle('sa-h0', h0);
-    if (V === 'config' && box && $('th-set')) { var last = k === L.length - 1, ts = $('th-set'); if (ts.classList.contains('sa-ph') === last) ts.classList.toggle('sa-ph', !last); }
+    if (V === 'config' && box && $('th-set')) { var last = k === L.length - 1, ts = $('th-set'); if (ts.classList.contains('sa-mhid') === last) ts.classList.toggle('sa-mhid', !last); }
   }
   window.saPhone = function () {
     if (!phone()) return; var v; 
