@@ -35,8 +35,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<style id="sa-19993">
-.th-hero.sa-good{background:linear-gradient(135deg,#065f46,#10b981)!important}</style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 <div id="sa-cover" style="position:fixed;inset:0;z-index:99;background:linear-gradient(135deg,#12294d,#1b365d 60%,#0f4c81)"></div>
@@ -8181,7 +8179,7 @@ function saAttRoomsRender() {
     box.className = 'overflow-x-auto';
     out = '<table class="w-full text-sm border-collapse"><thead><tr class="bg-slate-100"><th class="border p-2 w-24">ห้อง</th><th class="border p-2 text-left">ครูประจำชั้น</th><th class="border p-2 w-24">นักเรียน</th><th class="border p-2 w-28">สถานะ</th><th class="border p-2 w-32"></th></tr></thead><tbody>' + rows.map(function (r) { return '<tr class="hover:bg-sky-50 cursor-pointer" ' + go(r) + '><td class="border p-2 text-center font-bold text-sky-700">' + esc(r.k) + '</td><td class="border p-2">' + esc(r.tn || '-') + '</td><td class="border p-2 text-center">' + r.n + ' คน</td><td class="border p-2 text-center">' + chip(r) + '</td><td class="border p-2 text-center font-bold text-sky-700">เข้าเช็คชื่อ →</td></tr>'; }).join('') + '</tbody></table>';
   }
-  box.innerHTML = out || '<div class="text-slate-400 text-sm py-6 text-center">ยังไม่มีห้องเรียน — เพิ่มได้ที่ "ข้อมูลโรงเรียน"</div>';
+  box.innerHTML = out || '<div class="text-slate-400 text-sm py-6 text-center" style="grid-column:1/-1">ยังไม่มีห้องเรียน — เพิ่มได้ที่ "ข้อมูลโรงเรียน"</div>';
   var bar = document.getElementById('att-viewbar');
   if (!bar) {
     bar = document.createElement('div'); bar.id = 'att-viewbar'; bar.className = 'flex flex-wrap items-center gap-3 mb-3'; box.parentNode.insertBefore(bar, box);
@@ -8213,6 +8211,15 @@ function saSettingsFold() {
 
 /* ===== คู่มือการใช้งาน (หน้าในเมนู) + ย้ายแถบชื่อโรงเรียนขึ้นบนสุดของหน้าหลัก ===== */
 var SA_HELP = [
+  ['ใหม่ในรุ่น 1.99.97', 'fa-circle-info', [
+    '<b>เปิดหน้านุ่มขึ้น:</b> หน้าใหม่ค่อย ๆ ขึ้นครั้งเดียวจบ ถ้าไม่ชอบการเคลื่อนไหว เปิด "ลดการเคลื่อนไหว" ในการตั้งค่าของเครื่อง'
+  ]],
+  ['ใหม่ในรุ่น 1.99.96', 'fa-circle-info', [
+    '<b>ดูว่าอยู่หน้าไหน:</b> หัวของหน้าขึ้นว่า "หักคะแนน" หรือ "ความดี" ก่อนคำว่าเลือกนักเรียน'
+  ]],
+  ['ใหม่ในรุ่น 1.99.95', 'fa-circle-info', [
+    '<b>แก้หน้ากระตุก:</b> ปุ่มหัวข้อในหน้าเกณฑ์และระบบ และหน้าข้อมูลโรงเรียน อยู่นิ่งแล้ว หน้าบัตรและหน้าพฤติกรรมแตะแล้วไม่กระโดด และแอปหน่วงน้อยลง ไม่ต้องตั้งค่าอะไรเพิ่ม'
+  ]],
   ['ใหม่ในรุ่น 1.99.94', 'fa-circle-info', [
     '<b>พิมพ์รายงานรวม:</b> หน้า "รายงานสรุป" กดปุ่มเหลือง เลือกเดือน เทอม หรือปี ติ๊กใบที่ต้องการ แล้วกด "ดูตัวอย่างและพิมพ์" ใบขาดเรียนรายคนเป็นยอดสะสมถึงวันนี้ ส่วนคะแนนและเยี่ยมบ้านเป็นข้อมูลปัจจุบัน ถ้ามีใบแนวนอนปนกับแนวตั้ง ระบบย่อให้พอดีกระดาษแนวตั้ง',
     '<b>พิมพ์แบบฟอร์ม:</b> บนมือถือ แตะชื่อแบบฟอร์มเพื่อเปิดหน้าเอกสาร กดปุ่มย้อนกลับมุมซ้ายบนเพื่อกลับเมนู ปุ่ม "พิมพ์ทุกห้อง" บนกล่องหัวพิมพ์ใบเช็คชื่อรายวันของวันนี้',
@@ -9299,8 +9306,11 @@ function saMeritCard() {
     (C.mode === 'offset' ? '<div class="text-xs font-bold text-slate-600 mt-2 mb-1">ความผิดที่ชดเชยได้ (ร้ายแรงชดเชยไม่ได้)</div>' + ck('sev', 'เบา', 'เบา') + ck('sev', 'ปานกลาง', 'ปานกลาง') + '<div class="text-xs font-bold text-slate-600 mt-2 mb-1">คนที่กดชดเชยได้ (ผู้ดูแลระบบได้เสมอ)</div>' + ck('who', 'homeroom', 'ครูประจำชั้น') + ck('who', 'affairs', 'ครูกิจการ') : '');
 }
 
-var SA_VERSION = '1.99.94', SA_VERSION_DATE = '1 ม.ค. 2570';
+var SA_VERSION = '1.99.97', SA_VERSION_DATE = '2 ม.ค. 2570';
 var SA_CHANGELOG = [
+  ['1.99.97', '2 ม.ค. 2570', '<b>เปิดหน้านุ่มขึ้น</b> แตะเมนูแล้วหน้าใหม่ขึ้นครั้งเดียว ไม่เห็นหน้าเก่าแวบ ไม่ขยับซ้ำ'],
+  ['1.99.96', '2 ม.ค. 2570', '<b>หน้าความดีและหน้าหักคะแนน</b> หัวใช้สีและลายของโรงเรียนเหมือนกัน และบอกชื่อหน้าไว้ในหัว'],
+  ['1.99.95', '1 ม.ค. 2570', '<b>แก้หน้ากระตุก</b> หน้าเกณฑ์และระบบ กับหน้าข้อมูลโรงเรียน ปุ่มหัวข้อไม่เด้งสลับที่แล้ว และหน้าอื่นไม่หน่วงจากการจัดหน้าซ้ำตลอดเวลา<br><b>แตะแล้วหน้าไม่กระโดด</b> หน้าบัตรนักเรียนและหน้าพฤติกรรม'],
   ['1.99.94', '1 ม.ค. 2570', '<b>จัดหน้าให้เป็นแบบเดียวกัน</b> ปุ่มหัวข้อเป็นตารางขนาดเท่ากัน มีกล่องหัวทุกหน้า · <b>พิมพ์รายงานรวม</b> เลือกเดือน/เทอม/ปี แล้วติ๊กใบที่ต้องการ · <b>พิมพ์แบบฟอร์ม</b> เมนูสั้นลง กดแล้วเปิดเป็นหน้าเอกสาร · <b>หน้าต่างขาดเรียน</b> เป็นการ์ด เรื่องด่วนอยู่บน · รายชื่อไม่แบ่งหน้า โหลดเพิ่มเองเมื่อเลื่อน · ใบเช็คชื่อรายวันหัวตารางสีขาว เส้นขอบครบ · แถบปุ่มล่างบนมือถือเข้ากับธีมของกล่องหัว'],
   ['1.99.93', '1 ม.ค. 2570', '<b>ซิงก์ปลอดภัยขึ้น</b> สองเครื่องเช็คชื่อห้องเดียวกันแต่คนละคน รวมให้เอง ถามเฉพาะคนที่ชนกัน และดึงข้อมูลต่อจนครบ<br><b>กู้ข้อมูลสำรอง</b> จากหน้าข้อมูลกลาง<br><b>บัญชีผู้ใช้</b> เครื่องที่ไม่ใช่แอดมินแก้สิทธิ์ต้องใส่รหัสจับคู่<br><b>แก้</b> พิมพ์ใบเช็คชื่อหลังเปิดแอป นับ PIN ผิดครบ เกณฑ์เวลาเรียนตรงกันทุกหน้า หน้าความดีหัวสีเขียว<br><b>ต้องอัปเดต Code.gs เป็น 0.9.3</b>'],
   ['1.99.92', '1 ม.ค. 2570', '<b>เปิดหน้าเร็วขึ้น</b> คัดกรอง รายงานสรุป และระบบดูแล<br><b>เมนูบนโทรศัพท์</b> กดแล้วปิดทันที ไอคอนไม่หายตอนกด<br><b>ปุ่มเป็นชุดเดียวกัน</b> ปุ่มหลักสีธีม ปุ่มรองพื้นขาว ปุ่ม Excel ขอบเขียว และสูงพอให้กดง่ายบนโทรศัพท์'],
@@ -20705,7 +20715,7 @@ window.saSyncPairGo = function () {
       }).join('');
     }
     /* อยู่ใต้หัวเรื่อง (ลูกคนแรกของการ์ดใหญ่) เหมือนหน้าพฤติกรรม/ตารางเวลา ไม่ลอยอยู่เหนือการ์ด */
-    if (mc0 && mc0.children[0] && bar.previousElementSibling !== mc0.children[0]) mc0.children[0].insertAdjacentElement('afterend', bar);
+    if (bar.parentNode !== r) r.insertBefore(bar, r.firstChild);
     var last = 0;
     try { last = +(localStorage.getItem(d.key) || 0) || 0; } catch (e) {}
     if (last >= d.groups.length) last = 0;
@@ -20732,7 +20742,7 @@ window.saSyncPairGo = function () {
     ['config', 'settings'].forEach(function (v) {
       var r = root(v); if (!r || r.classList.contains('hidden')) return;
       var tb0 = document.getElementById('sa-tabbar-' + v), m0 = mainCard(v);
-      if (!tb0 || !m0 || !m0.contains(tb0)) { build(v); return; }
+      if (!tb0 || !m0 || !r.contains(tb0)) { build(v); return; }
       var before = r.querySelectorAll('[data-satab]').length;
       tag(v);
       if (r.querySelectorAll('[data-satab]').length !== before) {
@@ -21934,6 +21944,7 @@ function saSchLabel(it) {
       }
     }
   }
+  window.saBehTidy = tidy;
   var _t = null; function soon() { clearTimeout(_t); _t = setTimeout(function () { try { tidy(); } catch (e) {} }, 60); }
   try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   setTimeout(soon, 300);
@@ -26848,7 +26859,7 @@ var H = '<div class="th-f0">' + '<button type="button" class="m" onclick="saFdGo
     function draw() {
       var v = host(), two = wide(), g = good(), se = function (id, t, x) { return '<label class="se"><i class="fa-solid fa-search"></i><input id="' + id + '" type="search" autocomplete="off" aria-label="' + t + '" placeholder="' + t + '" value="' + E(x) + '"></label>'; };
       var A = '<div class="cd" id="mbp-s"><div class="tl">' + se('mbp-q', 'พิมพ์ชื่อนักเรียน', q) + '<div class="ch" id="mbp-r"></div></div><div id="mbp-k"></div></div>', B = '<div class="cd"><div class="tl">' + se('mbp-cq', g ? 'ค้นหาความดี' : 'ค้นหาเรื่อง', cq) + '<p class="fo" id="mbp-fo"></p></div><div id="mbp-c"></div></div>';
-      v.innerHTML = '<div class="th-hero hd' + (g ? ' sa-good' : '') + '"><div><b>' + (two ? 'เลือกนักเรียน แล้วกด' + (g ? 'ความดี' : 'เรื่อง') : stp === 1 ? 'เลือกนักเรียน' : g ? 'เลือกความดีที่ทำ' : 'เลือกเรื่องที่หัก') + '</b><small id="mbp-d"></small></div><span class="n" id="mbp-n" role="status"></span></div>' + (two ? '<div class="two">' + A + B + '</div>' : stp === 1 ? A : B) + '<div class="ft" id="mbp-f"><div><b></b><small></small></div>' + (two ? '<button type="button" class="sb" data-mb="clr">ล้าง</button>' : stp === 1 ? '<button type="button" class="go" data-mb="next">ต่อไป</button>' : '<button type="button" class="sb" data-mb="back">แก้รายชื่อ</button>') + '</div>';
+      v.innerHTML = '<div class="th-hero hd"><div><b>' + (two || stp === 1 ? (g ? 'ความดี · ' : 'หักคะแนน · ') : '') + (two ? 'เลือกนักเรียน แล้วกด' + (g ? 'ความดี' : 'เรื่อง') : stp === 1 ? 'เลือกนักเรียน' : g ? 'เลือกความดีที่ทำ' : 'เลือกเรื่องที่หัก') + '</b><small id="mbp-d"></small></div><span class="n" id="mbp-n" role="status"></span></div>' + (two ? '<div class="two">' + A + B + '</div>' : stp === 1 ? A : B) + '<div class="ft" id="mbp-f"><div><b></b><small></small></div>' + (two ? '<button type="button" class="sb" data-mb="clr">ล้าง</button>' : stp === 1 ? '<button type="button" class="go" data-mb="next">ต่อไป</button>' : '<button type="button" class="sb" data-mb="back">แก้รายชื่อ</button>') + '</div>';
       if (two || stp === 1) { chips(); kidsList(); } if (two || stp === 2) cats(); mark();
     }
     function chips() {
@@ -26888,7 +26899,7 @@ var H = '<div class="th-f0">' + '<button type="button" class="m" onclick="saFdGo
   })();
   /* เมนูบนโทรศัพท์: กดแล้วปิดทันที ค่อยเปิดหน้าใหม่ */
   document.addEventListener('click', function (e) {
-    var n = $('sa-nav'), b = e.target.closest && e.target.closest('#sa-nav.sa-open button[id^=btn-view-]'); if (!b || b._go || innerWidth >= 700) return; e.preventDefault(); e.stopImmediatePropagation(); n.classList.remove('sa-open'); var k = 0, f = function () { if (k) return; k = 1; b._go = 1; try { b.click(); } finally { b._go = 0; } }; requestAnimationFrame(function () { setTimeout(f, 0); }); setTimeout(f, 120);
+    var n = $('sa-nav'), b = e.target.closest && e.target.closest('#sa-nav.sa-open button[id^=btn-view-]'); if (!b || b._go || innerWidth >= 700) return; e.preventDefault(); e.stopImmediatePropagation(); b.style.opacity = '.55'; var k = 0, f = function () { if (k) return; k = 1; b._go = 1; try { b.click(); } finally { b._go = 0; b.style.opacity = ''; n.classList.remove('sa-open'); } }; requestAnimationFrame(function () { setTimeout(f, 0); }); setTimeout(f, 120);
   }, true);
 
   [0, 400, 1500, 4000].forEach(function (t) { setTimeout(all, t); });
@@ -27013,7 +27024,10 @@ html.th body #view-work #wk-tabs#wk-tabs{padding:0!important;margin:0 0 10px!imp
     var pane = $('sa-sync-card'), n = $('sa-roll-wrap');
     if (pane && n && /^ยังไม่ได้เลือกวิธีใช้/.test(n.textContent.trim()) && !pane.contains(n)) pane.insertBefore(n, pane.firstChild);
     folds();
-    QA(':scope>div:not(#sa-tabbar-settings):not(.sa-saveend)', v).forEach(function (e) {   /* กล่องขาวเปล่าที่เหลือหลังย้ายปุ่ม */
+    emptyBox(v);
+  }
+  function emptyBox(v) {   /* กล่องขาวเปล่าที่เหลือหลังย้ายปุ่มหัวข้อ */
+    QA(':scope>div:not(.sa-tabbar):not(.sa-saveend)', v).forEach(function (e) {
       if (e.dataset.saEmpty) e.style.display = '';
       if (e.offsetHeight && e.offsetHeight < 70 && !(e.innerText || '').trim() && !QA('input,select,button', e).some(function (x) { return x.offsetHeight; })) { e.dataset.saEmpty = 1; e.style.display = 'none'; }
     });
@@ -27103,7 +27117,7 @@ html.th body #view-work #wk-tabs#wk-tabs{padding:0!important;margin:0 0 10px!imp
     var v;
     try {
       if ((v = view('settings'))) settings(v);
-      if ((v = view('config'))) { var tc = $('sa-tabbar-config'); if (tc) { if (tc.parentNode !== v) v.insertBefore(tc, v.firstChild); grid(tc, 1); } saveEnd(v, 'button[onclick^="saveGeneralConfig"]'); }
+      if ((v = view('config'))) { var tc = $('sa-tabbar-config'); if (tc) { if (tc.parentNode !== v) v.insertBefore(tc, v.firstChild); grid(tc, 1); } saveEnd(v, 'button[onclick^="saveGeneralConfig"]'); emptyBox(v); }
       if ((v = view('work'))) { var w = $('wk-tabs'); if (w) { if (w.parentNode !== v) { var wb = w.parentNode; v.insertBefore(w, v.firstChild); if (!wb.textContent.trim()) hide(wb); } grid(w); } }
       if ((v = view('enroll'))) { var en = Q('.enr-tabs', v); if (en) { grid(en); en.parentNode !== v && en.parentNode.classList.add('sa-unbox'); } }
       if ((v = view('reports'))) { var r = $('sa-rep-tabs'); if (r) { grid(r, 1); var rc = $('sa-rep-card'); } }
@@ -27117,10 +27131,16 @@ html.th body #view-work #wk-tabs#wk-tabs{padding:0!important;margin:0 0 10px!imp
       if ((v = view('subj'))) subj(v);
     } catch (e) { console.error(e); }
   }
-  function later() { if (!t) t = setTimeout(function () { t = 0; arrange(); more(); }, 60); }
+  function later() { if (!t) t = setTimeout(function () { t = 0; arrange(); more(); mo.takeRecords(); /* ทิ้งการเปลี่ยนที่ตัวเองเพิ่งทำ ไม่ให้เรียกตัวเองวนไม่หยุด */ }, 60); }
   var io = window.IntersectionObserver ? new IntersectionObserver(function (E) { E.forEach(function (q) { if (q.isIntersecting) { io.unobserve(q.target); q.target.click(); } }); }, { rootMargin: '300px' }) : null;
   function more() { if (!io) return; var b = Q('#student-table-body .sa-more button'); if (b && !b._io) { b._io = 1; io.observe(b); } }
-  var mo = new MutationObserver(later);
+  /* วาดหน้าใหม่: จัดให้เสร็จก่อนจอแสดง ไม่งั้นเห็นหน้ากระโดดแล้วเด้งกลับ */
+  var mo = new MutationObserver(function (M) {
+    if (M.some(function (m) { return (m.type === 'attributes' ? m.target.tagName === 'BUTTON' : m.addedNodes.length) && m.target.closest && m.target.closest('[id^="view-"]'); })) {
+      arrange(); try { if (view('behavior') && window.saBehTidy) saBehTidy(); saXlScan(); if (window.saJoinCards) saJoinCards(); } catch (e) { console.error(e); } mo.takeRecords();
+    }
+    later();
+  });
   var mn = Q('main'); if (mn) mo.observe(mn, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   var sv = window.switchView; if (sv) window.switchView = function (n) { if (n !== 'forms') document.body.classList.remove('sa-formdoc'); if (n === 'forms') setTimeout(formsBack, 0); var r = sv.apply(this, arguments); later(); return r; };
   setTimeout(later, 300);
@@ -27197,6 +27217,39 @@ html.th body #view-work #wk-tabs#wk-tabs{padding:0!important;margin:0 0 10px!imp
       if (!html) return showMessageBox('แจ้งเตือน', 'ช่วงที่เลือกยังไม่มีข้อมูลให้พิมพ์');
       m.remove(); saDirectPrint(html); if (miss.length) showMessageBox('ไม่มีข้อมูลบางใบ', 'ช่วงที่เลือกไม่มีข้อมูลสำหรับ: ' + miss.join(', '));
     };
+  };
+})();
+</script>
+<style id="sa-19997">#sa-rep-tabs button,.sa-tg button{transition:none!important}</style>
+<script id="sa-19997-js">
+/* เปิดหน้าแล้วนิ่งทันที: งานจัดหน้าที่เดิมตั้งเวลาทำทีหลัง (ไม่เกิน 0.7 วิ) ทำให้เสร็จก่อนจอแสดง หน้าจึงเปลี่ยนครั้งเดียว ไม่ขยับซ้ำ */
+(function () {
+  var sv = window.switchView, busy = 0, last = null; if (!sv) return;
+  /* เนื้อหาจางขึ้นนุ่ม ๆ เมื่อเปลี่ยนหน้า เมนูและแถบล่างอยู่นิ่ง ไม่ทำเมื่อเป็นหน้าเดิม หรือเครื่องตั้งลดการเคลื่อนไหว */
+  function shown() { return [].filter.call(document.querySelectorAll('main [id^="view-"]'), function (e) { return e.tagName !== 'BUTTON' && !e.parentNode.closest('[id^="view-"]') && e.offsetHeight; })[0] || null; }
+  function fade() {
+    var v = shown(), old = last; last = v; if (!v || v === old || !v.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var fx = [].some.call(v.querySelectorAll('*'), function (e) { return e.offsetHeight && getComputedStyle(e).position === 'fixed'; });
+    ['#th-h', v].forEach(function (q) { var e = typeof q === 'string' ? document.querySelector(q) : q; if (!e || !e.offsetHeight) return;
+      e.animate(fx ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.7,.3,1)' }); });
+  }
+  setTimeout(function () { last = shown(); }, 1500);
+  window.switchView = switchView = function () {
+    if (busy) return sv.apply(this, arguments);
+    busy = 1; var st = window.setTimeout, ct = window.clearTimeout, Q = [], r;
+    window.setTimeout = function (f, d) {
+      var id = st.apply(window, arguments); if (typeof f === 'function' && !(d > 700)) Q.push({ id: id, f: f, d: +d || 0, a: [].slice.call(arguments, 2), n: Q.length }); return id;
+    };
+    window.clearTimeout = function (id) { Q = Q.filter(function (q) { return q.id !== id; }); return ct.call(window, id); };
+    try {
+      r = sv.apply(this, arguments);
+      for (var k = 0; k < 3 && Q.length; k++) {
+        var L = Q.sort(function (a, b) { return a.d - b.d || a.n - b.n; }); Q = []; var seen = [];
+        L.forEach(function (q) { ct.call(window, q.id); if (!q.a.length && seen.indexOf(q.f) >= 0) return; seen.push(q.f); try { q.f.apply(window, q.a); } catch (e) { console.error(e); } });
+      }
+    } finally { window.setTimeout = st; window.clearTimeout = ct; busy = 0; }
+    try { fade(); } catch (e) { console.error(e); }
+    return r;
   };
 })();
 </script>
